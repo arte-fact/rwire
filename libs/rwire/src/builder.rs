@@ -484,7 +484,18 @@ impl ElementKey for usize {
 
 /// For a static render: the state a synced region renders one of its reads
 /// from, given that read (`None`: the read's default).
-pub(crate) type StaticStates<'a> = dyn Fn(&Read) -> Option<&'a dyn Any> + 'a;
+///
+/// Passed to [`ElementBuilder::to_static_html_and_styles`]. Match on
+/// [`Read::type_id`] to decide which read gets which state:
+///
+/// ```ignore
+/// let state = Counter { n: 42 };
+/// let state_for = |r: &Read| -> Option<&dyn Any> {
+///     if r.type_id == TypeId::of::<Counter>() { Some(&state as &dyn Any) } else { None }
+/// };
+/// let (html, keys) = tree.to_static_html_and_styles(&state_for);
+/// ```
+pub type StaticStates<'a> = dyn Fn(&Read) -> Option<&'a dyn Any> + 'a;
 
 /// One state a synced region reads: its type, where that state lives (so the
 /// connection can resolve it and subscribe to its cache key), and the field
@@ -1565,6 +1576,37 @@ impl ElementBuilder {
         }
     }
 
+    /// A grid of `n` equal columns: `grid-template-columns:repeat(n,minmax(0,1fr))`.
+    ///
+    /// For when the fixed [`St::GridCols1`]..=[`St::GridCols4`] tokens are not
+    /// enough (a column count computed from state, e.g. one column per day of
+    /// the week). Pair with [`St::DisplayGrid`], which sets `display:grid`.
+    ///
+    /// Unlike the `St` tokens, this is an inline style (the `style` attribute):
+    /// it travels as a plain attribute both on the wire and in static HTML, so
+    /// any `n` works with no new token. It merges with any earlier `.style(..)`.
+    ///
+    /// # Example
+    ///
+    /// ```ignore
+    /// el(El::Div).st([St::DisplayGrid]).grid_cols(week.days.len() as u32)
+    /// ```
+    ///
+    /// # Panics
+    ///
+    /// Panics if `n` is 0 (`repeat(0,…)` is not valid CSS).
+    #[track_caller]
+    pub fn grid_cols(self, n: u32) -> Self {
+        self.guard("grid_cols");
+        assert!(
+            n >= 1,
+            "rwire: .grid_cols({n}) — the column count must be at least 1"
+        );
+        self.style(
+            crate::style::Style::new().grid_template_columns(&format!("repeat({n},minmax(0,1fr))")),
+        )
+    }
+
     /// Collect every utility/pseudo/breakpoint `StyleKey` this tree references, so a
     /// static page can emit their CSS rules up front (the live capsule delivers them
     /// lazily over the wire instead). Recurses into children.
@@ -1614,7 +1656,36 @@ impl ElementBuilder {
     /// [`Self::to_static_html`] and [`Self::static_style_rules`] in one pass,
     /// with synced regions rendered from the state `state_for` returns for each
     /// of their reads (`None`: that read's default).
-    pub(crate) fn to_static_html_and_styles(
+    ///
+    /// This is the public SSR entry point: it renders a whole tree — including
+    /// its synced regions, each read from the state you supply — and collects
+    /// the `St`/pseudo/breakpoint style keys the tree references, so a static
+    /// page can inline exactly the CSS its `u<code>` classes need (pair with
+    /// `capsule_gen::render_static_page` or format the rules yourself with
+    /// `StyleKey::to_css_rule`).
+    ///
+    /// # Example
+    ///
+    /// ```ignore
+    /// use rwire::{el, El, ElementBuilder, Read, RendererDeps, State, StaticStates};
+    /// use std::any::{Any, TypeId};
+    ///
+    /// #[derive(State, Default)]
+    /// struct Counter { n: u32 }
+    ///
+    /// let tree = el(El::Div).append([ElementBuilder::synced_with_storage::<Counter, _>(
+    ///     |c: &Counter| el(El::Span).text(&c.n.to_string()),
+    ///     RendererDeps::always(),
+    /// )]);
+    ///
+    /// let state = Counter { n: 42 };
+    /// let state_for: &StaticStates<'_> = &|r: &Read| {
+    ///     if r.type_id == TypeId::of::<Counter>() { Some(&state as &dyn Any) } else { None }
+    /// };
+    /// let (html, keys) = tree.to_static_html_and_styles(state_for);
+    /// assert!(html.contains("42"));
+    /// ```
+    pub fn to_static_html_and_styles(
         &self,
         state_for: &StaticStates<'_>,
     ) -> (String, std::collections::BTreeSet<StyleKey>) {

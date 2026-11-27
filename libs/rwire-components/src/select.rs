@@ -210,7 +210,34 @@ impl Select {
             .append([select, select_arrow()])
     }
 
-    /// Build with change event handler.
+    /// Build with a change handler: fires when the user picks another option.
+    ///
+    /// The binding is `Ev::Change` on the **wrapper `<div>`** this returns (the
+    /// `<select>` plus the arrow overlay), not on the `<select>` itself; the
+    /// `change` event bubbles up from the `<select>` to it. The runtime
+    /// resolves the real control from the event target, so what the handler
+    /// receives in its [`rwire::EventContext`] is a text payload carrying the
+    /// selected `<option>`'s `value` attribute — read it with `ctx.text()`:
+    ///
+    /// ```ignore
+    /// #[handler]
+    /// fn pick(state: &mut App, ctx: &EventContext) {
+    ///     if let Some(value) = ctx.text() {   // "ca" for <option value="ca">
+    ///         state.country = value.to_string();
+    ///     }
+    /// }
+    ///
+    /// Select::new()
+    ///     .option("us", "United States")
+    ///     .option("ca", "Canada")
+    ///     .on_change(pick_spec())
+    /// ```
+    ///
+    /// For this event `ctx.field(..)` and `ctx.data(..)` are `None` (it is not
+    /// a form submit and carries no `data-*`); on the wire the event's target
+    /// ref is the wrapper div's, which `EventContext` does not expose. The
+    /// runtime-side resolution of the inner `<select>` from the event target
+    /// is pinned by `runtime/test/events.test.ts` ("bound on a wrapper").
     pub fn on_change(self, handler: HandlerSpec) -> ElementBuilder {
         self.build().on(Ev::Change, handler)
     }
@@ -264,5 +291,43 @@ mod tests {
             .value("a");
         assert_eq!(sel.options.len(), 2);
         assert_eq!(sel.value.as_deref(), Some("a"));
+    }
+
+    #[test]
+    fn on_change_binds_change_on_the_wrapper_and_the_handler_reads_the_selected_value() {
+        use rwire::{EventContext, State};
+
+        #[derive(State, Default)]
+        struct S;
+
+        let spec = HandlerSpec::from_fn(|_: &mut S| {});
+        let tree = Select::new()
+            .option("us", "United States")
+            .option("ca", "Canada")
+            .on_change(spec.clone());
+
+        // The binding sits on the wrapper div (select + arrow), not on the
+        // <select> itself.
+        assert_eq!(tree.el_type(), El::Div);
+        let events = tree.events();
+        assert_eq!(events.len(), 1, "one binding: {events:?}");
+        assert_eq!(events[0].0, Ev::Change);
+        assert_eq!(events[0].1.state_type_id, spec.state_type_id);
+        let select = &tree.children()[0];
+        assert_eq!(select.el_type(), El::Select, "first child is the select");
+        assert!(select.events().is_empty(), "the select itself is unbound");
+
+        // The markup carries each option's value.
+        let html = tree.to_static_html();
+        assert!(html.contains("<select"), "{html}");
+        assert!(html.contains("value=\"ca\""), "{html}");
+
+        // The payload the runtime sends for the bubbled change is the selected
+        // option's value as a text payload; the handler reads exactly that.
+        let ctx = EventContext::new(br#"{"t":"text","v":"ca"}"#.to_vec());
+        assert_eq!(ctx.text(), Some("ca"));
+        assert!(!ctx.is_empty());
+        assert!(ctx.field("country").is_none(), "not a form payload");
+        assert!(ctx.data("id").is_none(), "no data-* on change");
     }
 }

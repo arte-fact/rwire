@@ -257,3 +257,56 @@ fn test_integer_text_encoding() {
         enc_zero
     );
 }
+
+#[test]
+fn grid_cols_emits_a_dynamic_column_count_as_an_inline_style() {
+    use rwire::style::Style;
+    use rwire::style_tokens::StyleKey;
+    use rwire::St;
+
+    let tree = el(El::Div).st([St::DisplayGrid]).grid_cols(7);
+
+    // Static HTML: a plain style attribute, no u-class for the columns.
+    let html = tree.to_static_html();
+    assert!(
+        html.contains("style=\"grid-template-columns:repeat(7,minmax(0,1fr))\""),
+        "{html}"
+    );
+
+    // On the wire: the CSS travels as an interned SET_ATTR "style" value, not
+    // as a style-token code — any n works with no new St token.
+    let mut ctx = BuildContext::new();
+    let state: () = ();
+    ctx.collect_symbols(&tree, &state);
+    ctx.emit(&tree, &state);
+    let refs = ctx.referenced_styles().clone();
+    let bytes = ctx.finish();
+    let wire = String::from_utf8_lossy(&bytes);
+    assert!(
+        wire.contains("repeat(7,minmax(0,1fr))"),
+        "the CSS reaches the client as an attribute value: {wire}"
+    );
+    let grid_token_codes = 0x149..=0x14D; // GridCols1..=GridColsNone
+    assert!(
+        !refs
+            .iter()
+            .any(|k| matches!(k, StyleKey::Util(c) if grid_token_codes.contains(c))),
+        "no fixed GridCols token is referenced: {refs:?}"
+    );
+
+    // It merges with an earlier inline style instead of replacing it.
+    let html = el(El::Div)
+        .style(Style::new().gap("8px"))
+        .grid_cols(3)
+        .to_static_html();
+    assert!(
+        html.contains("gap:8px;grid-template-columns:repeat(3,minmax(0,1fr))"),
+        "{html}"
+    );
+}
+
+#[test]
+#[should_panic(expected = "column count must be at least 1")]
+fn grid_cols_zero_panics() {
+    let _ = el(El::Div).grid_cols(0);
+}
