@@ -80,11 +80,20 @@ struct UserData {
     preferences: Preferences,
 }
 
+// Shared: one process-global instance for the whole server, never persisted
+#[derive(State, Default)]
+#[storage(shared)]
+struct Metrics {
+    polls: u64,
+}
+
 ```
 
 **Memory** state is the most common choice. It lives on the server in a per-session hashmap. Use it for anything that needs server-side logic or validation.
 
 **Persisted** state adds durability. State is still read from memory for instant access, but a background task periodically flushes dirty entries to SQLite.
+
+**Shared** state is process-global: one instance for the whole server, never persisted, re-rendered on every connection when it changes. Background tasks write it through `SharedServerState::update_shared` / `update_shared_if` / `update_shared_changed`, taken with `server.shared_state()` before `run()`.
 
 For purely visual state like menu toggles or tab switching, use [Client Actions](/docs/05-advanced/client-actions) instead of state -- they run entirely in the browser with zero latency.
 

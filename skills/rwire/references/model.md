@@ -151,6 +151,9 @@ fn increment(state: &mut Counter) { state.count += 1; }
 fn render_count(state: &Counter) -> ElementBuilder {
     el(El::Span).text(&state.count.to_string())
 }
+
+el(El::Button).on(Ev::Click, increment_spec())   // bind the generated spec
+increment(&mut counter);                            // …or call the fn in a test
 ```
 
 After a handler returns, the renderers that read a changed field re-run (`RendererDeps`: one

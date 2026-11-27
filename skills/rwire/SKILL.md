@@ -28,7 +28,7 @@ Two rules are not negotiable:
 |---|---|
 | State | `#[derive(State)]` + `#[storage(memory \| persisted \| shared)]` — per-connection, SQLite-backed, or process-global |
 | Page | A `Router` route returning an `ElementBuilder`; one routing model per page tree |
-| Handler | `#[handler] fn h(state: &mut S, ctx: &EventContext)` — mutates state, never renders |
+| Handler | `#[handler] fn h(state: &mut S, ctx: &EventContext)` — mutates state, never renders; bind events with the generated `h_spec()`, call `h(&mut s)` directly in tests |
 | Renderer | `#[renderer] fn r(state: &S) -> ElementBuilder` — re-run when a field it reads changes; only diffs go on the wire |
 | Async work | `ctx.defer()` → `Resolver`, resolved later with `ok()` / `err(msg)`; the control spins in place |
 | Navigation | `ctx.navigate(url)` pushes history, `ctx.replace_route(url)` does not; both flush after the handler's DOM update. In markup: `rwire::Link::to(href, text)` |

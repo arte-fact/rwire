@@ -309,7 +309,7 @@ A common subset (see the `Ev` enum for the full list):
 ## Roadmap
 
 ### Completed
-- [x] Multi-state support (memory, persisted)
+- [x] Multi-state support (memory, persisted, shared)
 - [x] ItemRef for dynamic list binding
 - [x] Style token system + reactive theming (palettes, dark/light, style presets)
 - [x] Component library (90+ components)

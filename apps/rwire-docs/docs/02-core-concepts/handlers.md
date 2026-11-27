@@ -21,6 +21,8 @@ fn increment(state: &mut Counter) {
 
 A handler is a plain Rust function annotated with `#[handler]`. It receives a mutable reference to your state and runs on the server when the bound event fires. After the handler completes, rwire automatically re-renders any affected synced regions.
 
+The macro leaves the function itself callable — `increment(&mut counter)` works directly in a unit test — and generates an `increment_spec()` item next to it that returns the `HandlerSpec` for event bindings.
+
 ## Event Binding
 
 Handlers are bound to DOM elements using `.on()`:
