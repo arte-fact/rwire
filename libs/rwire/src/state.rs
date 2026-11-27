@@ -617,7 +617,7 @@ impl EventContext {
 
     /// Get the item index from the parameter bytes.
     ///
-    /// This is a lower-level alternative to `item_ref()` that just returns
+    /// This is a lower-level alternative to `item_ref_spec()` that just returns
     /// the index without type information.
     pub fn item_index(&self) -> Option<usize> {
         self.item_ref::<()>().map(|r| r.index())

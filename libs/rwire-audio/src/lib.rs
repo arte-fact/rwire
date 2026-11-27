@@ -468,7 +468,7 @@ mod tests {
     #[test]
     fn the_render_drives_capture_and_carries_the_report_input() {
         let on = el(El::Div)
-            .audio(Audio::new("voice").capture(true).on_event(heard()))
+            .audio(Audio::new("voice").capture(true).on_event(heard_spec()))
             .to_static_html();
         assert!(on.contains(r#"data-audio="voice""#), "{on}");
         assert!(on.contains(r#"data-audio-capture="1""#), "{on}");

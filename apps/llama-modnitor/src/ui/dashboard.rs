@@ -4,8 +4,9 @@
 // Rust guideline compliant 2026-02-21
 
 use super::handlers::{
-    ask_confirm, cancel_confirm, clear_chat, confirm_action, refresh_logs, run_bench, send_chat,
-    toggle_bench, toggle_chat, toggle_logs, update_chat_input,
+    ask_confirm_spec, cancel_confirm_spec, clear_chat_spec, confirm_action_spec, refresh_logs_spec,
+    run_bench_spec, send_chat_spec, toggle_bench_spec, toggle_chat_spec, toggle_logs_spec,
+    update_chat_input_spec,
 };
 use super::{action_row, effective_ctx, node_model, text_field_w};
 use rwire::{El, ElementBuilder, Ev, St, Style, el};
@@ -42,9 +43,9 @@ pub fn running_dashboard(
     };
     body.push(split_row(
         vec![
-            toggle("Logs", node.view.logs, toggle_logs()),
-            toggle("Chat", node.view.chat, toggle_chat()),
-            toggle("Bench", node.view.bench, toggle_bench()),
+            toggle("Logs", node.view.logs, toggle_logs_spec()),
+            toggle("Chat", node.view.chat, toggle_chat_spec()),
+            toggle("Bench", node.view.bench, toggle_bench_spec()),
         ],
         vec![
             confirm_trigger("Configure", "configure", item_ref),
@@ -96,7 +97,7 @@ pub fn confirm_trigger(
         .size(ButtonSize::Sm)
         .build()
         .data("action", action)
-        .on_ref(Ev::Click, ask_confirm(), item_ref)
+        .on_ref(Ev::Click, ask_confirm_spec(), item_ref)
 }
 
 /// The confirmation bar shown while a node has a pending action.
@@ -118,10 +119,10 @@ pub fn confirm_bar(node: &LlmNode, item_ref: rwire::ItemRef<LlmNode>) -> Option<
                     Button::primary("Confirm")
                         .size(ButtonSize::Sm)
                         .build()
-                        .on_ref(Ev::Click, confirm_action(), item_ref),
+                        .on_ref(Ev::Click, confirm_action_spec(), item_ref),
                     Button::ghost("Cancel").size(ButtonSize::Sm).build().on_ref(
                         Ev::Click,
-                        cancel_confirm(),
+                        cancel_confirm_spec(),
                         item_ref,
                     ),
                 ])
@@ -192,7 +193,7 @@ pub fn logs_block(
         Button::secondary("Refresh")
             .size(ButtonSize::Sm)
             .build()
-            .on_ref(Ev::Click, refresh_logs(), item_ref),
+            .on_ref(Ev::Click, refresh_logs_spec(), item_ref),
     ]));
     let text = if node.log_tail.is_empty() {
         "(no logs yet — press Refresh)"
@@ -255,13 +256,13 @@ pub fn chat_block(
                     &node.chat_input,
                     None,
                 )
-                .on_ref(Ev::Input, update_chat_input(), item_ref),
+                .on_ref(Ev::Input, update_chat_input_spec(), item_ref),
                 Button::primary("Send")
                     .size(ButtonSize::Sm)
-                    .on_click_ref(send_chat(), item_ref),
+                    .on_click_ref(send_chat_spec(), item_ref),
                 Button::ghost("Clear").size(ButtonSize::Sm).build().on_ref(
                     Ev::Click,
-                    clear_chat(),
+                    clear_chat_spec(),
                     item_ref,
                 ),
             ])
@@ -279,7 +280,7 @@ pub fn bench_block(
     // `spawn_bench` resolves — no hand-rolled running flag.
     let run = Button::primary("Run benchmark")
         .size(ButtonSize::Sm)
-        .on_click_ref(run_bench(), item_ref);
+        .on_click_ref(run_bench_spec(), item_ref);
     body.push(action_row(vec![
         Text::label("Benchmark (pp / tg, tokens/s)".to_string()).build(),
         run,

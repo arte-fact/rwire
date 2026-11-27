@@ -101,8 +101,8 @@ fn app() -> ElementBuilder {
                         Stack::row()
                             .gap(Gap::Sm)
                             .children([
-                                Button::secondary("-").on_click(decrement()),
-                                Button::secondary("+").on_click(increment()),
+                                Button::secondary("-").on_click(decrement_spec()),
+                                Button::secondary("+").on_click(increment_spec()),
                             ])
                             .build(),
                         render_counter(),
@@ -113,8 +113,8 @@ fn app() -> ElementBuilder {
                         Stack::row()
                             .gap(Gap::Sm)
                             .children([
-                                Button::secondary("Alice").on_click(set_alice()),
-                                Button::secondary("Bob").on_click(set_bob()),
+                                Button::secondary("Alice").on_click(set_alice_spec()),
+                                Button::secondary("Bob").on_click(set_bob_spec()),
                             ])
                             .build(),
                         render_name(),
@@ -122,7 +122,7 @@ fn app() -> ElementBuilder {
                     section(
                         "Enabled",
                         "EnabledState",
-                        Button::secondary("Toggle").on_click(toggle()),
+                        Button::secondary("Toggle").on_click(toggle_spec()),
                         render_enabled(),
                     ),
                     section(
@@ -131,8 +131,8 @@ fn app() -> ElementBuilder {
                         Stack::row()
                             .gap(Gap::Sm)
                             .children([
-                                Button::secondary("Add").on_click(add_item()),
-                                Button::secondary("Remove").on_click(remove_item()),
+                                Button::secondary("Add").on_click(add_item_spec()),
+                                Button::secondary("Remove").on_click(remove_item_spec()),
                             ])
                             .build(),
                         render_items(),

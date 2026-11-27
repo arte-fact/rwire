@@ -1,0 +1,283 @@
+//! The `#[handler]` attribute macro.
+//!
+//! The expansion keeps the annotated function exactly as written — a plain,
+//! directly callable function with its doc comments and other attributes —
+//! and adds a generated registration item next to it, `<name>_spec()`, which
+//! returns the [`rwire::HandlerSpec`] to bind at event sites:
+//!
+//! ```ignore
+//! /// Bumps the counter. Callable directly from a unit test.
+//! #[handler]
+//! fn increment(state: &mut Counter) {
+//!     state.count += 1;
+//! }
+//!
+//! // expands to:
+//! /// Bumps the counter. Callable directly from a unit test.
+//! fn increment(state: &mut Counter) { state.count += 1; }
+//! fn increment_spec() -> rwire::HandlerSpec { /* registration */ }
+//!
+//! el(El::Button).on(Ev::Click, increment_spec())   // bind the spec
+//! increment(&mut counter);                           // or call the fn in a test
+//! ```
+
+use proc_macro::TokenStream;
+use quote::quote;
+use syn::{parse_macro_input, FnArg, ItemFn, Type};
+
+/// Attribute macro for handler functions.
+///
+/// The annotated function stays a plain function: it can be called directly
+/// (e.g. from a unit test) and keeps its doc comments. Event bindings take the
+/// generated `<name>_spec()` item instead, which returns the
+/// [`rwire::HandlerSpec`] for the function.
+///
+/// The macro determines behavior based on the state's storage type and infers
+/// which state fields the handler touches, so only renderers depending on
+/// those fields re-render.
+///
+/// # Example (Memory State - single parameter)
+///
+/// ```ignore
+/// #[derive(State, Default)]
+/// struct Counter { count: i32 }
+///
+/// #[handler]
+/// fn increment(state: &mut Counter) {
+///     state.count += 1;
+/// }
+/// // `increment` stays callable as `increment(&mut counter)`;
+/// // bind events with `increment_spec()`.
+/// ```
+///
+/// # Example (Memory State - with EventContext)
+///
+/// ```ignore
+/// #[derive(State, Default)]
+/// struct TodoState { items: Vec<String> }
+///
+/// #[handler]
+/// fn add_todo(state: &mut TodoState, ctx: &EventContext) {
+///     if let Some(text) = ctx.text() {
+///         state.items.push(text.to_string());
+///     }
+/// }
+/// // bind events with `add_todo_spec()`.
+/// ```
+///
+/// The `#[proc_macro_attribute]` shim itself must live at the crate root (a
+/// stable-Rust restriction), so it parses and delegates here; `lib.rs` holds
+/// the shim. `expand_item` is the testable core: it takes the parsed function.
+pub fn expand(_attr: TokenStream, item: TokenStream) -> TokenStream {
+    let input = parse_macro_input!(item as ItemFn);
+    TokenStream::from(expand_item(input))
+}
+
+/// Expand a parsed handler function: emit it unchanged plus the `<name>_spec()`
+/// registration item. Split from [`expand`] so unit tests can call it without
+/// the proc-macro bridge.
+pub fn expand_item(input: ItemFn) -> proc_macro2::TokenStream {
+    let fn_name = &input.sig.ident;
+    let spec_name = syn::Ident::new(&format!("{fn_name}_spec"), fn_name.span());
+    let vis = &input.vis;
+    let attrs = &input.attrs;
+    let block = &input.block;
+
+    // Check if this is a 2-parameter handler (state, ctx)
+    let has_context_param = input.sig.inputs.len() == 2;
+
+    // Extract the state type from the first parameter
+    let (state_type, param_pat) = match input.sig.inputs.first() {
+        Some(FnArg::Typed(pat_type)) => {
+            // Extract the type from &mut T
+            let ty = match pat_type.ty.as_ref() {
+                Type::Reference(type_ref) => type_ref.elem.as_ref().clone(),
+                other => other.clone(),
+            };
+            let pat = pat_type.pat.as_ref().clone();
+            (ty, pat)
+        }
+        _ => {
+            return syn::Error::new_spanned(
+                &input.sig,
+                "handler must take &mut State as first argument",
+            )
+            .to_compile_error();
+        }
+    };
+
+    // The context parameter pattern, if present. Its type is re-emitted fully
+    // qualified (`&rwire::EventContext`), so handlers compile without importing
+    // `EventContext` — the same qualification the previous expansion applied.
+    let ctx_param_pat = if has_context_param {
+        match input.sig.inputs.iter().nth(1) {
+            Some(FnArg::Typed(pat_type)) => Some(pat_type.pat.as_ref().clone()),
+            _ => None,
+        }
+    } else {
+        None
+    };
+
+    // Infer which state fields this handler touches so only renderers depending
+    // on those fields re-render. Over-approximates (any `param.field` access
+    // counts as changed) and falls back to `all()` if the state param is used
+    // opaquely — both keep it correct.
+    let changes_expr = {
+        let param_ident = match &param_pat {
+            syn::Pat::Ident(pi) => Some(pi.ident.clone()),
+            _ => None,
+        };
+        match param_ident
+            .as_ref()
+            .and_then(|p| crate::infer_accessed_fields(block, p))
+        {
+            Some(fields) if !fields.is_empty() => {
+                let consts = crate::field_index_consts(&state_type, &fields);
+                quote! { rwire::ChangeSet::from_fields(&[#(#consts),*]) }
+            }
+            _ => quote! { rwire::ChangeSet::all() },
+        }
+    };
+
+    // The parameter list of the plain function: the state parameter keeps its
+    // pattern and type; a second parameter is the event context, re-emitted
+    // fully qualified (`&rwire::EventContext`) so handlers compile without
+    // importing `EventContext` — the qualification the previous expansion
+    // applied to its inner function.
+    let params = match (&ctx_param_pat, has_context_param) {
+        (Some(ctx_pat), true) => {
+            quote! { #param_pat: &mut #state_type, #ctx_pat: &rwire::EventContext }
+        }
+        _ => quote! { #param_pat: &mut #state_type },
+    };
+
+    // The annotated function is emitted as a plain function under its own name
+    // (attributes included, so doc comments survive) — directly callable from
+    // tests. The registration lives in the generated `<name>_spec()` item,
+    // which refers to the function by name.
+    let registration = if has_context_param {
+        quote! {
+            rwire::HandlerSpec::from_fn_with_context_and_changes::<#state_type>(#fn_name, CHANGES)
+        }
+    } else {
+        quote! {
+            rwire::HandlerSpec::from_fn_with_changes::<#state_type>(#fn_name, CHANGES)
+        }
+    };
+
+    let expanded = quote! {
+        #(#attrs)* #vis fn #fn_name(#params) #block
+
+        #[doc(hidden)]
+        #vis fn #spec_name() -> rwire::HandlerSpec {
+            const CHANGES: rwire::ChangeSet = #changes_expr;
+            #registration
+                .with_handler_id(rwire::stable_handler_id(module_path!(), stringify!(#fn_name)))
+        }
+    };
+
+    expanded
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn expand(src: proc_macro2::TokenStream) -> String {
+        let input: ItemFn = syn::parse2(src).unwrap();
+        expand_item(input).to_string()
+    }
+
+    #[test]
+    fn the_annotated_fn_stays_plain_and_callable() {
+        let out = expand(quote::quote! {
+            fn bump(state: &mut Counter) {
+                state.n += 1;
+            }
+        });
+        // The function itself is emitted with its original signature, so it can
+        // be called directly: `bump(&mut counter)`.
+        assert!(out.contains("fn bump ("), "{out}");
+        assert!(
+            out.contains("state : & mut Counter"),
+            "the state parameter must survive verbatim: {out}"
+        );
+        // The old shape (a zero-arg fn returning the spec under the same name)
+        // must be gone.
+        assert!(!out.contains("fn bump ()"), "{out}");
+        assert!(
+            out.contains("fn bump_spec () -> rwire :: HandlerSpec"),
+            "{out}"
+        );
+        // Registration moved to a generated item.
+        assert!(
+            out.contains("from_fn_with_changes :: < Counter > (bump , CHANGES)"),
+            "{out}"
+        );
+    }
+
+    #[test]
+    fn doc_comments_and_other_attributes_survive() {
+        let out = expand(quote::quote! {
+            /// Bumps the counter.
+            /// Second line of docs.
+            #[allow(dead_code)]
+            fn bump(state: &mut Counter) {
+                state.n += 1;
+            }
+        });
+        assert!(out.contains("# [doc = r\" Bumps the counter.\"]"), "{out}");
+        assert!(
+            out.contains("# [doc = r\" Second line of docs.\"]"),
+            "{out}"
+        );
+        assert!(out.contains("# [allow (dead_code)]"), "{out}");
+        // The docs sit on the plain fn, before its signature.
+        let fn_pos = out.find("fn bump").unwrap();
+        let doc_pos = out.find("Bumps the counter.").unwrap();
+        assert!(doc_pos < fn_pos, "docs must precede the fn: {out}");
+    }
+
+    #[test]
+    fn a_context_handler_registers_with_context_and_keeps_its_signature() {
+        let out = expand(quote::quote! {
+            fn on_change(state: &mut App, ctx: &EventContext) {
+                state.text = ctx.text().unwrap_or_default().to_string();
+            }
+        });
+        assert!(out.contains("fn on_change ("), "{out}");
+        assert!(
+            out.contains("ctx : & rwire :: EventContext"),
+            "the ctx parameter must survive, fully qualified: {out}"
+        );
+        assert!(out.contains("fn on_change_spec ()"), "{out}");
+        assert!(
+            out.contains("from_fn_with_context_and_changes :: < App > (on_change , CHANGES)"),
+            "{out}"
+        );
+    }
+
+    #[test]
+    fn the_handler_id_still_uses_module_path_and_fn_name() {
+        let out = expand(quote::quote! {
+            fn bump(state: &mut Counter) {
+                state.n += 1;
+            }
+        });
+        assert!(
+            out.contains("stable_handler_id (module_path ! () , stringify ! (bump))"),
+            "{out}"
+        );
+    }
+
+    #[test]
+    fn a_handler_without_a_state_param_is_rejected() {
+        let out = expand(quote::quote! {
+            fn bump() {}
+        });
+        assert!(
+            out.contains("handler must take &mut State as first argument"),
+            "{out}"
+        );
+    }
+}

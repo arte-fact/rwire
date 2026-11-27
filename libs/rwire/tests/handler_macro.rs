@@ -1,0 +1,97 @@
+//! The `#[handler]` macro keeps the annotated function a plain, directly
+//! callable function — doc comments and all — and generates a `<name>_spec()`
+//! item next to it that carries the `HandlerSpec` to bind at event sites.
+//!
+//! These tests pin both halves: the fn is callable from an ordinary unit test,
+//! and the generated `_spec()` item registers that same fn.
+
+use rwire::{handler, stable_handler_id, EventContext, State};
+use std::any::Any;
+
+#[derive(State, Default)]
+struct Counter {
+    n: u32,
+}
+
+/// Bumps the counter. The doc comment must survive the macro.
+#[handler]
+fn bump(state: &mut Counter) {
+    state.n += 1;
+}
+
+/// Sets the counter from the event text. Two-parameter handler.
+#[handler]
+fn set_from_text(state: &mut Counter, ctx: &EventContext) {
+    if let Some(t) = ctx.text() {
+        state.n = t.parse().unwrap_or(0);
+    }
+}
+
+#[test]
+fn a_handler_fn_is_callable_directly_from_a_unit_test() {
+    let mut c = Counter::default();
+    bump(&mut c);
+    bump(&mut c);
+    assert_eq!(
+        c.n, 2,
+        "the annotated fn is a plain fn: call it with its args"
+    );
+}
+
+#[test]
+fn a_context_handler_fn_is_callable_directly_too() {
+    let mut c = Counter::default();
+    let ctx = EventContext::from_text("41");
+    set_from_text(&mut c, &ctx);
+    assert_eq!(c.n, 41);
+    let empty = EventContext::empty();
+    set_from_text(&mut c, &empty);
+    assert_eq!(c.n, 41, "no text payload leaves the state alone");
+}
+
+#[test]
+fn the_generated_spec_item_registers_the_same_fn() {
+    let spec = bump_spec();
+    assert_ne!(spec.handler_id(), 0, "the macro still assigns a stable id");
+    assert_eq!(
+        spec.handler_id(),
+        stable_handler_id(module_path!(), "bump"),
+        "the id is still derived from module path + fn name"
+    );
+
+    // The spec's remote handler is the annotated fn itself: calling through the
+    // spec mutates the state exactly like calling the fn directly.
+    let mut c = Counter::default();
+    spec.remote_handler
+        .as_ref()
+        .expect("a macro-generated spec carries the remote handler")
+        .call(&mut c as &mut dyn Any);
+    assert_eq!(c.n, 1);
+}
+
+#[test]
+fn the_context_spec_registers_the_two_arg_fn() {
+    let spec = set_from_text_spec();
+    let mut c = Counter::default();
+    let ctx = EventContext::from_text("7");
+    spec.remote_handler
+        .as_ref()
+        .unwrap()
+        .call_with_context(&mut c as &mut dyn Any, &ctx);
+    assert_eq!(c.n, 7);
+}
+
+#[test]
+fn the_spec_keeps_the_inferred_changeset() {
+    // `bump` only touches `n`, so the macro must infer FIELD_N, not `all()`.
+    let spec = bump_spec();
+    assert!(
+        !spec.changes.all_changed,
+        "must not fall back to all(): {spec:?}"
+    );
+    assert_eq!(
+        spec.changes.mask,
+        1u64 << Counter::FIELD_N,
+        "the inferred ChangeSet must be exactly FIELD_N: {spec:?}"
+    );
+}

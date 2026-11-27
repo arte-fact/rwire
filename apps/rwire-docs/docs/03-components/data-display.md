@@ -218,6 +218,6 @@ Chat::new(
         .writing(state.busy.then(|| "claw is typing…".into()))
         .build(),
 )
-.composer(Composer::new().on_submit(send()).on_draft(drafting()).build())
+.composer(Composer::new().on_submit(send_spec()).on_draft(drafting_spec()).build())
 .build()
 ```

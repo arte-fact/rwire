@@ -111,7 +111,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     Server::bind(&config.bind_addr)?
         .root(root)
-        .on_route(on_route_change())
+        .on_route(on_route_change_spec())
         .capsule_config(capsule_config)
         .theme(site_theme())
         .run()
@@ -145,7 +145,7 @@ fn root(state: &DocsState) -> ElementBuilder {
         .title("Navigation")
         .position(DrawerPosition::Left)
         .open(state.sidebar_open)
-        .on_close(toggle_sidebar())
+        .on_close(toggle_sidebar_spec())
         .content(build_sidebar(&site, &path))
         .build();
 
@@ -195,7 +195,7 @@ fn build_header() -> ElementBuilder {
             St::P0,
         ])
         .md([St::DisplayNone])
-        .on(Ev::Click, toggle_sidebar())
+        .on(Ev::Click, toggle_sidebar_spec())
         .append([icon(Icon::Menu)]);
 
     // Left side: hamburger + logo (logo links to main website)
@@ -279,7 +279,7 @@ fn render_search_input(state: &DocsState) -> ElementBuilder {
         .size(InputSize::Sm)
         .id("search-input")
         .value(state.search_query.clone())
-        .on_input_debounced(on_search_input(), 300);
+        .on_input_debounced(on_search_input_spec(), 300);
 
     let mut container = el(El::Div).st([St::PositionRelative]);
     container = container.append([input]);
@@ -291,7 +291,7 @@ fn render_search_input(state: &DocsState) -> ElementBuilder {
         // Transparent full-screen backdrop for click-outside dismiss
         let backdrop = el(El::Div)
             .st([St::PositionFixed, St::Inset0, St::Z40])
-            .on(Ev::Click, close_search());
+            .on(Ev::Click, close_search_spec());
 
         // Dropdown panel positioned below input
         let panel = el(El::Div)
@@ -347,7 +347,7 @@ fn render_search_input(state: &DocsState) -> ElementBuilder {
 fn render_theme_toggle(theme: &Theme) -> ElementBuilder {
     ThemeToggle::new()
         .mode(theme.mode.into())
-        .on_toggle(toggle_theme())
+        .on_toggle(toggle_theme_spec())
         .build()
 }
 
@@ -359,14 +359,14 @@ fn render_style_switcher(theme: &Theme) -> ElementBuilder {
         .children([
             Button::ghost(theme.style.label())
                 .size(ButtonSize::Sm)
-                .on_click(cycle_theme_style()),
+                .on_click(cycle_theme_style_spec()),
             Button::ghost(if theme.palette_ref().is_some() {
                 "Nord"
             } else {
                 "Default"
             })
             .size(ButtonSize::Sm)
-            .on_click(cycle_palette()),
+            .on_click(cycle_palette_spec()),
         ])
         .build()
 }

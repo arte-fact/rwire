@@ -164,7 +164,7 @@ Modal::new()
     .footer(
         Stack::row().gap(Gap::Sm).children([
             Button::secondary("Cancel").on_click(close_modal()),
-            Button::primary("Confirm").on_click(confirm_action()),
+            Button::primary("Confirm").on_click(confirm_action_spec()),
         ]).build()
     )
     .build()

@@ -30,12 +30,12 @@ fn app() -> ElementBuilder {
     el(El::Div).append([
         el(El::H1).text("Counter"),
         render_count(),   // <-- synced region
-        el(El::Button).text("+").on(Ev::Click, increment()),
+        el(El::Button).text("+").on(Ev::Click, increment_spec()),
     ])
 }
 ```
 
-When `increment()` modifies `Counter::count`, rwire re-calls `render_count()`, diffs the output against the previous version, and sends only the changed bytes over the WebSocket.
+When `increment_spec()` modifies `Counter::count`, rwire re-calls `render_count()`, diffs the output against the previous version, and sends only the changed bytes over the WebSocket.
 
 ## Independent Update Units
 

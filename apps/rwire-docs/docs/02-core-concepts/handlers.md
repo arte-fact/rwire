@@ -28,10 +28,10 @@ Handlers are bound to DOM elements using `.on()`:
 ```rust
 el(El::Button)
     .text("Click me")
-    .on(Ev::Click, increment())
+    .on(Ev::Click, increment_spec())
 ```
 
-The `increment()` call does not execute the handler -- it returns a `HandlerSpec` that tells rwire which function to call when the event occurs.
+The `increment_spec()` call does not execute the handler -- it returns a `HandlerSpec` that tells rwire which function to call when the event occurs.
 
 ## EventContext
 

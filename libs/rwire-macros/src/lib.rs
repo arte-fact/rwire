@@ -6,7 +6,17 @@
 //! - `#[handler]` - registers a handler function with its state type
 //! - `#[renderer]` - transforms a render function into a synced element factory
 
+mod handler;
 mod schema_gen;
+
+/// Attribute macro for handler functions — see [`handler::expand`] for the
+/// expansion. The annotated function stays a plain, directly callable
+/// function (doc comments preserved); event bindings take the generated
+/// `<name>_spec()` item.
+#[proc_macro_attribute]
+pub fn handler(attr: TokenStream, item: TokenStream) -> TokenStream {
+    handler::expand(attr, item)
+}
 
 use proc_macro::TokenStream;
 use quote::quote;
@@ -269,136 +279,6 @@ fn parse_storage_attr(attr: &syn::Attribute) -> (proc_macro2::TokenStream, Strin
     (storage_type, table_name, key_field)
 }
 
-/// Attribute macro for handler functions.
-///
-/// Transforms a function taking `&mut State` into a handler that can be used
-/// with event bindings. The macro determines behavior based on the state's
-/// storage type. Returns a `HandlerSpec` with the remote handler function.
-///
-/// # Example (Memory State - single parameter)
-///
-/// ```ignore
-/// #[derive(State, Default)]
-/// struct Counter { count: i32 }
-///
-/// #[handler]
-/// fn increment(state: &mut Counter) {
-///     state.count += 1;
-/// }
-/// // Expands to HandlerSpec::from_fn with remote handler
-/// ```
-///
-/// # Example (Memory State - with EventContext)
-///
-/// ```ignore
-/// #[derive(State, Default)]
-/// struct TodoState { items: Vec<String> }
-///
-/// #[handler]
-/// fn add_todo(state: &mut TodoState, ctx: &EventContext) {
-///     if let Some(text) = ctx.text() {
-///         state.items.push(text.to_string());
-///     }
-/// }
-/// // Expands to HandlerSpec::from_fn_with_context
-/// ```
-///
-#[proc_macro_attribute]
-pub fn handler(_attr: TokenStream, item: TokenStream) -> TokenStream {
-    let input = parse_macro_input!(item as ItemFn);
-    let fn_name = &input.sig.ident;
-    let inner_name = syn::Ident::new(&format!("__{}_inner", fn_name), fn_name.span());
-    let vis = &input.vis;
-    let block = &input.block;
-
-    // Check if this is a 2-parameter handler (state, ctx)
-    let has_context_param = input.sig.inputs.len() == 2;
-
-    // Extract the state type from the first parameter
-    let (state_type, param_pat, _param_name) = match input.sig.inputs.first() {
-        Some(FnArg::Typed(pat_type)) => {
-            // Extract the type from &mut T
-            let ty = match pat_type.ty.as_ref() {
-                Type::Reference(type_ref) => type_ref.elem.as_ref().clone(),
-                other => other.clone(),
-            };
-            let pat = pat_type.pat.as_ref().clone();
-            let name = match &pat {
-                syn::Pat::Ident(ident) => ident.ident.to_string(),
-                _ => "state".to_string(),
-            };
-            (ty, pat, name)
-        }
-        _ => {
-            return syn::Error::new_spanned(
-                &input.sig,
-                "handler must take &mut State as first argument",
-            )
-            .to_compile_error()
-            .into();
-        }
-    };
-
-    // Extract the context parameter pattern if present
-    let ctx_param_pat = if has_context_param {
-        match input.sig.inputs.iter().nth(1) {
-            Some(FnArg::Typed(pat_type)) => Some(pat_type.pat.as_ref().clone()),
-            _ => None,
-        }
-    } else {
-        None
-    };
-
-    // Infer which state fields this handler touches so only renderers depending
-    // on those fields re-render. Over-approximates (any `param.field` access
-    // counts as changed) and falls back to `all()` if the state param is used
-    // opaquely — both keep it correct.
-    let changes_expr = {
-        let param_ident = match &param_pat {
-            syn::Pat::Ident(pi) => Some(pi.ident.clone()),
-            _ => None,
-        };
-        match param_ident
-            .as_ref()
-            .and_then(|p| infer_accessed_fields(block, p))
-        {
-            Some(fields) if !fields.is_empty() => {
-                let consts = field_index_consts(&state_type, &fields);
-                quote! { rwire::ChangeSet::from_fields(&[#(#consts),*]) }
-            }
-            _ => quote! { rwire::ChangeSet::all() },
-        }
-    };
-
-    // Check if we have a 2-parameter handler with EventContext
-    if has_context_param {
-        if let Some(ctx_pat) = ctx_param_pat {
-            // Generate HandlerSpec with context support and ChangeSet
-            let expanded = quote! {
-                #vis fn #fn_name() -> rwire::HandlerSpec {
-                    const CHANGES: rwire::ChangeSet = #changes_expr;
-                    fn #inner_name(#param_pat: &mut #state_type, #ctx_pat: &rwire::EventContext) #block
-                    rwire::HandlerSpec::from_fn_with_context_and_changes::<#state_type>(#inner_name, CHANGES)
-                        .with_handler_id(rwire::stable_handler_id(module_path!(), stringify!(#fn_name)))
-                }
-            };
-            return TokenStream::from(expanded);
-        }
-    }
-
-    // Default: generate HandlerSpec with auto-detected ChangeSet
-    let expanded = quote! {
-        #vis fn #fn_name() -> rwire::HandlerSpec {
-            const CHANGES: rwire::ChangeSet = #changes_expr;
-            fn #inner_name(#param_pat: &mut #state_type) #block
-            rwire::HandlerSpec::from_fn_with_changes::<#state_type>(#inner_name, CHANGES)
-                .with_handler_id(rwire::stable_handler_id(module_path!(), stringify!(#fn_name)))
-        }
-    };
-
-    TokenStream::from(expanded)
-}
-
 /// Attribute macro for theme provider functions.
 ///
 /// Transforms a function returning `Theme` into a `ThemeProvider` that can be
@@ -537,7 +417,10 @@ pub fn theme(_attr: TokenStream, item: TokenStream) -> TokenStream {
 /// (passed by value/ref to a function, method call on the whole state, captured
 /// in a closure, shadowed, …). Callers treat `None` as "depends on / changes
 /// everything", which is the conservative, always-correct fallback.
-fn infer_accessed_fields(block: &syn::Block, param: &syn::Ident) -> Option<Vec<syn::Ident>> {
+pub(crate) fn infer_accessed_fields(
+    block: &syn::Block,
+    param: &syn::Ident,
+) -> Option<Vec<syn::Ident>> {
     use syn::visit::Visit;
 
     struct Collector<'a> {
@@ -619,7 +502,7 @@ fn ident_used_in_tokens(block: &syn::Block, ident: &syn::Ident) -> bool {
 }
 
 /// Map field idents to `<StateType>::FIELD_<NAME>` const references.
-fn field_index_consts(
+pub(crate) fn field_index_consts(
     state_type: &syn::Type,
     fields: &[syn::Ident],
 ) -> Vec<proc_macro2::TokenStream> {

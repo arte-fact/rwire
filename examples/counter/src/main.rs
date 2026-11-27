@@ -51,10 +51,10 @@ fn app() -> ElementBuilder {
                                         .children([
                                             Button::secondary("-")
                                                 .size(ButtonSize::Lg)
-                                                .on_click(decrement()),
+                                                .on_click(decrement_spec()),
                                             Button::primary("+")
                                                 .size(ButtonSize::Lg)
-                                                .on_click(increment()),
+                                                .on_click(increment_spec()),
                                         ])
                                         .build(),
                                 ])

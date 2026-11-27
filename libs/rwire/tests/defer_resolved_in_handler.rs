@@ -71,15 +71,15 @@ fn reflected(name: &'static str, handler_id: u32) -> ElementBuilder {
 fn app() -> ElementBuilder {
     el(El::Main).append([
         pings(),
-        el(El::Button).text("ping").on(Ev::Click, ping()),
-        el(El::Button).text("a").on(Ev::Click, ok_inline()),
-        el(El::Button).text("b").on(Ev::Click, err_inline()),
-        el(El::Button).text("c").on(Ev::Click, err_joined()),
-        el(El::Button).text("d").on(Ev::Click, err_later()),
-        reflected("ok-inline", ok_inline().handler_id()),
-        reflected("err-inline", err_inline().handler_id()),
-        reflected("err-joined", err_joined().handler_id()),
-        reflected("err-later", err_later().handler_id()),
+        el(El::Button).text("ping").on(Ev::Click, ping_spec()),
+        el(El::Button).text("a").on(Ev::Click, ok_inline_spec()),
+        el(El::Button).text("b").on(Ev::Click, err_inline_spec()),
+        el(El::Button).text("c").on(Ev::Click, err_joined_spec()),
+        el(El::Button).text("d").on(Ev::Click, err_later_spec()),
+        reflected("ok-inline", ok_inline_spec().handler_id()),
+        reflected("err-inline", err_inline_spec().handler_id()),
+        reflected("err-joined", err_joined_spec().handler_id()),
+        reflected("err-later", err_later_spec().handler_id()),
     ])
 }
 
@@ -131,17 +131,21 @@ async fn a_defer_resolved_in_the_handler_settles_at_once() {
     until(&mut ws, "pings: 0").await;
 
     // Errors resolved before the handler returned reach the client.
-    ws.send(click(err_inline().handler_id())).await.unwrap();
+    ws.send(click(err_inline_spec().handler_id()))
+        .await
+        .unwrap();
     let seen = until(&mut ws, "err-inline-error: refused inline").await;
     assert!(!seen.contains("err-inline-loading"), "{seen}");
-    ws.send(click(err_joined().handler_id())).await.unwrap();
+    ws.send(click(err_joined_spec().handler_id()))
+        .await
+        .unwrap();
     let seen = until(&mut ws, "err-joined-error: refused by the worker").await;
     assert!(!seen.contains("err-joined-loading"), "{seen}");
 
     // A success resolved in the handler never spins: by the time a later
     // event's update arrives (and a little after), no loading was shown.
-    ws.send(click(ok_inline().handler_id())).await.unwrap();
-    ws.send(click(ping().handler_id())).await.unwrap();
+    ws.send(click(ok_inline_spec().handler_id())).await.unwrap();
+    ws.send(click(ping_spec().handler_id())).await.unwrap();
     let mut seen = until(&mut ws, "pings: 1").await;
     let _ = tokio::time::timeout(Duration::from_millis(300), async {
         while let Some(Ok(Message::Binary(data))) = ws.next().await {
@@ -152,7 +156,7 @@ async fn a_defer_resolved_in_the_handler_settles_at_once() {
     assert!(!seen.contains("ok-inline-loading"), "{seen}");
 
     // Resolved after the handler returned: loading first, then the error.
-    ws.send(click(err_later().handler_id())).await.unwrap();
+    ws.send(click(err_later_spec().handler_id())).await.unwrap();
     until(&mut ws, "err-later-loading").await;
     until(&mut ws, "err-later-error: refused later").await;
 }

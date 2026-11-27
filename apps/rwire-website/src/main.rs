@@ -176,7 +176,7 @@ fn build_header() -> ElementBuilder {
 fn render_theme_toggle(theme: &Theme) -> ElementBuilder {
     ThemeToggle::new()
         .mode(theme.mode.into())
-        .on_toggle(toggle_theme())
+        .on_toggle(toggle_theme_spec())
         .build()
 }
 
@@ -188,14 +188,14 @@ fn render_style_switcher(theme: &Theme) -> ElementBuilder {
         .children([
             Button::ghost(theme.style.label())
                 .size(ButtonSize::Sm)
-                .on_click(cycle_theme_style()),
+                .on_click(cycle_theme_style_spec()),
             Button::ghost(if theme.palette_ref().is_some() {
                 "Nord"
             } else {
                 "Default"
             })
             .size(ButtonSize::Sm)
-            .on_click(cycle_palette()),
+            .on_click(cycle_palette_spec()),
         ])
         .build()
 }

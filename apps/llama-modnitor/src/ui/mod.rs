@@ -16,7 +16,8 @@ use rwire_components::{
 
 mod handlers;
 use handlers::{
-    add_node, delete_node, duplicate_node, kill_orphan, launch_node, load_profile, toggle_select,
+    add_node_spec, delete_node_spec, duplicate_node_spec, kill_orphan_spec, launch_node_spec,
+    load_profile_spec, toggle_select_spec,
 };
 
 mod cards;
@@ -156,7 +157,7 @@ fn orphan_card(orphans: &[OrphanProc]) -> ElementBuilder {
                         .size(ButtonSize::Sm)
                         .build()
                         .data("pid", &o.pid.to_string())
-                        .on(Ev::Click, kill_orphan()),
+                        .on(Ev::Click, kill_orphan_spec()),
                 ])
                 .build(),
         );
@@ -189,7 +190,7 @@ fn load_profile_bar(profiles: &[String]) -> Option<ElementBuilder> {
                 Text::label("Saved".to_string()).build(),
                 input_box("load-profile", El::Select)
                     .append(opts)
-                    .on(Ev::Change, load_profile()),
+                    .on(Ev::Change, load_profile_spec()),
             ])
             .build(),
     )
@@ -224,7 +225,8 @@ fn selectable(
     if disabled {
         card.st([St::PointerEventsNone, St::CursorNotAllowed])
     } else {
-        card.st([St::CursorPointer]).on(Ev::Click, toggle_select())
+        card.st([St::CursorPointer])
+            .on(Ev::Click, toggle_select_spec())
     }
 }
 
@@ -265,7 +267,7 @@ fn plus_card(locked: Option<MaterialClass>) -> ElementBuilder {
     if locked.is_some() {
         card.attr("id", "plus-card")
             .st([St::CursorPointer])
-            .on(Ev::Click, add_node())
+            .on(Ev::Click, add_node_spec())
     } else {
         card.st([St::Opacity50])
     }
@@ -353,10 +355,10 @@ fn node_view(
                     Button::ghost("Duplicate")
                         .size(ButtonSize::Sm)
                         .build()
-                        .on_ref(Ev::Click, duplicate_node(), item_ref),
+                        .on_ref(Ev::Click, duplicate_node_spec(), item_ref),
                     Button::ghost("Delete").size(ButtonSize::Sm).build().on_ref(
                         Ev::Click,
-                        delete_node(),
+                        delete_node_spec(),
                         item_ref,
                     ),
                 ])
@@ -457,8 +459,9 @@ fn phase_badge(phase: &NodePhase) -> ElementBuilder {
 
 /// A relaunch/retry control bound to the node.
 fn relaunch_button(item_ref: rwire::ItemRef<LlmNode>, label: &'static str) -> ElementBuilder {
-    Button::primary(label)
-        .size(ButtonSize::Sm)
-        .build()
-        .on_ref(Ev::Click, launch_node(), item_ref)
+    Button::primary(label).size(ButtonSize::Sm).build().on_ref(
+        Ev::Click,
+        launch_node_spec(),
+        item_ref,
+    )
 }
