@@ -133,3 +133,26 @@ fn an_opaque_body_keeps_all() {
         "an opaque body (method call on the state) must keep ChangeSet::all(): {spec:?}"
     );
 }
+
+#[derive(State, Default)]
+struct Log {
+    buf: Vec<u8>,
+}
+
+/// Mutates the state through a macro: `state` appears only inside `write!(…)`'s
+/// token stream, which the field analysis cannot see, so the ChangeSet must
+/// fall back to `all()` — an empty set would re-render nothing.
+#[handler]
+fn append(state: &mut Log) {
+    use std::io::Write as _;
+    write!(state.buf, "x").unwrap();
+}
+
+#[test]
+fn a_macro_mutation_keeps_all() {
+    let spec = append_spec();
+    assert!(
+        spec.changes.all_changed,
+        "a handler mutating through write!(state.buf, …) must keep ChangeSet::all(): {spec:?}"
+    );
+}
