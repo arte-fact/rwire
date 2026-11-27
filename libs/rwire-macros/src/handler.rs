@@ -124,9 +124,10 @@ pub fn expand_item(input: ItemFn) -> proc_macro2::TokenStream {
     // the param and nothing re-renders (an empty ChangeSet). `ChangeSet::all()`
     // is reserved for opaque bodies (the state passed to a function, a method
     // call on it, captured in a closure, …) where we cannot tell what changed —
-    // including a mutation hidden inside a macro's token stream (write!(state.buf,
-    // …)), which the AST analysis does not descend into: the same
-    // ident_used_in_tokens fallback the renderer analysis uses.
+    // including a mutation hidden inside a macro's token stream
+    // (write!(state.buf, …)): infer_accessed_fields' visit_macro scans macro
+    // token streams and flags the param there as opaque, so that case arrives
+    // here as `None`, not as an empty field set.
     let changes_expr = {
         let param_ident = match &param_pat {
             syn::Pat::Ident(pi) => Some(pi.ident.clone()),
@@ -136,24 +137,9 @@ pub fn expand_item(input: ItemFn) -> proc_macro2::TokenStream {
             .as_ref()
             .and_then(|p| crate::infer_accessed_fields(block, p))
         {
-            Some(fields) if !fields.is_empty() => {
+            Some(fields) => {
                 let consts = crate::field_index_consts(&state_type, &fields);
                 quote! { rwire::ChangeSet::from_fields(&[#(#consts),*]) }
-            }
-            // No field access was found. If the parameter's ident appears
-            // anywhere in the body's tokens — e.g. only inside a macro
-            // invocation such as `write!(state.buf, …)` — the mutation cannot
-            // be attributed to a field: fall back to all(). An ident that
-            // never appears is truly untouched: an empty ChangeSet is exact.
-            Some(_) => {
-                if param_ident
-                    .as_ref()
-                    .is_some_and(|p| crate::ident_used_in_tokens(block, p))
-                {
-                    quote! { rwire::ChangeSet::all() }
-                } else {
-                    quote! { rwire::ChangeSet::from_fields(&[]) }
-                }
             }
             None => quote! { rwire::ChangeSet::all() },
         }
@@ -345,9 +331,11 @@ mod tests {
     #[test]
     fn a_mutation_inside_a_macro_token_stream_yields_all() {
         // `write!(state.buf, …)` names `state` only inside the macro's token
-        // stream, which the AST field analysis does not descend into. Like the
-        // renderer analysis, the handler must then fall back to all() — an
-        // empty ChangeSet would re-render nothing despite the mutation.
+        // stream, which the AST field analysis does not descend into — but
+        // infer_accessed_fields' visit_macro scans those tokens and flags the
+        // param as opaque, so the handler falls back to all() through the
+        // `None` arm: an empty ChangeSet would re-render nothing despite the
+        // mutation.
         let out = expand(quote::quote! {
             fn save(state: &mut App) {
                 write!(state.buf, "hi").unwrap();
@@ -358,5 +346,23 @@ mod tests {
             "a param used inside a macro's tokens must fall back to all(): {out}"
         );
         assert!(!out.contains("from_fields"), "{out}");
+    }
+
+    #[test]
+    fn a_param_named_only_in_a_string_literal_is_not_a_use() {
+        // A bare string literal cannot use the param (implicit captures only
+        // exist inside macro invocations, which visit_macro already flags),
+        // so the analysis reports "no field touched" and the ChangeSet is
+        // exactly empty — not all().
+        let out = expand(quote::quote! {
+            fn refresh(state: &mut Counter) {
+                let _ = "state";
+            }
+        });
+        assert!(
+            out.contains("ChangeSet :: from_fields (& [])"),
+            "a param named only inside a string literal is untouched: {out}"
+        );
+        assert!(!out.contains("ChangeSet :: all ()"), "{out}");
     }
 }
