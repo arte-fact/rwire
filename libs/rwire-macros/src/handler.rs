@@ -119,9 +119,11 @@ pub fn expand_item(input: ItemFn) -> proc_macro2::TokenStream {
     };
 
     // Infer which state fields this handler touches so only renderers depending
-    // on those fields re-render. Over-approximates (any `param.field` access
-    // counts as changed) and falls back to `all()` if the state param is used
-    // opaquely — both keep it correct.
+    // on those fields re-render. An analyzed body yields exactly the fields it
+    // names — including none, in which case the state was not touched through
+    // the param and nothing re-renders (an empty ChangeSet). `ChangeSet::all()`
+    // is reserved for opaque bodies (the state passed to a function, a method
+    // call on it, captured in a closure, …) where we cannot tell what changed.
     let changes_expr = {
         let param_ident = match &param_pat {
             syn::Pat::Ident(pi) => Some(pi.ident.clone()),
@@ -131,11 +133,11 @@ pub fn expand_item(input: ItemFn) -> proc_macro2::TokenStream {
             .as_ref()
             .and_then(|p| crate::infer_accessed_fields(block, p))
         {
-            Some(fields) if !fields.is_empty() => {
+            Some(fields) => {
                 let consts = crate::field_index_consts(&state_type, &fields);
                 quote! { rwire::ChangeSet::from_fields(&[#(#consts),*]) }
             }
-            _ => quote! { rwire::ChangeSet::all() },
+            None => quote! { rwire::ChangeSet::all() },
         }
     };
 
@@ -279,5 +281,38 @@ mod tests {
             out.contains("handler must take &mut State as first argument"),
             "{out}"
         );
+    }
+
+    #[test]
+    fn an_analyzed_body_naming_no_field_yields_an_empty_changeset() {
+        // The state param is never used: the analysis says "no field touched",
+        // which must produce ChangeSet::from_fields(&[]) — an empty set, so
+        // nothing re-renders — not all().
+        let out = expand(quote::quote! {
+            fn refresh(_state: &mut Counter) {
+                log_something();
+            }
+        });
+        assert!(
+            out.contains("ChangeSet :: from_fields (& [])"),
+            "an analyzed body with no field access must yield an empty ChangeSet: {out}"
+        );
+        assert!(!out.contains("ChangeSet :: all ()"), "{out}");
+    }
+
+    #[test]
+    fn an_opaque_body_still_yields_all() {
+        // A method call on the whole state cannot be analyzed field-by-field:
+        // ChangeSet::all() stays reserved for that.
+        let out = expand(quote::quote! {
+            fn resize(state: &mut Counter) {
+                state.resize(10);
+            }
+        });
+        assert!(
+            out.contains("ChangeSet :: all ()"),
+            "an opaque body must keep ChangeSet::all(): {out}"
+        );
+        assert!(!out.contains("from_fields"), "{out}");
     }
 }

@@ -95,3 +95,41 @@ fn the_spec_keeps_the_inferred_changeset() {
         "the inferred ChangeSet must be exactly FIELD_N: {spec:?}"
     );
 }
+
+/// A handler whose analyzed body touches no field of the state: the param is
+/// never used, so nothing can have changed and nothing re-renders.
+#[handler]
+fn refresh(_state: &mut Counter) {
+    // side effect only (logging, an outbox, …) — no state field touched
+}
+
+impl Counter {
+    fn touch_nothing(&mut self) {}
+}
+
+/// A handler using the state opaquely (method call on the whole state):
+/// the analysis cannot name fields, so all() is the safe over-approximation.
+#[handler]
+fn opaque(state: &mut Counter) {
+    state.touch_nothing();
+}
+
+#[test]
+fn a_body_naming_no_field_gets_an_empty_changeset() {
+    let spec = refresh_spec();
+    assert!(
+        spec.changes.is_empty(),
+        "an analyzed body with no field access must yield an empty ChangeSet: {spec:?}"
+    );
+    assert!(!spec.changes.all_changed);
+    assert_eq!(spec.changes.mask, 0);
+}
+
+#[test]
+fn an_opaque_body_keeps_all() {
+    let spec = opaque_spec();
+    assert!(
+        spec.changes.all_changed,
+        "an opaque body (method call on the state) must keep ChangeSet::all(): {spec:?}"
+    );
+}
