@@ -156,3 +156,34 @@ fn a_macro_mutation_keeps_all() {
         "a handler mutating through write!(state.buf, …) must keep ChangeSet::all(): {spec:?}"
     );
 }
+
+struct Global;
+static GLOBAL: Global = Global;
+impl Global {
+    fn reload(&self) {}
+}
+
+/// The opt-out for the empty ChangeSet: the body names no field of the state
+/// (the side effect goes through a global), but every region of the state
+/// must re-render anyway — `#[handler(always)]` makes the ChangeSet all().
+#[handler(always)]
+fn refresh_always(_state: &mut Counter) {
+    GLOBAL.reload();
+}
+
+#[test]
+fn a_handler_always_yields_all_even_when_no_field_is_named() {
+    // Same shape as `refresh` above (no field named), but with the attribute:
+    // without it the ChangeSet is empty, with it the ChangeSet is all().
+    let without = refresh_spec();
+    assert!(
+        without.changes.is_empty(),
+        "without the attribute the analyzed empty body yields an empty ChangeSet: {without:?}"
+    );
+    let spec = refresh_always_spec();
+    assert!(
+        spec.changes.all_changed,
+        "#[handler(always)] must yield ChangeSet::all(): {spec:?}"
+    );
+    assert_eq!(spec.changes.mask, !0);
+}

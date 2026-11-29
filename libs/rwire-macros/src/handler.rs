@@ -20,6 +20,23 @@
 //! el(El::Button).on(Ev::Click, increment_spec())   // bind the spec
 //! increment(&mut counter);                           // or call the fn in a test
 //! ```
+//!
+//! # Always re-render
+//!
+//! An analyzed body that names no field of the state yields an **empty**
+//! `ChangeSet`, so nothing re-renders. When that analysis is wrong for a
+//! handler — e.g. `fn refresh(_s: &mut S) { GLOBAL.reload() }`, whose side
+//! effect must re-render every region of `S` anyway — annotate it with
+//! `#[handler(always)]`: the `ChangeSet` is then `all()`, regardless of what
+//! the body names. `always` overrides the analysis for the whole handler; any
+//! other `#[handler(...)]` argument is a compile error.
+//!
+//! ```ignore
+//! #[handler(always)]
+//! fn refresh(_s: &mut S) {
+//!     GLOBAL.reload();
+//! }
+//! ```
 
 use proc_macro::TokenStream;
 use quote::quote;
@@ -65,18 +82,44 @@ use syn::{parse_macro_input, FnArg, ItemFn, Type};
 /// // bind events with `add_todo_spec()`.
 /// ```
 ///
+/// Parse the `#[handler(...)]` attribute: empty, or exactly `always` (an
+/// explicit `ChangeSet::all()` override for the whole handler — the mirror of
+/// `#[renderer(always)]`). Anything else is a compile error.
+fn parse_attr(attr: proc_macro2::TokenStream) -> Result<bool, syn::Error> {
+    if attr.is_empty() {
+        return Ok(false);
+    }
+    let mut idents = attr.clone().into_iter().filter_map(|tt| match tt {
+        proc_macro2::TokenTree::Ident(id) => Some(id),
+        _ => None,
+    });
+    match (idents.next(), idents.next()) {
+        (Some(id), None) if id == "always" => Ok(true),
+        _ => Err(syn::Error::new_spanned(
+            attr,
+            "unsupported #[handler(...)] attribute; only `always` is supported",
+        )),
+    }
+}
+
 /// The `#[proc_macro_attribute]` shim itself must live at the crate root (a
 /// stable-Rust restriction), so it parses and delegates here; `lib.rs` holds
 /// the shim. `expand_item` is the testable core: it takes the parsed function.
-pub fn expand(_attr: TokenStream, item: TokenStream) -> TokenStream {
+pub fn expand(attr: TokenStream, item: TokenStream) -> TokenStream {
+    let attr2 = proc_macro2::TokenStream::from(attr);
+    let force_always = match parse_attr(attr2) {
+        Ok(v) => v,
+        Err(e) => return e.to_compile_error().into(),
+    };
     let input = parse_macro_input!(item as ItemFn);
-    TokenStream::from(expand_item(input))
+    TokenStream::from(expand_item(input, force_always))
 }
 
 /// Expand a parsed handler function: emit it unchanged plus the `<name>_spec()`
 /// registration item. Split from [`expand`] so unit tests can call it without
-/// the proc-macro bridge.
-pub fn expand_item(input: ItemFn) -> proc_macro2::TokenStream {
+/// the proc-macro bridge. `force_always` is the parsed `#[handler(always)]`:
+/// it overrides the field analysis with `ChangeSet::all()`.
+pub fn expand_item(input: ItemFn, force_always: bool) -> proc_macro2::TokenStream {
     let fn_name = &input.sig.ident;
     let spec_name = syn::Ident::new(&format!("{fn_name}_spec"), fn_name.span());
     let vis = &input.vis;
@@ -128,7 +171,14 @@ pub fn expand_item(input: ItemFn) -> proc_macro2::TokenStream {
     // (write!(state.buf, …)): infer_accessed_fields' visit_macro scans macro
     // token streams and flags the param there as opaque, so that case arrives
     // here as `None`, not as an empty field set.
-    let changes_expr = {
+    //
+    // `#[handler(always)]` overrides the analysis for the whole handler: the
+    // ChangeSet is all() even when the body names no field (e.g.
+    // `fn refresh(_s: &mut S) { GLOBAL.reload() }`, which must re-render every
+    // region of S despite touching none of its fields).
+    let changes_expr = if force_always {
+        quote! { rwire::ChangeSet::all() }
+    } else {
         let param_ident = match &param_pat {
             syn::Pat::Ident(pi) => Some(pi.ident.clone()),
             _ => None,
@@ -198,8 +248,12 @@ mod tests {
     use super::*;
 
     fn expand(src: proc_macro2::TokenStream) -> String {
+        expand_with_attr(src, false)
+    }
+
+    fn expand_with_attr(src: proc_macro2::TokenStream, force_always: bool) -> String {
         let input: ItemFn = syn::parse2(src).unwrap();
-        expand_item(input).to_string()
+        expand_item(input, force_always).to_string()
     }
 
     #[test]
@@ -346,6 +400,58 @@ mod tests {
             "a param used inside a macro's tokens must fall back to all(): {out}"
         );
         assert!(!out.contains("from_fields"), "{out}");
+    }
+
+    #[test]
+    fn an_always_handler_yields_all_even_when_no_field_is_named() {
+        // `#[handler(always)]` overrides the analysis: the body names no field
+        // (the param is unused), yet the ChangeSet must be all() — the
+        // opt-out for handlers whose side effect re-renders everything.
+        let out = expand_with_attr(
+            quote::quote! {
+                fn refresh(_state: &mut Counter) {
+                    log_something();
+                }
+            },
+            true,
+        );
+        assert!(
+            out.contains("ChangeSet :: all ()"),
+            "#[handler(always)] must yield ChangeSet::all(): {out}"
+        );
+        assert!(!out.contains("from_fields"), "{out}");
+    }
+
+    #[test]
+    fn an_always_handler_still_emits_the_plain_fn_and_the_spec() {
+        let out = expand_with_attr(
+            quote::quote! {
+                fn refresh(_state: &mut Counter) {
+                    log_something();
+                }
+            },
+            true,
+        );
+        assert!(out.contains("fn refresh ("), "{out}");
+        assert!(
+            out.contains("fn refresh_spec () -> rwire :: HandlerSpec"),
+            "{out}"
+        );
+    }
+
+    #[test]
+    fn the_attr_parsing_accepts_only_always() {
+        assert!(!parse_attr(quote::quote! {}).unwrap());
+        assert!(parse_attr(quote::quote! { always }).unwrap());
+        // Any other argument — or more than one — is a compile error.
+        let err = parse_attr(quote::quote! { sometimes }).unwrap_err();
+        assert!(
+            err.to_string()
+                .contains("unsupported #[handler(...)] attribute; only `always` is supported"),
+            "{err}"
+        );
+        assert!(parse_attr(quote::quote! { always, always }).is_err());
+        assert!(parse_attr(quote::quote! { 42 }).is_err());
     }
 
     #[test]

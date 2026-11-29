@@ -12,7 +12,8 @@ mod schema_gen;
 /// Attribute macro for handler functions — see [`handler::expand`] for the
 /// expansion. The annotated function stays a plain, directly callable
 /// function (doc comments preserved); event bindings take the generated
-/// `<name>_spec()` item.
+/// `<name>_spec()` item. `#[handler(always)]` forces a `ChangeSet::all()` on
+/// the spec; any other attribute argument is a compile error.
 #[proc_macro_attribute]
 pub fn handler(attr: TokenStream, item: TokenStream) -> TokenStream {
     handler::expand(attr, item)

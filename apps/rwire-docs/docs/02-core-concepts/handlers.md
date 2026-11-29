@@ -37,6 +37,19 @@ el(El::Button).on(Ev::Click, increment_spec())
 
 This applies everywhere a `HandlerSpec` is expected — `.on(...)`, `.on_ref(..., item)`, `.on_route(...)`, component terminals like `.on_click(...)` / `.on_change(...)` / `.action(...)`, and `HandlerSpec` imports. Calling the handler directly in tests is unchanged: `increment(&mut counter)`.
 
+## Re-rendering: empty ChangeSet and `#[handler(always)]`
+
+The macro analyzes which state fields the handler body names, and only regions depending on those fields re-render afterwards. A body that names no field (the parameter is unused and the handler only does side effects) therefore yields an **empty** `ChangeSet` — nothing re-renders. When that is wrong for your handler, annotate it with `#[handler(always)]`: the `ChangeSet` is then `all()` and every region of the state re-renders:
+
+```rust
+#[handler(always)]
+fn refresh(_s: &mut S) {
+    GLOBAL.reload(); // must re-render every region of S anyway
+}
+```
+
+`always` overrides the analysis for the whole handler. Any other `#[handler(...)]` argument is a compile error.
+
 ## Event Binding
 
 Handlers are bound to DOM elements using `.on()`:
