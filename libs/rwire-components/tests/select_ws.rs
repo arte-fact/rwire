@@ -108,7 +108,7 @@ async fn select_on_change_receives_the_selected_value_over_the_wire() {
     // inner <select> up to the wrapper div: a text payload with the selected
     // option's value.
     ws.send(change_event(
-        pick().handler_id(),
+        pick_spec().handler_id(),
         br#"{"t":"text","v":"ca"}"#,
     ))
     .await
