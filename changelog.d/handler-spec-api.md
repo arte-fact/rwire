@@ -46,13 +46,10 @@
   as an attribute argument; anything else fails to compile with
   "unsupported #[handler(...)] attribute; only `always` is supported".
 
-### Fixed: `_spec()` rename swept through the remaining docs; CI drift gate covers vendored extensions
+### Fixed: `_spec()` rename swept through the remaining docs
 
 - Every doc example and doc comment still showing the old-style binding call
   now shows `<name>_spec()` (the docs-site async-actions and data-display pages,
   the `StreamedContent::load_more` example, and the rest of the docs, README,
   CLAUDE.md and component docs), and the handlers docs page documents the
   migration from `x()` to `x_spec()`.
-- The runtime drift gate in CI now also fails on a stale vendored *extension*
-  artifact (`vim`/`map`/`push`/`audio`/`audio-worklet`/`upload` `.min.js`), not
-  just `runtime.min.js` + `opcodes.ts`.
