@@ -61,7 +61,7 @@ An action is keyed by `(session, handler_id, param)` — all already on the even
 
 ```rust
 requests.iter().map(|r| {
-    let spec = deliver().with_param_bytes(r.id_bytes());
+    let spec = deliver_spec().with_param_bytes(r.id_bytes());
     Button::primary("Deliver").on_click(spec)
 })
 ```
