@@ -241,8 +241,9 @@ struct UserData { name: String }
 
 ### Multiplayer: shared state + per-connection identity
 
-Handlers and renderers take exactly one state and `EventContext` carries no session id, so a
-multi-user app identifies the caller itself (see `empire-web` in the sibling `../empire`
+Handlers take exactly one state (renderers may read several: `fn pane(route: &CurrentRoute,
+fleet: &Fleet)`) and `EventContext` carries no session id, so a multi-user app identifies the
+caller itself (see `empire-web` in the sibling `../empire`
 workspace, the reference implementation of this pattern):
 
 1. A `#[storage(shared)]` state holds the whole table (one instance for the process; every

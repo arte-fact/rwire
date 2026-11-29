@@ -1,6 +1,12 @@
 # Renderers that read several states — design study
 
-Status: study, no production code. Source: the mcp-agents trial
+Status: **shipped** in PR #34 (rwire `main` 9e629f1) as option (a), together with the
+`region::<S>` / `region_with_deps` aliases of step 2. This file is kept as the design record:
+§1 describes rwire before PR #34, when a `#[renderer]` took one state. The user guide is
+`apps/rwire-docs/docs/02-core-concepts/renderers.md` ("Reading Several States"); the agent
+skill covers it in `skills/rwire/references/model.md` §5.
+
+Source: the mcp-agents trial
 (`docs/essai-rwire.md` §5, gap 2, branch `feat/migration-front` of
 `games/mcp-agents`). Prototype: `libs/rwire/tests/multi_state_pattern.rs`.
 
