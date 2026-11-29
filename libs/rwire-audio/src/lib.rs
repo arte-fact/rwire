@@ -324,30 +324,29 @@ where
     let server = Arc::clone(socket.shared());
     let page_closed = socket.page_closed();
     let hello = next.as_str().to_string();
-    tokio::select! {
-        _ = drive_link(socket.ws, hello, |input, output| {
-            on_audio(AudioLink {
-                input,
-                output,
-                name,
-                connection,
-                server,
-            })
-        }) => {}
-        // The page connection that issued the ticket is gone.
-        _ = page_closed => {}
-    }
+    drive_link(socket.ws, hello, page_closed, |input, output| {
+        on_audio(AudioLink {
+            input,
+            output,
+            name,
+            connection,
+            server,
+        })
+    })
+    .await;
     // `next` expires from now (TICKET_TTL), or with its page connection.
     drop(next);
 }
 
 /// The link over `ws`: the next ticket first, then the frames into the
 /// input and the output onto the socket, with a keepalive and a send
-/// timeout, until the socket ends, times out, or the task returns. A task
-/// still running once the socket is gone is aborted after [`ABORT_GRACE`].
+/// timeout, until the socket ends, times out, the page connection ends,
+/// or the task returns. However it ends, the input queue is then closed
+/// and a task still running is aborted after [`ABORT_GRACE`].
 async fn drive_link<S, Fut>(
     ws: WebSocketStream<S>,
     hello: String,
+    page_closed: impl Future<Output = ()> + Send,
     app: impl FnOnce(AudioInput, AudioOutput) -> Fut,
 ) where
     S: AsyncRead + AsyncWrite + Unpin + Send + 'static,
@@ -372,9 +371,12 @@ async fn drive_link<S, Fut>(
         _ = read_loop(stream, &queue, tx, KEEPALIVE) => {}
         _ = write_loop(sink, rx, &pending, SEND_TIMEOUT) => {}
         _ = &mut task => {}
+        // The page connection that issued the ticket is gone.
+        _ = page_closed => {}
     }
-    // The socket is gone (the writer and its receiver are dropped: the
-    // output is closed), and so is the input once it is read.
+    // The link is gone (the socket, its writer and its receiver are
+    // dropped: the output is closed), and so is the input once it is
+    // read.
     queue.close();
     if !task.is_finished() {
         tokio::spawn(abort_after(task, ABORT_GRACE));

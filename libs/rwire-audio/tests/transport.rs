@@ -298,6 +298,54 @@ async fn frames_echo_through_the_audio_socket_and_tickets_are_single_use() {
     );
 }
 
+/// Issue #32: when the page connection ends, the link's queue is closed
+/// and its task ends (or is aborted) — the task must not ghost on.
+#[tokio::test]
+async fn when_the_page_connection_ends_the_audio_task_sees_the_input_closed() {
+    let port = free_port();
+    let (tx, mut rx) = mpsc::unbounded_channel();
+    let server = Server::bind(&format!("127.0.0.1:{port}"))
+        .unwrap()
+        .root(page)
+        .serve_audio(move |mut link: AudioLink| {
+            let tx = tx.clone();
+            async move {
+                let _ = tx.send("started");
+                while link.input.recv().await.is_some() {}
+                let _ = tx.send("recv: None");
+            }
+        });
+    tokio::spawn(async move {
+        let _ = server.run().await;
+    });
+    for _ in 0..100 {
+        if TcpStream::connect(format!("127.0.0.1:{port}"))
+            .await
+            .is_ok()
+        {
+            break;
+        }
+        tokio::time::sleep(Duration::from_millis(20)).await;
+    }
+
+    let mut page = connect(port, "/", SID).await;
+    let ticket = rendered_ticket(&mut page).await;
+    let mut link = audio(port, &ticket, SID).await;
+    let Some(ToBrowser::Ticket(_)) = next_message(&mut link).await else {
+        panic!("a connection starts with the next ticket");
+    };
+    assert_eq!(rx.recv().await, Some("started"));
+
+    // The page connection ends while the task waits on the input.
+    drop(page);
+    let got = tokio::time::timeout(Duration::from_secs(5), rx.recv()).await;
+    assert_eq!(
+        got,
+        Ok(Some("recv: None")),
+        "the audio task ghosted on after its page ended"
+    );
+}
+
 #[tokio::test]
 async fn the_end_of_the_page_connection_closes_its_audio_socket_and_burns_its_tickets() {
     let port = free_port();
