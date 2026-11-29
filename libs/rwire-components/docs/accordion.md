@@ -25,11 +25,11 @@ fn render_faq(state: &DocsState) -> ElementBuilder {
     Accordion::new()
         .item(AccordionItem::new("Getting Started")
             .open(state.open_sections.get(0).copied().unwrap_or(false))
-            .on_toggle(toggle_section_0())
+            .on_toggle(toggle_section_0_spec())
             .content(el(El::P).text("Welcome to rwire!")))
         .item(AccordionItem::new("API Reference")
             .open(state.open_sections.get(1).copied().unwrap_or(false))
-            .on_toggle(toggle_section_1())
+            .on_toggle(toggle_section_1_spec())
             .content(el(El::P).text("See the API docs.")))
         .build()
 }
@@ -40,7 +40,7 @@ fn render_faq(state: &DocsState) -> ElementBuilder {
 ```rust
 AccordionItem::new("Section Title")
     .open(true)                        // expanded state
-    .on_toggle(toggle_handler())       // toggle handler
+    .on_toggle(toggle_handler_spec())       // toggle handler
     .content(el(El::P).text("Body"))   // collapsible content
 ```
 

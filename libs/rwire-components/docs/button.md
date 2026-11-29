@@ -25,7 +25,7 @@ Button::new()
     .intent(ButtonIntent::Primary)
     .size(ButtonSize::Lg)
     .text("Submit")
-    .on_click(submit_handler())
+    .on_click(submit_handler_spec())
     .build()
 ```
 

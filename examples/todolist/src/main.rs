@@ -117,11 +117,11 @@ fn controls() -> ElementBuilder {
                         .gap(Gap::Sm)
                         .wrap(true)
                         .children([
-                            Button::primary("Add Item").on_click(add_item()),
-                            Button::secondary("Toggle First").on_click(toggle_first()),
-                            Button::secondary("Toggle Second").on_click(toggle_second()),
-                            Button::secondary("Remove First").on_click(remove_first()),
-                            Button::destructive("Clear Completed").on_click(clear_completed()),
+                            Button::primary("Add Item").on_click(add_item_spec()),
+                            Button::secondary("Toggle First").on_click(toggle_first_spec()),
+                            Button::secondary("Toggle Second").on_click(toggle_second_spec()),
+                            Button::secondary("Remove First").on_click(remove_first_spec()),
+                            Button::destructive("Clear Completed").on_click(clear_completed_spec()),
                         ])
                         .build(),
                     Divider::horizontal().build(),
@@ -130,11 +130,11 @@ fn controls() -> ElementBuilder {
                         .gap(Gap::Sm)
                         .wrap(true)
                         .children([
-                            Button::ghost("All").on_click(set_filter_all()),
-                            Button::ghost("Active").on_click(set_filter_active()),
-                            Button::ghost("Completed").on_click(set_filter_completed()),
+                            Button::ghost("All").on_click(set_filter_all_spec()),
+                            Button::ghost("Active").on_click(set_filter_active_spec()),
+                            Button::ghost("Completed").on_click(set_filter_completed_spec()),
                             Button::ghost("Toggle Show Completed")
-                                .on_click(toggle_show_completed()),
+                                .on_click(toggle_show_completed_spec()),
                         ])
                         .build(),
                 ])

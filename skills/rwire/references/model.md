@@ -161,6 +161,65 @@ bit per field in a `u64` mask, or `RendererDeps::always()`), and only the change
 on the wire. Keep re-rendered regions small: a renderer around a whole board repaints the board
 for one token.
 
+### Renderers, regions and their dependencies
+
+A renderer call is a **synced region**: a `<span id="__synced_N">` (`<span data-rwr>` in the
+static paint) that the server re-renders as a whole. The wrapper is **boxless**: without a
+class, the base CSS gives both forms `display: contents` (`theme.rs`), so it is not an inline
+box, and a width or padding on it does nothing. A styled wrapper (`.st(…)`, a pseudo class, a
+breakpoint) keeps its box in both renders (`pitfalls.md` §6). A region holds one `Read` per state it reads (`libs/rwire/src/builder.rs`, `Read` /
+`ReadSpec`), each with its own field mask.
+
+- **One or several states.** `#[renderer]` takes N `&State` parameters, each a distinct type
+  (a duplicated type, `&mut`, or a tuple is a compile error). The **first parameter is the
+  primary type**: nested-region matching and the single-state accessors use it. An update
+  re-renders the region when the changed type is one of its reads **and** the change overlaps
+  that read's mask. A region reading two shared states subscribes to both, and SSR paints
+  every read. If the update pass has no copy of a read, it renders from that state's
+  `Default`.
+- **Dependency rules, per parameter** (`renderer` in `libs/rwire-macros/src/lib.rs`):
+  - `p.field` reads, `p.field.len()` included, give exactly those fields;
+  - a whole-value use (`p.method()`, `f(p)`, `p` itself in a closure) gives `always()`. So does a
+    use inside a macro: `format!("{}", p.x)` gives `always()` for `p`, so bind `let x = p.x;`
+    outside the macro to keep the mask;
+  - an **unread** parameter gives **`RendererDeps::none()` in a multi-state renderer**, which
+    ignores field-level changes of that state and still re-renders on `ChangeSet::all()`
+    passes (`update_shared`, route swap). In a **single-state** renderer it gives `always()`,
+    the behaviour from before multi-state renderers existed;
+  - `#[renderer(always)]` sets `always()` on **every** read. It is the only attribute: any
+    other is a compile error.
+- **Without the macro**, inside a renderer: `ElementBuilder::region::<S>(closure)` is
+  `synced_with_storage::<S, _>(closure, RendererDeps::always())`, and
+  `region_with_deps::<S>(closure, deps)` takes an explicit mask. The closure is `'static`, so
+  copy the values it captures out of the parent's state first (`let token = me.token;`).
+  `synced_multi(specs, render)` is what the macro emits for N states. Write it yourself when
+  a multi-state region must **capture** a value (a session id): one
+  `ReadSpec::new::<S>(deps)` per state, the first one primary, with deps you write (no
+  analysis), and a `move |lookup| …` closure resolving each state with
+  `lookup(TypeId::of::<S>())?.downcast_ref::<S>()?`, returning `Option<ElementBuilder>`.
+  Example in `apps/rwire-docs/docs/02-core-concepts/renderers.md`, "Several States from a
+  Closure".
+- **Nested regions in an update pass** (fixed in PR #33, `reconcile_nested_regions` in
+  `server.rs`). A nested region re-renders on its own state's changes. A re-rendered parent
+  re-renders **every** nested region below it with its fresh renderer, even through an
+  intermediate region whose output is unchanged. Emission is still deduped per region by
+  content hash. **Memory-state seeding:** before PR #33, a connection seeded its memory states
+  only at first render and on a view swap. Since then, a region first created mid-pass is
+  seeded too: it renders from its state's `Default`, and that copy becomes the connection's
+  state. Every read is seeded, and a shared or persisted read gets its cache entry and
+  subscription. A region without identity is matched by position per
+  primary type, so a shifted one can be registered again under a new id, still painted;
+  `.with_identity(key)` keeps the id. The cascade ignores child masks: a twelve-level chain
+  costs twelve renderer calls per pass. Split a fast-changing state out of the parent of a
+  large subtree, or move it into a sibling region.
+- **Names and the trace.** `#[renderer]` names its region after the function, and
+  `.with_name("…")` sets or overrides a name. `RWIRE_TRACE=1` prints one stderr line per
+  region per pass (`build_synced_update_with_known_symbols` in `builder.rs`):
+  `[rwire-trace] se=3 (agent_window) RENDER`, `… skip: state-type`, `… skip: deps mask=…
+  always=… changes=…`, `se=3 skip: hash unchanged` (no name, printed before that region's
+  `RENDER` line), and `se=5 nested of 3: RENDER` or `…: skip: hash unchanged` (no name). The
+  mask on a `skip: deps` line is the **primary** read's, even when another read changed.
+
 `EventContext` (`state.rs`) is what a handler uses to reach out:
 
 | Call | Gives you |

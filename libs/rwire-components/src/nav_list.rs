@@ -15,7 +15,7 @@
 //!         NavGroup::new("home")
 //!             .count(3)
 //!             .leading(StatusDot::new().intent(StatusDotIntent::Success).build())
-//!             .on_toggle(toggle_machine())
+//!             .on_toggle(toggle_machine_spec())
 //!             .rows([
 //!                 NavRow::new("/s/abc")
 //!                     .leading(StatusDot::new().intent(StatusDotIntent::Success).ring(true).build())

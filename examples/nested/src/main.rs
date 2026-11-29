@@ -71,16 +71,16 @@ fn app() -> ElementBuilder {
                                         .children([
                                             Button::secondary("row +")
                                                 .size(ButtonSize::Lg)
-                                                .on_click(add_row()),
+                                                .on_click(add_row_spec()),
                                             Button::secondary("row -")
                                                 .size(ButtonSize::Lg)
-                                                .on_click(drop_row()),
+                                                .on_click(drop_row_spec()),
                                             Button::secondary("inner +")
                                                 .size(ButtonSize::Lg)
-                                                .on_click(bump_inner()),
+                                                .on_click(bump_inner_spec()),
                                             Button::primary("outer +")
                                                 .size(ButtonSize::Lg)
-                                                .on_click(bump_outer()),
+                                                .on_click(bump_outer_spec()),
                                         ])
                                         .build(),
                                 ])

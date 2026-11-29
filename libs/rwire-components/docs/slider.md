@@ -18,7 +18,7 @@ Slider::new()
     .min(0)
     .max(100)
     .value(42)
-    .on_change(update_volume())
+    .on_change(update_volume_spec())
     .build()
 ```
 

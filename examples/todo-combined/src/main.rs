@@ -216,15 +216,15 @@ fn build_memory_column() -> ElementBuilder {
                             Input::text()
                                 .placeholder("What needs to be done?")
                                 .name("todo")
-                                .on_input(update_memory_input()),
-                            Button::primary("Add").on_click(add_memory_item()),
+                                .on_input(update_memory_input_spec()),
+                            Button::primary("Add").on_click(add_memory_item_spec()),
                         ])
                         .build(),
                     Stack::row()
                         .gap(Gap::Sm)
                         .class("controls")
                         .children([
-                            Button::secondary("Clear Done").on_click(clear_memory_completed())
+                            Button::secondary("Clear Done").on_click(clear_memory_completed_spec())
                         ])
                         .build(),
                     render_memory_items(),
@@ -248,7 +248,7 @@ fn build_persisted_column() -> ElementBuilder {
                     // Input form for adding items - use Form element for submit handling
                     el(El::Form)
                         .st([rwire::St::DisplayFlex, rwire::St::FlexRow, rwire::St::GapSm])
-                        .on(Ev::Submit, add_persisted_item())
+                        .on(Ev::Submit, add_persisted_item_spec())
                         .append([
                             Input::text()
                                 .placeholder("What needs to be done?")
@@ -259,9 +259,8 @@ fn build_persisted_column() -> ElementBuilder {
                     Stack::row()
                         .gap(Gap::Sm)
                         .class("controls")
-                        .children([
-                            Button::secondary("Clear Done").on_click(clear_persisted_completed())
-                        ])
+                        .children([Button::secondary("Clear Done")
+                            .on_click(clear_persisted_completed_spec())])
                         .build(),
                     render_persisted_items(),
                 ])
@@ -313,13 +312,13 @@ fn render_memory_items_list(state: &MemoryTodoState) -> ElementBuilder {
                     el(El::Span)
                         .class("checkbox")
                         .text(if item.done { "[x]" } else { "[ ]" })
-                        .on_ref(Ev::Click, toggle_memory_item(), item_ref),
+                        .on_ref(Ev::Click, toggle_memory_item_spec(), item_ref),
                     el(El::Span).class("text").text(&item.text),
                     Button::ghost("×")
                         .size(ButtonSize::Sm)
                         .class("delete")
                         .build()
-                        .on_ref(Ev::Click, delete_memory_item(), item_ref),
+                        .on_ref(Ev::Click, delete_memory_item_spec(), item_ref),
                 ])
                 .build()
         })
@@ -372,13 +371,13 @@ fn render_persisted_items_list(state: &PersistedTodoState) -> ElementBuilder {
                     el(El::Span)
                         .class("checkbox")
                         .text(if item.done { "[x]" } else { "[ ]" })
-                        .on_ref(Ev::Click, toggle_persisted_item(), item_ref),
+                        .on_ref(Ev::Click, toggle_persisted_item_spec(), item_ref),
                     el(El::Span).class("text").text(&item.text),
                     Button::ghost("×")
                         .size(ButtonSize::Sm)
                         .class("delete")
                         .build()
-                        .on_ref(Ev::Click, delete_persisted_item(), item_ref),
+                        .on_ref(Ev::Click, delete_persisted_item_spec(), item_ref),
                 ])
                 .build()
         })

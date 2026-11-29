@@ -43,7 +43,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     Server::bind("127.0.0.1:9000")?
         .persist_interval(Duration::from_millis(100)) // flush rate (set before .root)
         .root(app)                                    // Root UI function
-        .on_route(handle_navigation())                // Client-side route handler
+        .on_route(handle_navigation_spec())                // Client-side route handler
         .capsule_config(CapsuleConfig::new())         // fonts + capsule options
         .theme(app_theme())                           // theme (from a #[theme] function)
         .run()

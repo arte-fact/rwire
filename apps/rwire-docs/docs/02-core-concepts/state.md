@@ -67,7 +67,7 @@ fn render_count(state: &Counter) -> ElementBuilder {
 
 ## Default Derive Requirement
 
-`Default` is required because rwire creates initial state instances for new connections. Each connected client gets its own independent state -- there is no shared global state between connections.
+`Default` is required because rwire creates initial state instances for new connections. Each connected client gets its own independent copy of every `memory` state. A `shared` state is the exception: one instance serves every connection, so it must never hold what a single visitor typed.
 
 ## Multiple State Types
 
@@ -83,4 +83,4 @@ struct AppState { items: Vec<String> }
 struct UserPrefs { session_id: String, theme: String }
 ```
 
-The framework routes events to the correct handler based on the state type in its signature.
+The framework routes events to the correct handler based on the state type in its signature. A handler takes one state. A renderer can read several states, each with its own field dependencies: see "Reading Several States" in [Renderers](/docs/02-core-concepts/renderers).

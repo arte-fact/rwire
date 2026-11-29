@@ -128,7 +128,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     Server::bind(&config.bind_addr)?
         .root(root)
-        .on_route(on_route_change())
+        .on_route(on_route_change_spec())
         .capsule_config(capsule_config)
         .theme(app_theme())
         .run()
@@ -152,7 +152,7 @@ fn root(state: &DesignSystemState) -> ElementBuilder {
             .title("Components")
             .position(DrawerPosition::Left)
             .open(state.sidebar_open)
-            .on_close(toggle_sidebar())
+            .on_close(toggle_sidebar_spec())
             .content(build_sidebar(slug_str))
             .build()
     };
@@ -229,7 +229,7 @@ fn build_header() -> ElementBuilder {
         ])
         .md([St::DisplayNone])
         .at_str(At::AriaLabel, "Open menu")
-        .on(Ev::Click, toggle_sidebar())
+        .on(Ev::Click, toggle_sidebar_spec())
         .append([icon(Icon::Menu)]);
 
     let left = Stack::row()
@@ -306,7 +306,7 @@ fn build_header() -> ElementBuilder {
 fn render_theme_toggle(theme: &Theme) -> ElementBuilder {
     ThemeToggle::new()
         .mode(theme.mode.into())
-        .on_toggle(toggle_theme())
+        .on_toggle(toggle_theme_spec())
         .build()
 }
 
@@ -318,7 +318,7 @@ fn render_style_switcher(theme: &Theme) -> ElementBuilder {
         .children([
             Button::ghost(theme.style.label())
                 .size(ButtonSize::Sm)
-                .on_click(cycle_theme_style()),
+                .on_click(cycle_theme_style_spec()),
             Button::ghost({
                 let is_nord = theme
                     .palette_ref()
@@ -332,13 +332,13 @@ fn render_style_switcher(theme: &Theme) -> ElementBuilder {
                 }
             })
             .size(ButtonSize::Sm)
-            .on_click(cycle_palette()),
+            .on_click(cycle_palette_spec()),
             Button::ghost(match theme.current_density() {
                 Density::Compact => "Compact",
                 Density::Comfortable => "Comfortable",
             })
             .size(ButtonSize::Sm)
-            .on_click(toggle_density()),
+            .on_click(toggle_density_spec()),
         ])
         .build()
 }
@@ -598,7 +598,7 @@ fn build_playground(entry: &ComponentEntry, state: &DesignSystemState) -> Elemen
                 })
                 .data("axis", &axis_idx.to_string())
                 .data("val", &val_idx.to_string())
-                .on(Ev::Click, select_variant())
+                .on(Ev::Click, select_variant_spec())
                 .text(val.label);
 
             buttons.push(btn);
@@ -639,7 +639,7 @@ fn build_playground(entry: &ComponentEntry, state: &DesignSystemState) -> Elemen
                 .checked(checked)
                 .build()
                 .data("idx", &bool_idx.to_string())
-                .on(Ev::Click, toggle_bool_prop());
+                .on(Ev::Click, toggle_bool_prop_spec());
 
             toggles.push(toggle);
         }
@@ -662,10 +662,10 @@ fn build_playground(entry: &ComponentEntry, state: &DesignSystemState) -> Elemen
     for (i, np) in num_specs.iter().enumerate() {
         let cur = nums[i];
         let h = match i {
-            0 => set_num_0(),
-            1 => set_num_1(),
-            2 => set_num_2(),
-            _ => set_num_3(),
+            0 => set_num_0_spec(),
+            1 => set_num_1_spec(),
+            2 => set_num_2_spec(),
+            _ => set_num_3_spec(),
         };
         let mut row_children: Vec<ElementBuilder> = vec![el(El::Span)
             .st([St::TextXs, St::TextMuted, St::FontMedium])
@@ -726,10 +726,10 @@ fn build_playground(entry: &ComponentEntry, state: &DesignSystemState) -> Elemen
         .collect();
     for (i, tp) in text_specs.iter().enumerate() {
         let h = match i {
-            0 => set_text_0(),
-            1 => set_text_1(),
-            2 => set_text_2(),
-            _ => set_text_3(),
+            0 => set_text_0_spec(),
+            1 => set_text_1_spec(),
+            2 => set_text_2_spec(),
+            _ => set_text_3_spec(),
         };
         let input = Input::text()
             .value(texts[i].clone())
@@ -838,7 +838,7 @@ fn build_playground(entry: &ComponentEntry, state: &DesignSystemState) -> Elemen
                     ])
                     .attr("style", "position:fixed;top:1rem;right:1rem;z-index:9999")
                     .data("idx", &open_idx.to_string())
-                    .on(Ev::Click, toggle_bool_prop()),
+                    .on(Ev::Click, toggle_bool_prop_spec()),
             );
         }
     }

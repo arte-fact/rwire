@@ -1058,7 +1058,7 @@ where
     ///
     /// Server::bind("0.0.0.0:9000")?
     ///     .root(root)
-    ///     .on_route(on_route())
+    ///     .on_route(on_route_spec())
     ///     .run()
     ///     .await
     /// ```

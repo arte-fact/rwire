@@ -152,14 +152,16 @@ fn shell(o: &Outer) -> ElementBuilder {
     }
     kids.push(mid_region("main", n));
     el(El::Div).append(kids).append([
-        el(El::Button).text("bump").on(Ev::Click, bump_outer()),
-        el(El::Button).text("reveal").on(Ev::Click, reveal_late()),
+        el(El::Button).text("bump").on(Ev::Click, bump_outer_spec()),
+        el(El::Button)
+            .text("reveal")
+            .on(Ev::Click, reveal_late_spec()),
         el(El::Button)
             .text("prepend-late")
-            .on(Ev::Click, prepend_late()),
+            .on(Ev::Click, prepend_late_spec()),
         el(El::Button)
             .text("prepend-mid")
-            .on(Ev::Click, prepend_mid()),
+            .on(Ev::Click, prepend_mid_spec()),
     ])
 }
 
@@ -697,11 +699,11 @@ async fn an_outer_state_change_reaches_the_grandchild_region() {
     assert_painted(&initial, "mid:main:0");
     assert_painted(&initial, "inner:main:0:0:0");
 
-    client.click(bump_outer()).await;
+    client.click(bump_outer_spec()).await;
     let answer = client.read_answer().await;
     assert_painted(&answer, "inner:main:1:0:0");
 
-    client.click(bump_outer()).await;
+    client.click(bump_outer_spec()).await;
     let answer = client.read_answer().await;
     assert_painted(&answer, "inner:main:2:0:0");
 }
@@ -718,13 +720,13 @@ async fn a_region_created_in_an_update_pass_renders_its_memory_default() {
     assert_lacks(&initial, "late:");
     assert_painted(&initial, "inner:main:0:0:0");
 
-    client.click(reveal_late()).await;
+    client.click(reveal_late_spec()).await;
     let answer = client.read_answer().await;
     assert_painted(&answer, "late:a:0:0");
     assert_painted(&answer, "late:b:0:0");
 
     // And the page stays live: a later outer change still reaches level 3.
-    client.click(bump_outer()).await;
+    client.click(bump_outer_spec()).await;
     let answer = client.read_answer().await;
     assert_painted(&answer, "inner:main:1:0:0");
 }
@@ -740,7 +742,7 @@ async fn a_position_shifted_region_is_minted_anew_but_still_renders() {
     assert_painted(&initial, "inner:main:0:0:0");
 
     // Two Late regions appear during this update pass.
-    client.click(reveal_late()).await;
+    client.click(reveal_late_spec()).await;
     let answer = client.read_answer().await;
     assert_painted(&answer, "late:a:0:0");
     assert_painted(&answer, "late:b:0:0");
@@ -748,7 +750,7 @@ async fn a_position_shifted_region_is_minted_anew_but_still_renders() {
     // A third Late region is inserted before them: a and b shift position
     // and the last one is minted anew — all three must render, each with the
     // bumped outer n (fresh symbols, so an empty span is detectable).
-    client.click(prepend_late()).await;
+    client.click(prepend_late_spec()).await;
     let answer = client.read_answer().await;
     assert_painted(&answer, "late:c:0:1");
     assert_painted(&answer, "late:a:0:1");
@@ -768,7 +770,7 @@ async fn a_minted_anew_region_renders_inline_with_its_nested_region() {
     assert_painted(&initial, "mid:main:0");
     assert_painted(&initial, "inner:main:0:0:0");
 
-    client.click(prepend_mid()).await;
+    client.click(prepend_mid_spec()).await;
     let answer = client.read_answer().await;
     assert_painted(&answer, "mid:extra:0");
     assert_painted(&answer, "inner:main:1:0:0");
@@ -912,8 +914,10 @@ fn sess_region(n: u32) -> ElementBuilder {
 fn gate_shell(g: &Gate) -> ElementBuilder {
     let n = g.n;
     let mut kids = vec![
-        el(El::Button).text("bump").on(Ev::Click, bump_gate()),
-        el(El::Button).text("reveal").on(Ev::Click, reveal_gate()),
+        el(El::Button).text("bump").on(Ev::Click, bump_gate_spec()),
+        el(El::Button)
+            .text("reveal")
+            .on(Ev::Click, reveal_gate_spec()),
     ];
     if g.show {
         kids.push(sess_region(n));
@@ -935,14 +939,14 @@ async fn a_mid_pass_discovered_region_renders_from_the_connections_seeded_state(
     assert_lacks(&initial, "sess:");
 
     // The Session region appears only during this update pass.
-    client.click(reveal_gate()).await;
+    client.click(reveal_gate_spec()).await;
     client.read_answer().await;
     assert_saw(&client, "sess:"); // the inline fill rendered a default and interned it
 
     // Two outer bumps: the region re-renders (n is captured) each time.
-    client.click(bump_gate()).await;
+    client.click(bump_gate_spec()).await;
     let answer1 = client.read_answer().await;
-    client.click(bump_gate()).await;
+    client.click(bump_gate_spec()).await;
     let answer2 = client.read_answer().await;
 
     let t1 = painted_with_prefix(&answer1, "sess:");
@@ -1007,7 +1011,7 @@ fn board_region() -> ElementBuilder {
 
 #[renderer]
 fn board_shell(d: &Door) -> ElementBuilder {
-    let mut kids = vec![el(El::Button).text("open").on(Ev::Click, open_door())];
+    let mut kids = vec![el(El::Button).text("open").on(Ev::Click, open_door_spec())];
     if d.show {
         kids.push(board_region());
     }
@@ -1045,7 +1049,7 @@ async fn a_shared_state_discovered_mid_pass_gets_cache_entry_and_subscription() 
     );
 
     // The Board region appears only during this update pass.
-    client.click(open_door()).await;
+    client.click(open_door_spec()).await;
     let answer = client.read_answer().await;
     // The discovering pass itself renders the state's default (no entry yet)…
     assert_painted(&answer, "board:default:0");
@@ -1213,10 +1217,12 @@ fn sec_chip(g: &SecGate, s: &SecCounter) -> ElementBuilder {
 #[renderer]
 fn sec_gate_shell(g: &SecGate) -> ElementBuilder {
     let mut kids = vec![
-        el(El::Button).text("bump").on(Ev::Click, bump_sec_gate()),
+        el(El::Button)
+            .text("bump")
+            .on(Ev::Click, bump_sec_gate_spec()),
         el(El::Button)
             .text("reveal")
-            .on(Ev::Click, reveal_sec_gate()),
+            .on(Ev::Click, reveal_sec_gate_spec()),
     ];
     if g.show {
         kids.push(sec_chip());
@@ -1240,7 +1246,7 @@ async fn a_mid_pass_discovered_multi_state_region_seeds_its_secondary_memory_rea
     // The chip region appears only during this update pass; its secondary
     // memory state was never seeded at connect, so the discovering pass itself
     // renders a throwaway default (the span fill lands on the next pass).
-    client.click(reveal_sec_gate()).await;
+    client.click(reveal_sec_gate_spec()).await;
     let _answer = client.read_answer().await;
     assert_saw(&client, "chip:0:"); // the region was discovered and rendered
 
@@ -1250,9 +1256,9 @@ async fn a_mid_pass_discovered_multi_state_region_seeds_its_secondary_memory_rea
     // pass) — the span is really painted, with the seeded default's counter.
     // Without the seeding every pass mints a fresh throwaway default, the
     // emitted text was never interned, and the span stays EMPTY.
-    client.click(bump_sec_gate()).await;
+    client.click(bump_sec_gate_spec()).await;
     let a1 = client.read_answer().await;
-    client.click(bump_sec_gate()).await;
+    client.click(bump_sec_gate_spec()).await;
     let a2 = client.read_answer().await;
 
     let c1 = painted_with_prefix(&a1, "chip:");
@@ -1309,7 +1315,7 @@ fn shared_board_chip(d: &SharedDoor, b: &Board) -> ElementBuilder {
 fn shared_door_shell(d: &SharedDoor) -> ElementBuilder {
     let mut kids = vec![el(El::Button)
         .text("open")
-        .on(Ev::Click, open_shared_door())];
+        .on(Ev::Click, open_shared_door_spec())];
     if d.show {
         kids.push(shared_board_chip());
     }
@@ -1332,7 +1338,7 @@ async fn a_mid_pass_discovered_multi_state_region_caches_and_subscribes_its_seco
         "no region reads Board at first render, so no cache entry exists yet"
     );
 
-    client.click(open_shared_door()).await;
+    client.click(open_shared_door_spec()).await;
     let answer = client.read_answer().await;
     assert_painted(&answer, "boardchip:true:default:0");
     // The pass must create the cache entry for the SECONDARY shared read and
@@ -1388,7 +1394,7 @@ mod persisted_secondary_read {
     fn persist_door_shell(d: &PersistDoor) -> ElementBuilder {
         let mut kids = vec![el(El::Button)
             .text("open")
-            .on(Ev::Click, open_persist_door())];
+            .on(Ev::Click, open_persist_door_spec())];
         if d.show {
             kids.push(persist_note_chip());
         }
@@ -1429,7 +1435,7 @@ mod persisted_secondary_read {
             "no persisted cache entry at first render"
         );
 
-        client.click(open_persist_door()).await;
+        client.click(open_persist_door_spec()).await;
         let answer = client.read_answer().await;
         assert_painted(&answer, "notechip:true:");
         wait_until(|| note_cache_key(&shared).is_some() && note_subscribed(&shared)).await;

@@ -15,7 +15,7 @@ fn greeting() -> ElementBuilder {
         el(El::P).text("Server-rendered, binary-encoded UI."),
         el(El::Button)
             .text("Click me")
-            .on(Ev::Click, handle_click()),
+            .on(Ev::Click, handle_click_spec()),
     ])
 }
 ```
@@ -44,7 +44,7 @@ el(El::Input)
     .text("placeholder text")        // textContent
     .attr("type", "text")            // HTML attribute (string)
     .at(At::Placeholder, Av::None)   // Binary-encoded attribute
-    .on(Ev::Input, handle_input())   // Event handler
+    .on(Ev::Input, handle_input_spec())   // Event handler
     .append([child1, child2])        // Child elements
 ```
 
@@ -88,3 +88,29 @@ el(El::Ul).append(
     })
 )
 ```
+
+## Synced Regions from the Builder
+
+A `#[renderer]` call is one way to put a synced region in the tree. Inside a renderer you can
+also open one from a closure, which can capture values from the enclosing render:
+
+```rust
+let token = me.token;
+el(El::Div).append([
+    ElementBuilder::region::<Room>(move |room| board(room, token)),
+    ElementBuilder::region_with_deps::<Room>(
+        |room| el(El::H2).text(&room.title),
+        RendererDeps::from_fields(&[Room::FIELD_TITLE]),
+    ),
+])
+```
+
+| Method | Region |
+|---|---|
+| `ElementBuilder::region::<S>(f)` | over `S`, re-rendered on any change of `S` |
+| `ElementBuilder::region_with_deps::<S>(f, deps)` | over `S`, re-rendered when a field in `deps` changes |
+| `.with_name("…")` | labels a region in `RWIRE_TRACE` output |
+| `.with_identity(key)` | keeps a region's id when its siblings move |
+
+See [Renderers](/docs/02-core-concepts/renderers) for the dependency rules, nested regions and
+the trace format.

@@ -84,7 +84,7 @@ async fn an_app_with_on_route_routes_every_path() {
         let _ = Server::bind("127.0.0.1:19182")
             .unwrap()
             .root(page)
-            .on_route(on_nav())
+            .on_route(on_nav_spec())
             .run()
             .await;
     });

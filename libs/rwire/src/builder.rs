@@ -1486,7 +1486,7 @@ impl ElementBuilder {
     /// el(El::Button)
     ///     .text("Delete")
     ///     .data("id", &item.id.to_string())
-    ///     .on(Ev::Click, delete_item())
+    ///     .on(Ev::Click, delete_item_spec())
     /// ```
     #[track_caller]
     pub fn data(self, key: &str, value: &str) -> Self {
@@ -2523,7 +2523,7 @@ impl ElementBuilder {
     /// state.items.iter_with_ref().map(|(item_ref, item)| {
     ///     el(El::Li)
     ///         .text(&item.text)
-    ///         .on_ref(Ev::Click, toggle_item(), item_ref)
+    ///         .on_ref(Ev::Click, toggle_item_spec(), item_ref)
     /// })
     /// ```
     pub fn on_ref<T: 'static>(
@@ -2554,7 +2554,7 @@ impl ElementBuilder {
     /// [`HandlerSpec::with_param_bytes`]).
     ///
     /// ```ignore
-    /// el(El::Div).on_visible(load_more(), state.delivered as u32)
+    /// el(El::Div).on_visible(load_more_spec(), state.delivered as u32)
     /// ```
     pub fn on_visible(mut self, handler: HandlerSpec, next: u32) -> Self {
         let mut param_bytes = Vec::new();

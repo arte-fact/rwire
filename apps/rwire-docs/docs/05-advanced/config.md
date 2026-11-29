@@ -15,7 +15,7 @@ use rwire::router::Router;
 
 Server::bind("0.0.0.0:9000")?
     .root(root)
-    .on_route(handle_route())
+    .on_route(handle_route_spec())
     .routes(
         Router::new()
             .page("/", |_| build_home())

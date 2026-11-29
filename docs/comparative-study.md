@@ -211,7 +211,7 @@ rwire defines UI entirely in Rust — there is no template language, no HTML str
 // rwire: pure Rust, fully typed, zero templates
 Button::primary("Click me")
     .size(ButtonSize::Lg)
-    .on_click(increment())
+    .on_click(increment_spec())
 ```
 
 Compare with Phoenix LiveView:

@@ -38,7 +38,7 @@
 //! fn theme_button(theme: &Theme) -> ElementBuilder {
 //!     ThemeToggle::new()
 //!         .mode(theme.mode.into()) // Light, Dark or System
-//!         .on_toggle(cycle_theme())
+//!         .on_toggle(cycle_theme_spec())
 //!         .build()
 //! }
 //!

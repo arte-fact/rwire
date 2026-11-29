@@ -66,9 +66,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 fn build_counter() -> ElementBuilder {
     el(El::Div).class("counter").append([
-        el(El::Button).text("-").on(Ev::Click, decrement()),
+        el(El::Button).text("-").on(Ev::Click, decrement_spec()),
         render_count(),
-        el(El::Button).text("+").on(Ev::Click, increment()),
+        el(El::Button).text("+").on(Ev::Click, increment_spec()),
     ])
 }
 
@@ -140,7 +140,7 @@ fn render_count(state: &Counter) -> ElementBuilder {
 }
 ```
 
-When any `#[handler]` modifies state, all renderers are re-evaluated and minimal DOM updates are sent to the browser.
+When a `#[handler]` modifies state, the renderers that read a changed field are re-evaluated and minimal DOM updates are sent to the browser. A renderer can read several states (`fn pane(route: &CurrentRoute, fleet: &Fleet)`), each with its own field dependencies.
 
 ### Dynamic Content with ItemRef
 
@@ -169,7 +169,7 @@ fn render_items(state: &TodoState) -> ElementBuilder {
             el(El::Li)
                 .text(&item.text)
                 // on_ref() binds handler with item reference
-                .on_ref(Ev::Click, toggle_item(), item_ref)
+                .on_ref(Ev::Click, toggle_item_spec(), item_ref)
         })
     )
 }
@@ -309,7 +309,8 @@ A common subset (see the `Ev` enum for the full list):
 ## Roadmap
 
 ### Completed
-- [x] Multi-state support (memory, persisted, shared)
+- [x] State storage kinds (memory, persisted, shared)
+- [x] Renderers that read several states, with per-state field dependencies
 - [x] ItemRef for dynamic list binding
 - [x] Style token system + reactive theming (palettes, dark/light, style presets)
 - [x] Component library (90+ components)

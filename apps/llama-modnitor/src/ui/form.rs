@@ -6,9 +6,10 @@
 // Rust guideline compliant 2026-02-21
 
 use super::handlers::{
-    add_flag, flag_ref, launch_node, remove_flag, save_node, set_engine, set_flag, set_flag_text,
-    set_value, set_value_text, toggle_autofit, toggle_device, update_ctx, update_model,
-    update_port, update_profile_name, update_vram_target,
+    add_flag_spec, flag_ref, launch_node_spec, remove_flag_spec, save_node_spec, set_engine_spec,
+    set_flag_spec, set_flag_text_spec, set_value_spec, set_value_text_spec, toggle_autofit_spec,
+    toggle_device_spec, update_ctx_spec, update_model_spec, update_port_spec,
+    update_profile_name_spec, update_vram_target_spec,
 };
 use super::{CUSTOM, input_box, input_box_w, text_field_w};
 use rwire::{El, ElementBuilder, Ev, St, Style, el};
@@ -72,7 +73,7 @@ fn device_engine_section(
             };
             btn.size(ButtonSize::Sm).build().data("dev", &d.key).on_ref(
                 Ev::Click,
-                toggle_device(),
+                toggle_device_spec(),
                 item_ref,
             )
         })
@@ -94,7 +95,7 @@ fn device_engine_section(
             btn.size(ButtonSize::Sm)
                 .build()
                 .data("engine", eng.tag())
-                .on_ref(Ev::Click, set_engine(), item_ref)
+                .on_ref(Ev::Click, set_engine_spec(), item_ref)
         })
         .collect();
     body.push(Text::label("Engine".to_string()).build());
@@ -131,7 +132,7 @@ fn model_context_port_section(
         body.push(
             input_box_w(&format!("model-{}", node.id), El::Select, Some("34rem"))
                 .append(options)
-                .on_ref(Ev::Change, update_model(), item_ref),
+                .on_ref(Ev::Change, update_model_spec(), item_ref),
         );
     }
 
@@ -154,7 +155,7 @@ fn model_context_port_section(
                 &node.ctx,
                 Some("12rem"),
             )
-            .on_ref(Ev::Input, update_ctx(), item_ref),
+            .on_ref(Ev::Input, update_ctx_spec(), item_ref),
         );
     }
 
@@ -169,7 +170,7 @@ fn model_context_port_section(
             &node.port_cfg,
             Some("12rem"),
         )
-        .on_ref(Ev::Input, update_port(), item_ref),
+        .on_ref(Ev::Input, update_port_spec(), item_ref),
     );
 }
 
@@ -179,7 +180,7 @@ fn action_bar(node: &LlmNode, item_ref: rwire::ItemRef<LlmNode>) -> ElementBuild
     let ready = !node.model.is_empty();
     let launch = Button::primary("Launch").size(ButtonSize::Sm).build();
     let launch = if ready {
-        launch.on_ref(Ev::Click, launch_node(), item_ref)
+        launch.on_ref(Ev::Click, launch_node_spec(), item_ref)
     } else {
         launch.st([St::Opacity50, St::CursorNotAllowed])
     };
@@ -203,11 +204,15 @@ fn action_bar(node: &LlmNode, item_ref: rwire::ItemRef<LlmNode>) -> ElementBuild
                             &node.profile_name,
                             Some("11rem"),
                         )
-                        .on_ref(Ev::Input, update_profile_name(), item_ref),
+                        .on_ref(
+                            Ev::Input,
+                            update_profile_name_spec(),
+                            item_ref,
+                        ),
                         Button::secondary("Save")
                             .size(ButtonSize::Sm)
                             .build()
-                            .on_ref(Ev::Click, save_node(), item_ref),
+                            .on_ref(Ev::Click, save_node_spec(), item_ref),
                     ])
                     .build(),
                 launch,
@@ -477,7 +482,7 @@ pub fn vram_panel(
                     .attr("value", &node.vram_target.to_string())
                     .st([St::Flex1])
                     .style(Style::new().max_width("18rem"))
-                    .on_ref(Ev::Input, update_vram_target(), item_ref),
+                    .on_ref(Ev::Input, update_vram_target_spec(), item_ref),
                 {
                     let label = if node.autofit {
                         "Autofit: on"
@@ -489,9 +494,11 @@ pub fn vram_panel(
                     } else {
                         Button::secondary(label)
                     };
-                    btn.size(ButtonSize::Sm)
-                        .build()
-                        .on_ref(Ev::Click, toggle_autofit(), item_ref)
+                    btn.size(ButtonSize::Sm).build().on_ref(
+                        Ev::Click,
+                        toggle_autofit_spec(),
+                        item_ref,
+                    )
                 },
             ])
             .build(),
@@ -602,7 +609,7 @@ pub fn flag_row(
             &entry.flag,
             None,
         )
-        .on_ref(Ev::Input, set_flag_text(), rref)
+        .on_ref(Ev::Input, set_flag_text_spec(), rref)
     } else {
         flag_dropdown(node_id, engine, ri, entry, all_flags, rref)
     };
@@ -610,15 +617,16 @@ pub fn flag_row(
     // Trailing control: the last row is the "new row" → + Add (append another
     // row); every other row → × (remove this row).
     let trailing = if is_last {
-        Button::ghost("+ Add")
-            .size(ButtonSize::Sm)
-            .build()
-            .on_ref(Ev::Click, add_flag(), item_ref)
+        Button::ghost("+ Add").size(ButtonSize::Sm).build().on_ref(
+            Ev::Click,
+            add_flag_spec(),
+            item_ref,
+        )
     } else {
         Button::ghost("×")
             .size(ButtonSize::Sm)
             .build()
-            .on_ref(Ev::Click, remove_flag(), rref)
+            .on_ref(Ev::Click, remove_flag_spec(), rref)
     };
 
     // Inline row: flag, value, and trailing button on one line; wraps on narrow.
@@ -686,7 +694,7 @@ pub fn flag_dropdown(
 
     input_box_w(&format!("flag-{node_id}-{ri}"), El::Select, None)
         .append(options)
-        .on_ref(Ev::Change, set_flag(), rref)
+        .on_ref(Ev::Change, set_flag_spec(), rref)
 }
 
 /// The value cell adapted to the chosen flag's [`ValueSpec`]: a dropdown of
@@ -705,7 +713,7 @@ pub fn value_cell(
     if entry.flag.is_empty() || entry.custom_flag {
         return text_field_w(&id, "value", &entry.value, vw).on_ref(
             Ev::Input,
-            set_value_text(),
+            set_value_text_spec(),
             rref,
         );
     }
@@ -715,7 +723,7 @@ pub fn value_cell(
         Some(ValueSpec::Choice(_)) if entry.raw_value => {
             text_field_w(&id, "custom value", &entry.value, vw).on_ref(
                 Ev::Input,
-                set_value_text(),
+                set_value_text_spec(),
                 rref,
             )
         }
@@ -735,12 +743,14 @@ pub fn value_cell(
             opts.push(el(El::Option).attr("value", CUSTOM).text("Custom…"));
             input_box_w(&id, El::Select, vw)
                 .append(opts)
-                .on_ref(Ev::Change, set_value(), rref)
+                .on_ref(Ev::Change, set_value_spec(), rref)
         }
         // Unknown flag (typed but matches nothing) → free text.
-        Option::None => {
-            text_field_w(&id, "value", &entry.value, vw).on_ref(Ev::Input, set_value_text(), rref)
-        }
+        Option::None => text_field_w(&id, "value", &entry.value, vw).on_ref(
+            Ev::Input,
+            set_value_text_spec(),
+            rref,
+        ),
     }
 }
 

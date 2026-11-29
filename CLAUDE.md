@@ -158,7 +158,7 @@ struct MyState { value: i32 }
 
 fn my_component() -> ElementBuilder {
     el(El::Div).class("container").append([
-        el(El::Button).text("Click").on(Ev::Click, handle_click()),
+        el(El::Button).text("Click").on(Ev::Click, handle_click_spec()),
         render_value(),  // Synced region
     ])
 }
@@ -201,7 +201,7 @@ fn render_items(state: &TodoState) -> ElementBuilder {
             el(El::Li)
                 .text(&item.text)
                 // on_ref() binds handler with item reference
-                .on_ref(Ev::Click, toggle_item(), item_ref)
+                .on_ref(Ev::Click, toggle_item_spec(), item_ref)
         })
     )
 }
@@ -241,8 +241,9 @@ struct UserData { name: String }
 
 ### Multiplayer: shared state + per-connection identity
 
-Handlers and renderers take exactly one state and `EventContext` carries no session id, so a
-multi-user app identifies the caller itself (see `empire-web` in the sibling `../empire`
+Handlers take exactly one state (renderers may read several: `fn pane(route: &CurrentRoute,
+fleet: &Fleet)`) and `EventContext` carries no session id, so a multi-user app identifies the
+caller itself (see `empire-web` in the sibling `../empire`
 workspace, the reference implementation of this pattern):
 
 1. A `#[storage(shared)]` state holds the whole table (one instance for the process; every

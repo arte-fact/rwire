@@ -19,7 +19,7 @@ Tag::new("Rust").build()
 Tag::new("rwire")
     .intent(TagIntent::Primary)
     .removable(true)
-    .on_remove(remove_tag())
+    .on_remove(remove_tag_spec())
     .build()
 ```
 
@@ -38,7 +38,7 @@ Tag::new("Error").intent(TagIntent::Error).build()
 ```rust
 // on_remove() implicitly sets removable(true)
 Tag::new("Filter")
-    .on_remove(handle_remove())
+    .on_remove(handle_remove_spec())
     .build()
 ```
 

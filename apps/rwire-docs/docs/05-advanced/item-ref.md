@@ -34,7 +34,7 @@ fn render_items(state: &TodoState) -> ElementBuilder {
         state.items.iter_with_ref().map(|(item_ref, item)| {
             el(El::Li)
                 .text(&item.text)
-                .on_ref(Ev::Click, toggle_item(), item_ref)
+                .on_ref(Ev::Click, toggle_item_spec(), item_ref)
         })
     )
 }
@@ -67,10 +67,10 @@ state.items.iter_with_ref().map(|(item_ref, item)| {
         el(El::Span).text(&item.text),
         el(El::Button)
             .text("Toggle")
-            .on_ref(Ev::Click, toggle_item(), item_ref),
+            .on_ref(Ev::Click, toggle_item_spec(), item_ref),
         el(El::Button)
             .text("Delete")
-            .on_ref(Ev::Click, delete_item(), item_ref),
+            .on_ref(Ev::Click, delete_item_spec(), item_ref),
     ])
 })
 ```
@@ -103,7 +103,7 @@ id, never the index): the morph then moves the DOM nodes with their items.
 state.items.iter_with_ref().map(|(item_ref, item)| {
     el(El::Li)
         .key(item.id)
-        .on_ref(Ev::Click, toggle_item(), item_ref)
+        .on_ref(Ev::Click, toggle_item_spec(), item_ref)
         .append([render_item(item)])
 })
 ```

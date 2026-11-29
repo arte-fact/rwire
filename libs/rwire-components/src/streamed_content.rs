@@ -21,7 +21,7 @@
 //! fn render_doc(state: &DocState) -> ElementBuilder {
 //!     StreamedContent::new("doc")
 //!         .chunks(state.lines[..state.delivered].chunks(100).map(render_chunk))
-//!         .load_more(load_more(), state.delivered as u32, state.delivered < state.total)
+//!         .load_more(load_more_spec(), state.delivered as u32, state.delivered < state.total)
 //!         .build()
 //! }
 //!

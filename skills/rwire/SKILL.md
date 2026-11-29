@@ -29,7 +29,7 @@ Two rules are not negotiable:
 | State | `#[derive(State)]` + `#[storage(memory \| persisted \| shared)]` — per-connection, SQLite-backed, or process-global |
 | Page | A `Router` route returning an `ElementBuilder`; one routing model per page tree |
 | Handler | `#[handler] fn h(state: &mut S, ctx: &EventContext)` — mutates state, never renders; bind events with the generated `h_spec()`, call `h(&mut s)` directly in tests |
-| Renderer | `#[renderer] fn r(state: &S) -> ElementBuilder` — re-run when a field it reads changes; only diffs go on the wire |
+| Renderer | `#[renderer] fn r(state: &S) -> ElementBuilder` — re-run when a field it reads changes; only diffs go on the wire. It may read several states, `fn r(route: &CurrentRoute, fleet: &Fleet)`, with a field mask per state; `#[renderer(always)]` for a trigger such as a clock |
 | Async work | `ctx.defer()` → `Resolver`, resolved later with `ok()` / `err(msg)`; the control spins in place |
 | Navigation | `ctx.navigate(url)` pushes history, `ctx.replace_route(url)` does not; both flush after the handler's DOM update. In markup: `rwire::Link::to(href, text)` |
 | Wire | One-byte opcodes + a per-message symbol table + varint lengths; runtime shipped by the same binary, so no compatibility matrix |
@@ -63,7 +63,9 @@ avoids: `references/recipes.md`.
 Start here before debugging anything that "should work": stacking of `St` tokens, chat scroll
 pinning, async POSTs without a timeout, process-global state shared across connections, tables
 that are never pruned, wrappers that have no box (`display: contents`), one state per
-handler/renderer, the 64-field `State` ceiling, fold state that re-closes when a neighbour
+handler, the nested-region update bugs fixed in PR #33 (and the workarounds to remove), the
+unread parameter of a multi-state renderer, the trigger renderer that needs
+`#[renderer(always)]`, the 64-field `State` ceiling, fold state that re-closes when a neighbour
 updates, re-keyed synced fields losing the caret, `<select>` read through `ctx.text()`, a drawer
 that owns its deps as a renderer, remote URLs in Markdown, and the 375 px / keyboard pass every
 pane owes before a merge. `references/pitfalls.md` — each entry ends with where it was seen.

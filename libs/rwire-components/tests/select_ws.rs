@@ -45,7 +45,7 @@ fn app() -> ElementBuilder {
         Select::new()
             .option("us", "United States")
             .option("ca", "Canada")
-            .on_change(pick()),
+            .on_change(pick_spec()),
         picked(),
     ])
 }
