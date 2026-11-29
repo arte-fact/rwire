@@ -39,6 +39,7 @@ struct UserData { name: String }
 |---------|----------|----------|----------|
 | `memory` | Server RAM | Per connection | Session data, counters, form input |
 | `persisted` | Server disk (JSON) | Across restarts | User profiles, saved documents |
+| `shared` | Server RAM, one instance per process | Until restart | Server-wide live data (a fleet snapshot, metrics) |
 
 For purely visual state (menu toggles, tab switching), use [Client Actions](/docs/05-advanced/client-actions) instead of state -- they run entirely in the browser with zero server round-trips.
 
@@ -61,7 +62,7 @@ fn render_count(state: &Counter) -> ElementBuilder {
 
 ## Default Derive Requirement
 
-`Default` is required because rwire creates initial state instances for new connections. Each connected client gets its own independent state -- there is no shared global state between connections.
+`Default` is required because rwire creates initial state instances for new connections. Each connected client gets its own independent copy of every `memory` state. A `shared` state is the exception: one instance serves every connection, so it must never hold what a single visitor typed.
 
 ## Multiple State Types
 
@@ -77,4 +78,4 @@ struct AppState { items: Vec<String> }
 struct UserPrefs { session_id: String, theme: String }
 ```
 
-The framework routes events to the correct handler based on the state type in its signature.
+The framework routes events to the correct handler based on the state type in its signature. A handler takes one state. A renderer can read several states, each with its own field dependencies: see "Reading Several States" in [Renderers](/docs/02-core-concepts/renderers).

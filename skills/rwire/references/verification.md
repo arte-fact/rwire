@@ -16,6 +16,26 @@ cargo test --workspace
 [ -d ../claw-rwire ] && cargo check --manifest-path ../claw-rwire/Cargo.toml
 ```
 
+The second clippy run builds rwire **without** its default `persist` feature, which pulls in
+rusqlite for `#[storage(persisted)]` (`libs/rwire/Cargo.toml`). Gate any test code that uses
+`#[storage(persisted)]` on that feature, or that run fails:
+
+```rust
+#[cfg(feature = "persist")]
+mod persisted_cases {
+    use super::*;
+    // #[derive(State, Default)] #[storage(persisted, table = "note")] struct Note { … }
+}
+```
+
+`libs/rwire/tests/nested_regions_update.rs` does this (`mod persisted_secondary_read`, added in
+`f76dc9a`). CI's `rust` job runs the four commands above in that order. The `runtime` job runs
+`npm ci`, `npm run check` and `npm test` in `runtime/`, then `node sync.mjs`, and fails on any
+`git diff` of `libs/rwire/assets/runtime.min.js` or `runtime/src/opcodes.ts`. CI has no
+separate job for the docs app (`apps/rwire-docs`): it is a workspace member, so the `rust`
+job's clippy and test runs build it, and the Markdown pages are read at runtime and are not
+compiled.
+
 `claw-rwire` depends on rwire **by path** (`../rwire/libs/…` in its `Cargo.toml`): the check
 builds against the checkout at `../rwire`, not against a worktree you may be editing elsewhere.
 
