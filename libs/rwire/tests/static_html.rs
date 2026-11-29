@@ -324,7 +324,11 @@ fn to_static_html_and_styles_renders_a_region_from_an_explicit_state() {
     // An explicit state map: the region renders from it.
     let state = Counter { n: 42 };
     let state_for: &StaticStates<'_> = &|r: &Read| {
-        if r.type_id == TypeId::of::<Counter>() { Some(&state as &dyn Any) } else { None }
+        if r.type_id == TypeId::of::<Counter>() {
+            Some(&state as &dyn Any)
+        } else {
+            None
+        }
     };
     let (html, keys) = tree.to_static_html_and_styles(state_for);
     assert!(html.contains(">42<"), "the supplied state renders: {html}");

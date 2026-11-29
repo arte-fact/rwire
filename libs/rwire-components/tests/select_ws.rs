@@ -9,7 +9,7 @@ use std::sync::{mpsc, OnceLock};
 use std::time::Duration;
 
 use futures::{SinkExt, StreamExt};
-use rwire::{el, handler, renderer, ElementBuilder, El, Ev, Server, State};
+use rwire::{el, handler, renderer, El, ElementBuilder, Ev, Server, State};
 use rwire_components::Select;
 use tokio_tungstenite::tungstenite::Message;
 
@@ -63,7 +63,8 @@ fn change_event(handler_id: u32, payload: &[u8]) -> Message {
     Message::Binary(frame)
 }
 
-type Ws = tokio_tungstenite::WebSocketStream<tokio_tungstenite::MaybeTlsStream<tokio::net::TcpStream>>;
+type Ws =
+    tokio_tungstenite::WebSocketStream<tokio_tungstenite::MaybeTlsStream<tokio::net::TcpStream>>;
 
 async fn connect() -> Ws {
     for _ in 0..100 {
@@ -106,9 +107,12 @@ async fn select_on_change_receives_the_selected_value_over_the_wire() {
     // Exactly what `runtime/src/events.ts` sends for a change bubbling from the
     // inner <select> up to the wrapper div: a text payload with the selected
     // option's value.
-    ws.send(change_event(pick().handler_id(), br#"{"t":"text","v":"ca"}"#))
-        .await
-        .unwrap();
+    ws.send(change_event(
+        pick().handler_id(),
+        br#"{"t":"text","v":"ca"}"#,
+    ))
+    .await
+    .unwrap();
 
     // The handler got the value through its EventContext.
     let received = tokio::task::spawn_blocking(move || rx.recv_timeout(Duration::from_secs(5)))
