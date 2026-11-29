@@ -1351,93 +1351,99 @@ async fn a_mid_pass_discovered_multi_state_region_caches_and_subscribes_its_seco
 
 // ── The SECONDARY PERSISTED read of a mid-pass-discovered multi-state region
 // ── gets a cache entry too (the mid-pass entry creation used to cover only
-// ── "__shared__:" keys, not "{table}:{session}" persisted keys).
+// ── "__shared__:" keys, not "{table}:{session}" persisted keys). Needs the
+// ── `persist` feature: CI also runs clippy with --no-default-features.
 
-/// Persisted state read only as a SECONDARY read of the mid-pass region.
-#[derive(State, Default)]
-#[storage(persisted, table = "note")]
-struct Note {
-    text: String,
-}
+#[cfg(feature = "persist")]
+mod persisted_secondary_read {
+    use super::*;
 
-#[derive(State, Default)]
-#[storage(memory)]
-struct PersistDoor {
-    show: bool,
-}
-
-#[handler]
-fn open_persist_door(d: &mut PersistDoor) {
-    d.show = true;
-}
-
-/// Multi-state region discovered mid-pass: PersistDoor (primary) + Note
-/// (SECONDARY persisted read).
-#[renderer]
-fn persist_note_chip(d: &PersistDoor, note: &Note) -> ElementBuilder {
-    let show = d.show;
-    el(El::Span).text(&format!("notechip:{show}:{}", note.text))
-}
-
-#[renderer]
-fn persist_door_shell(d: &PersistDoor) -> ElementBuilder {
-    let mut kids = vec![el(El::Button)
-        .text("open")
-        .on(Ev::Click, open_persist_door())];
-    if d.show {
-        kids.push(persist_note_chip());
+    /// Persisted state read only as a SECONDARY read of the mid-pass region.
+    #[derive(State, Default)]
+    #[storage(persisted, table = "note")]
+    struct Note {
+        text: String,
     }
-    el(El::Div).append(kids)
-}
 
-/// The persisted cache key ("{table}:{session}") of this server, if any.
-fn note_cache_key(shared: &SharedServerState) -> Option<String> {
-    shared
-        .shared_cache
-        .read()
-        .unwrap_or_else(|e| e.into_inner())
-        .keys()
-        .find(|k| k.starts_with(&format!("{}:", Note::TABLE_NAME)))
-        .cloned()
-}
+    #[derive(State, Default)]
+    #[storage(memory)]
+    struct PersistDoor {
+        show: bool,
+    }
 
-fn note_subscribed(shared: &SharedServerState) -> bool {
-    shared
-        .subscriptions
-        .read()
-        .unwrap_or_else(|e| e.into_inner())
-        .iter()
-        .any(|(k, v)| k.starts_with(&format!("{}:", Note::TABLE_NAME)) && !v.is_empty())
-}
+    #[handler]
+    fn open_persist_door(d: &mut PersistDoor) {
+        d.show = true;
+    }
 
-/// The discovering pass must create the persisted cache entry for the
-/// secondary read (covering "{table}:{session}" keys, not only __shared__)
-/// and subscribe, so a cross-tab persisted write injects the real copy.
-#[tokio::test]
-async fn a_mid_pass_discovered_multi_state_region_caches_its_secondary_persisted_read() {
-    let shared = start_with(19209, persist_door_shell).await;
-    let mut client = connect(19209).await;
-    let initial = client.read_initial().await;
-    assert_lacks(&initial, "notechip:");
-    assert!(
-        note_cache_key(&shared).is_none(),
-        "no persisted cache entry at first render"
-    );
+    /// Multi-state region discovered mid-pass: PersistDoor (primary) + Note
+    /// (SECONDARY persisted read).
+    #[renderer]
+    fn persist_note_chip(d: &PersistDoor, note: &Note) -> ElementBuilder {
+        let show = d.show;
+        el(El::Span).text(&format!("notechip:{show}:{}", note.text))
+    }
 
-    client.click(open_persist_door()).await;
-    let answer = client.read_answer().await;
-    assert_painted(&answer, "notechip:true:");
-    wait_until(|| note_cache_key(&shared).is_some() && note_subscribed(&shared)).await;
-    let key = note_cache_key(&shared).unwrap();
+    #[renderer]
+    fn persist_door_shell(d: &PersistDoor) -> ElementBuilder {
+        let mut kids = vec![el(El::Button)
+            .text("open")
+            .on(Ev::Click, open_persist_door())];
+        if d.show {
+            kids.push(persist_note_chip());
+        }
+        el(El::Div).append(kids)
+    }
 
-    // A cross-tab persisted write (same session key) reaches the region.
-    shared.insert_state(
-        key.clone(),
-        Box::new(Note {
-            text: "real".into(),
-        }),
-    );
-    shared.broadcast(&key, TypeId::of::<Note>(), ChangeSet::all(), 0);
-    let frame = client.read_broadcast().await;
-    assert_painted(&frame, "notechip:true:real");
+    /// The persisted cache key ("{table}:{session}") of this server, if any.
+    fn note_cache_key(shared: &SharedServerState) -> Option<String> {
+        shared
+            .shared_cache
+            .read()
+            .unwrap_or_else(|e| e.into_inner())
+            .keys()
+            .find(|k| k.starts_with(&format!("{}:", Note::TABLE_NAME)))
+            .cloned()
+    }
+
+    fn note_subscribed(shared: &SharedServerState) -> bool {
+        shared
+            .subscriptions
+            .read()
+            .unwrap_or_else(|e| e.into_inner())
+            .iter()
+            .any(|(k, v)| k.starts_with(&format!("{}:", Note::TABLE_NAME)) && !v.is_empty())
+    }
+
+    /// The discovering pass must create the persisted cache entry for the
+    /// secondary read (covering "{table}:{session}" keys, not only __shared__)
+    /// and subscribe, so a cross-tab persisted write injects the real copy.
+    #[tokio::test]
+    async fn a_mid_pass_discovered_multi_state_region_caches_its_secondary_persisted_read() {
+        let shared = start_with(19209, persist_door_shell).await;
+        let mut client = connect(19209).await;
+        let initial = client.read_initial().await;
+        assert_lacks(&initial, "notechip:");
+        assert!(
+            note_cache_key(&shared).is_none(),
+            "no persisted cache entry at first render"
+        );
+
+        client.click(open_persist_door()).await;
+        let answer = client.read_answer().await;
+        assert_painted(&answer, "notechip:true:");
+        wait_until(|| note_cache_key(&shared).is_some() && note_subscribed(&shared)).await;
+        let key = note_cache_key(&shared).unwrap();
+
+        // A cross-tab persisted write (same session key) reaches the region.
+        shared.insert_state(
+            key.clone(),
+            Box::new(Note {
+                text: "real".into(),
+            }),
+        );
+        shared.broadcast(&key, TypeId::of::<Note>(), ChangeSet::all(), 0);
+        let frame = client.read_broadcast().await;
+        assert_painted(&frame, "notechip:true:real");
+    }
 }
