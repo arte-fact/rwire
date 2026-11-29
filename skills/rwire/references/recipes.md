@@ -22,12 +22,12 @@ fn rows(state: &ListState) -> ElementBuilder {
     el(El::Ul).append(
         state.items.iter_with_ref()
             .filter(|(_, item)| item.matches(&state.query) && (!state.only_open || item.open))
-            .map(|(r, item)| el(El::Li).key(item.id).text(&item.label).on_ref(Ev::Click, open(), r))
+            .map(|(r, item)| el(El::Li).key(item.id).text(&item.label).on_ref(Ev::Click, open_spec(), r))
     )
 }
 ```
 
-- `.on_debounced(Ev::Input, set_query(), 200)` on the search box — one round-trip per 200 ms of
+- `.on_debounced(Ev::Input, set_query_spec(), 200)` on the search box — one round-trip per 200 ms of
   typing, not per keystroke.
 - `.key(item.id)` on each row: on a reorder, keyed children **move** instead of being recreated,
   so input and focus survive.
@@ -45,7 +45,7 @@ Two forms, pick one.
 
 ```rust
 Form::new()
-    .action(submit())
+    .action(submit_spec())
     .fields([
         Field::text("name").label("Name").required(),
         Field::email("email").label("Email").required(),
@@ -76,7 +76,7 @@ the submit button spins and reports its own failure (`recipes.md` §4). Never bl
 
 | What you want | API |
 |---|---|
-| modal dialog | `Modal::new().title(…).open(state.open).on_close(close()).content(…).footer(…)` |
+| modal dialog | `Modal::new().title(…).open(state.open).on_close(close_spec()).content(…).footer(…)` |
 | side panel | `Drawer::new().title(…).position(…).open(…).on_close(…).content(…)` |
 | menu on a trigger | `DropdownMenu` |
 | collapsible section | `Accordion` |

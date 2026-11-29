@@ -22,7 +22,7 @@
 //!     Drawer::new()
 //!         .title("Navigation")
 //!         .open(state.drawer_open)
-//!         .on_close(close_drawer())
+//!         .on_close(close_drawer_spec())
 //!         .content(sidebar_content())
 //!         .build()
 //! }

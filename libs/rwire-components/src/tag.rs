@@ -10,7 +10,7 @@
 //! Tag::new("Rust")
 //!     .intent(TagIntent::Primary)
 //!     .removable(true)
-//!     .on_remove(remove_tag())
+//!     .on_remove(remove_tag_spec())
 //!     .build()
 //! ```
 

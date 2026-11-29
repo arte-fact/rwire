@@ -25,7 +25,7 @@
 //!         Audio::new("voice")
 //!             .capture(me.listening) // each render starts or stops the microphone
 //!             .sounds([("ding", "/sounds/ding.wav")])
-//!             .on_event(on_audio()),
+//!             .on_event(on_audio_spec()),
 //!     )
 //! }
 //!

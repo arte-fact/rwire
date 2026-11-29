@@ -11,7 +11,7 @@ use rwire::{el, El, Ev, handler, State};
 
 el(El::Button)
     .text("Save")
-    .on(Ev::Click, save_item())
+    .on(Ev::Click, save_item_spec())
 ```
 
 Events connect user interactions in the browser to handler functions on the server. When the user clicks, types, or submits a form, the browser sends a compact binary message over the WebSocket, and the server executes the bound handler.
@@ -45,7 +45,7 @@ The standard `.on()` binding sends the event to the server:
 ```rust
 el(El::Input)
     .attr("type", "text")
-    .on(Ev::Input, update_search())
+    .on(Ev::Input, update_search_spec())
 ```
 
 The browser serializes the event payload (e.g., the input's current value) and sends it as a binary WebSocket message. The server executes the handler and pushes DOM updates back.
@@ -70,7 +70,7 @@ use rwire::{ItemRef, IterWithRef};
 state.items.iter_with_ref().map(|(item_ref, item)| {
     el(El::Li)
         .text(&item.text)
-        .on_ref(Ev::Click, toggle_item(), item_ref)
+        .on_ref(Ev::Click, toggle_item_spec(), item_ref)
 })
 ```
 

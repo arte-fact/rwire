@@ -24,7 +24,7 @@ fn deliver(state: &mut App, ctx: &EventContext) {
 
 ```rust
 // The button is plain. Because its handler defers, it reflects the whole lifecycle.
-Button::primary("Deliver").on_click(deliver())
+Button::primary("Deliver").on_click(deliver_spec())
 ```
 
 A handler that hands work to a background thread calls `ctx.defer()`. That marks the action **loading** and pushes the fact to the browser, so the control that triggered it spins in place — no extra client event. When the work finishes, the worker calls `resolver.ok()` (the control returns to idle) or `resolver.err(message)` (the control turns destructive and carries the message). The control you already wrote reflects all of this: no `ActionButton`, no key, no loading markup.
@@ -72,9 +72,9 @@ Reflection is **on by default** for the controls that trigger handlers:
 
 | Control | Binding |
 |---------|---------|
-| `Button` | `.on_click(handler())` |
-| `Composer` | `.on_submit(handler())` |
-| `Form` | `.action(handler())` — the submit button reflects |
+| `Button` | `.on_click(handler_spec())` |
+| `Composer` | `.on_submit(handler_spec())` |
+| `Form` | `.action(handler_spec())` — the submit button reflects |
 
 Opt a control out with `.reflect(false)` for the rare case that shouldn't show feedback.
 

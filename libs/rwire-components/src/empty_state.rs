@@ -10,7 +10,7 @@
 //! EmptyState::new()
 //!     .title("No results found")
 //!     .description("Try adjusting your search terms.")
-//!     .action(Button::primary("Clear filters").on_click(clear()))
+//!     .action(Button::primary("Clear filters").on_click(clear_spec()))
 //!     .build()
 //! ```
 

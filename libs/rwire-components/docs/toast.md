@@ -35,7 +35,7 @@ Toast::error("Something went wrong").build()
 ```rust
 Toast::new("File uploaded")
     .intent(ToastIntent::Success)
-    .on_dismiss(dismiss_toast())
+    .on_dismiss(dismiss_toast_spec())
     .build()
 ```
 

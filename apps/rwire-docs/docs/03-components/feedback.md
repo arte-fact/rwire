@@ -59,7 +59,7 @@ ToastContainer::new()
 
 // With dismiss handler
 Toast::info("New message received")
-    .on_dismiss(dismiss_toast())
+    .on_dismiss(dismiss_toast_spec())
     .build()
 ```
 
@@ -159,11 +159,11 @@ Modal::new()
     .title("Confirm Action")
     .size(ModalSize::Lg)
     .open(state.modal_open)
-    .on_close(close_modal())
+    .on_close(close_modal_spec())
     .content(el(El::P).text("Are you sure you want to proceed?"))
     .footer(
         Stack::row().gap(Gap::Sm).children([
-            Button::secondary("Cancel").on_click(close_modal()),
+            Button::secondary("Cancel").on_click(close_modal_spec()),
             Button::primary("Confirm").on_click(confirm_action_spec()),
         ]).build()
     )
@@ -192,7 +192,7 @@ use rwire_components::EmptyState;
 EmptyState::new()
     .title("No results found")
     .description("Try adjusting your search terms.")
-    .action(Button::primary("Clear filters").on_click(clear_handler()))
+    .action(Button::primary("Clear filters").on_click(clear_handler_spec()))
     .build()
 ```
 

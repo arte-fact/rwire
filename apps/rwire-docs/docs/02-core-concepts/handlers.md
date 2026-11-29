@@ -21,6 +21,22 @@ fn increment(state: &mut Counter) {
 
 A handler is a plain Rust function annotated with `#[handler]`. It receives a mutable reference to your state and runs on the server when the bound event fires. After the handler completes, rwire automatically re-renders any affected synced regions.
 
+The macro leaves the function itself callable — `increment(&mut counter)` works directly in a unit test — and generates an `increment_spec()` item next to it that returns the `HandlerSpec` for event bindings.
+
+## Migrating from `handler()` to `handler_spec()`
+
+Older code bound events with a zero-arg factory under the handler's own name: `.on(Ev::Click, increment())`. The `#[handler]` expansion no longer replaces the annotated function with that factory (the name now stays a plain, callable fn), so every event-binding call site moves to the generated spec item:
+
+```rust
+// before
+el(El::Button).on(Ev::Click, increment())
+
+// after
+el(El::Button).on(Ev::Click, increment_spec())
+```
+
+This applies everywhere a `HandlerSpec` is expected — `.on(...)`, `.on_ref(..., item)`, `.on_route(...)`, component terminals like `.on_click(...)` / `.on_change(...)` / `.action(...)`, and `HandlerSpec` imports. Calling the handler directly in tests is unchanged: `increment(&mut counter)`.
+
 ## Event Binding
 
 Handlers are bound to DOM elements using `.on()`:
@@ -82,7 +98,7 @@ Use `.debounce(ms)` to delay handler execution until events stop arriving. This 
 
 ```rust
 el(El::Input)
-    .on(Ev::Input, search().debounce(300))
+    .on(Ev::Input, search_spec().debounce(300))
 ```
 
 The handler fires 300ms after the last input event. If the user types more before the delay expires, the timer resets.

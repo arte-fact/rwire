@@ -11,7 +11,7 @@
 //! use rwire_components::{Chip, ChipGroup};
 //!
 //! Chip::new("All").active(true).build()
-//! Chip::new("Failed").count(3).on_click(set_filter()).build().data("filter", "failed")
+//! Chip::new("Failed").count(3).on_click(set_filter_spec()).build().data("filter", "failed")
 //! Chip::new("Docs").href("/docs").active(true).build()
 //! ChipGroup::new("Filters").chips([Chip::new("All").active(true).build()]).build()
 //! ```

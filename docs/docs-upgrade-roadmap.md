@@ -342,7 +342,7 @@ Replace manual `.data("path", ...)` patterns with the existing `Link::to()`:
 // Before (current):
 el(El::Div)
     .data("path", "/docs/getting-started/install")
-    .on(Ev::Click, navigate_to())
+    .on(Ev::Click, navigate_to_spec())
 
 // After:
 Link::to("/docs/getting-started/install", "Installation")

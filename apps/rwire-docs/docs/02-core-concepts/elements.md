@@ -15,7 +15,7 @@ fn greeting() -> ElementBuilder {
         el(El::P).text("Server-rendered, binary-encoded UI."),
         el(El::Button)
             .text("Click me")
-            .on(Ev::Click, handle_click()),
+            .on(Ev::Click, handle_click_spec()),
     ])
 }
 ```
@@ -44,7 +44,7 @@ el(El::Input)
     .text("placeholder text")        // textContent
     .attr("type", "text")            // HTML attribute (string)
     .at(At::Placeholder, Av::None)   // Binary-encoded attribute
-    .on(Ev::Input, handle_input())   // Event handler
+    .on(Ev::Input, handle_input_spec())   // Event handler
     .append([child1, child2])        // Child elements
 ```
 

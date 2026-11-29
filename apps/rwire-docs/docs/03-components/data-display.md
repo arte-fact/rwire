@@ -214,7 +214,7 @@ impl ChatItem for Msg {
 Chat::new(
     ChatTranscript::new()
         .items(state.messages.iter_with_ref())
-        .on_load_older(load_older(), state.window_start as u32, state.window_start > 0)
+        .on_load_older(load_older_spec(), state.window_start as u32, state.window_start > 0)
         .writing(state.busy.then(|| "claw is typing…".into()))
         .build(),
 )
