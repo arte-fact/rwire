@@ -11,10 +11,10 @@ order: 5
 use rwire_components::{Button, ButtonIntent, ButtonSize};
 
 // Convenience constructors (most common)
-Button::primary("Save").on_click(save_handler())
-Button::secondary("Cancel").on_click(cancel_handler())
+Button::primary("Save").on_click(save_handler_spec())
+Button::secondary("Cancel").on_click(cancel_handler_spec())
 Button::ghost("More").build()
-Button::destructive("Delete").on_click(delete_handler())
+Button::destructive("Delete").on_click(delete_handler_spec())
 
 // Full configuration
 Button::new()
@@ -58,7 +58,7 @@ Input::number().value("0").build()
 Input::text()
     .placeholder("Type here")
     .name("query")
-    .on_input(handle_input())
+    .on_input(handle_input_spec())
 
 // Validation state
 Input::email()
@@ -101,7 +101,7 @@ Select::new()
     .option("ca", "Canada")
     .option("uk", "United Kingdom")
     .value("us")
-    .on_change(handle_country())
+    .on_change(handle_country_spec())
 ```
 
 Renders a native `<select>` wrapped in a positioned container with a custom dropdown arrow SVG. Supports `disabled`, `required`, and `invalid` states.
@@ -114,7 +114,7 @@ Renders a native `<select>` wrapped in a positioned container with a custom drop
 use rwire_components::Checkbox;
 
 // Standalone
-Checkbox::new().name("terms").on_change(handle_terms())
+Checkbox::new().name("terms").on_change(handle_terms_spec())
 
 // With label (auto-generates ID for <label for="..."> association)
 Checkbox::new()
@@ -150,7 +150,7 @@ use rwire_components::Switch;
 Switch::new()
     .label("Enable notifications")
     .checked(true)
-    .on_change(toggle_notifications())
+    .on_change(toggle_notifications_spec())
 
 Switch::new()
     .label("Dark mode")
@@ -193,17 +193,17 @@ Form components offer shorthand methods that call `.build()` and attach a handle
 
 ```rust
 // These are equivalent:
-Button::primary("Save").on_click(handler())
-Button::primary("Save").build().on(Ev::Click, handler())
+Button::primary("Save").on_click(handler_spec())
+Button::primary("Save").build().on(Ev::Click, handler_spec())
 
 // Input shortcuts:
-Input::text().on_input(handler())   // fires on every keystroke
-Input::text().on_change(handler())  // fires on blur/commit
+Input::text().on_input(handler_spec())   // fires on every keystroke
+Input::text().on_change(handler_spec())  // fires on blur/commit
 
 // Select/Checkbox/Switch/Radio:
-Select::new().option("a", "A").on_change(handler())
-Checkbox::new().on_change(handler())
-Switch::new().on_change(handler())
+Select::new().option("a", "A").on_change(handler_spec())
+Checkbox::new().on_change(handler_spec())
+Switch::new().on_change(handler_spec())
 ```
 
 All event handlers are server round-trips. The browser sends the event over WebSocket, the server mutates state, and re-renders the affected regions.

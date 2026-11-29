@@ -98,7 +98,7 @@ fn root(state: &AppState) -> ElementBuilder {
     // build the whole page from state.current_path …
 }
 
-// Server: .root(root).on_route(on_route_change())   // no .routes(...)
+// Server: .root(root).on_route(on_route_change_spec())   // no .routes(...)
 ```
 
 ## Navigation with `Link::to`

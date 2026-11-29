@@ -72,7 +72,7 @@ fn user_profile(id: u64) -> NodeBuilder { div().child(format!("User {id}")) }
 
 - `Link::to(href, text)` creates semantic `<a data-route="">` elements
 - JS intercepts clicks, updates URL via History API, sends `R+path` to server
-- `on_route()` handler receives path changes
+- `on_route_spec()` handler receives path changes
 - Back/forward works via popstate
 - Initial URL hydrates on WebSocket connect
 
@@ -124,7 +124,7 @@ Server::bind("0.0.0.0:9000")?
             .not_found(build_not_found)
     )
     .shell(build_shell)     // wraps page content (header, sidebar, footer)
-    .on_route(on_route)     // state mutation handler (existing)
+    .on_route(on_route_spec()) // state mutation handler (existing)
     .capsule_config(config) // theme, etc.
     .run()
     .await

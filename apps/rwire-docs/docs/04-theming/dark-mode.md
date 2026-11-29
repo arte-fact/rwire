@@ -75,7 +75,7 @@ use rwire_components::{ThemeToggle, ThemeToggleMode};
 
 ThemeToggle::new()
     .mode(ThemeToggleMode::Light)  // current mode (controls the icon)
-    .on_toggle(toggle_theme())
+    .on_toggle(toggle_theme_spec())
     .build()
 ```
 
@@ -100,7 +100,7 @@ fn toggle_theme(theme: &mut Theme) {
 fn render_toggle(theme: &Theme) -> ElementBuilder {
     ThemeToggle::new()
         .mode(theme.mode.into())
-        .on_toggle(toggle_theme())
+        .on_toggle(toggle_theme_spec())
         .build()
 }
 ```

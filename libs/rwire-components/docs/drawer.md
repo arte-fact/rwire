@@ -26,7 +26,7 @@ fn render_drawer(state: &AppState) -> ElementBuilder {
         .title("Navigation")
         .position(DrawerPosition::Left)
         .open(state.drawer_open)
-        .on_close(close_drawer())
+        .on_close(close_drawer_spec())
         .content(sidebar_content())
         .build()
 }
@@ -45,7 +45,7 @@ Drawer::new().position(DrawerPosition::Right).build()  // slide from right
 Drawer::new()
     .title("Panel Title")         // header title
     .open(true)                   // visibility (server-controlled)
-    .on_close(close_handler())    // close button and backdrop click
+    .on_close(close_handler_spec())    // close button and backdrop click
     .content(panel_content)       // main content
     .build()
 ```

@@ -49,9 +49,9 @@ use rwire::{el, El, Ev, ElementBuilder};
 fn app() -> ElementBuilder {
     el(El::Div).class("counter").append([
         el(El::H1).text("Counter"),
-        el(El::Button).text("-").on(Ev::Click, decrement()),
+        el(El::Button).text("-").on(Ev::Click, decrement_spec()),
         render_count(),
-        el(El::Button).text("+").on(Ev::Click, increment()),
+        el(El::Button).text("+").on(Ev::Click, increment_spec()),
     ])
 }
 ```
@@ -125,9 +125,9 @@ struct Counter {
 fn app() -> ElementBuilder {
     el(El::Div).class("counter").append([
         el(El::H1).text("Counter"),
-        el(El::Button).text("-").on(Ev::Click, decrement()),
+        el(El::Button).text("-").on(Ev::Click, decrement_spec()),
         render_count(),
-        el(El::Button).text("+").on(Ev::Click, increment()),
+        el(El::Button).text("+").on(Ev::Click, increment_spec()),
     ])
 }
 

@@ -22,10 +22,10 @@
 //! fn render_menu(state: &AppState) -> ElementBuilder {
 //!     DropdownMenu::new()
 //!         .open(state.menu_open)
-//!         .on_toggle(toggle_menu())
+//!         .on_toggle(toggle_menu_spec())
 //!         .trigger(Button::secondary("Actions").build())
-//!         .item(DropdownItem::new("Edit").on_click(edit_handler()))
-//!         .item(DropdownItem::new("Delete").on_click(delete_handler()))
+//!         .item(DropdownItem::new("Edit").on_click(edit_handler_spec()))
+//!         .item(DropdownItem::new("Delete").on_click(delete_handler_spec()))
 //!         .build()
 //! }
 //! ```

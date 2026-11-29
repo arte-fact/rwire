@@ -177,7 +177,7 @@ use rwire_components::StreamedContent;
 fn render_doc(state: &DocState) -> ElementBuilder {
     StreamedContent::new("doc")
         .chunks(state.chunks[..state.delivered].iter().map(render_chunk))
-        .load_more(load_more(), state.delivered as u32, state.delivered < state.total)
+        .load_more(load_more_spec(), state.delivered as u32, state.delivered < state.total)
         .build()
 }
 
@@ -214,10 +214,10 @@ impl ChatItem for Msg {
 Chat::new(
     ChatTranscript::new()
         .items(state.messages.iter_with_ref())
-        .on_load_older(load_older(), state.window_start as u32, state.window_start > 0)
+        .on_load_older(load_older_spec(), state.window_start as u32, state.window_start > 0)
         .writing(state.busy.then(|| "claw is typing…".into()))
         .build(),
 )
-.composer(Composer::new().on_submit(send()).on_draft(drafting()).build())
+.composer(Composer::new().on_submit(send_spec()).on_draft(drafting_spec()).build())
 .build()
 ```

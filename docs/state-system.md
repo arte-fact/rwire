@@ -221,7 +221,7 @@ fn render_name(state: &Counter) -> ElementBuilder {
 After a handler runs, only matching renderers update:
 
 ```rust
-// ChangeSet { mask: 0b01 } from increment()
+// ChangeSet { mask: 0b01 } from increment_spec()
 // RendererDeps { mask: 0b01 } for render_count → UPDATE
 // RendererDeps { mask: 0b10 } for render_name  → SKIP
 ```

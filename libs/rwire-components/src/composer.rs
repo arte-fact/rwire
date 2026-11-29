@@ -29,7 +29,7 @@
 //!     .id(format!("composer-{}", messages.len()))
 //!     .placeholder("Message claw…")
 //!     .hint("⏎ send · ⇧⏎ newline")
-//!     .on_submit(send_message())
+//!     .on_submit(send_message_spec())
 //!     .build()
 //! ```
 //!

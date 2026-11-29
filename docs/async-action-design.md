@@ -15,7 +15,7 @@ message surfaces). It **absorbs error reporting**: the `Errored` phase carries t
 message, replacing the old unrendered failure-toast path.
 
 The win: the **existing components are action-aware by default**. You keep writing
-`Button::primary("Deliver").on_click(deliver())` — because its handler defers, the
+`Button::primary("Deliver").on_click(deliver_spec())` — because its handler defers, the
 button reflects the whole lifecycle. No `ActionButton` to remember, no key to author,
 no reflecting renderer to wire.
 

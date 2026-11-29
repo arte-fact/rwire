@@ -9,7 +9,7 @@
 //!
 //! fn login_form() -> ElementBuilder {
 //!     Form::new()
-//!         .action(handle_login())
+//!         .action(handle_login_spec())
 //!         .append([
 //!             Field::text("username").label("Username").required(),
 //!             Field::password("password").label("Password").required(),

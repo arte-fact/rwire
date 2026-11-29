@@ -88,7 +88,9 @@ fn hub_view(hub: &Hub) -> ElementBuilder {
 fn app() -> ElementBuilder {
     el(El::Main).append([
         hub_view(),
-        el(El::Button).text("Ask tokio").on(Ev::Click, ask_tokio()),
+        el(El::Button)
+            .text("Ask tokio")
+            .on(Ev::Click, ask_tokio_spec()),
     ])
 }
 
@@ -165,7 +167,7 @@ async fn tokio_hosts_rwire_both_ways_and_stops_it_cleanly() {
     wait_for(&mut ws, "snapshot #7: 3 agents online").await;
 
     // rwire → tokio → rwire: the handler spawns on tokio, the answer comes back.
-    ws.send(click(ask_tokio().handler_id())).await.unwrap();
+    ws.send(click(ask_tokio_spec().handler_id())).await.unwrap();
     wait_for(&mut ws, "tokio answers: 1 answered on tokio").await;
 
     // Graceful stop: the open socket is closed with 1001, run_until returns Ok,

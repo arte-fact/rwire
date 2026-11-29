@@ -24,11 +24,11 @@ struct AppState {
 fn render_menu(state: &AppState) -> ElementBuilder {
     DropdownMenu::new()
         .open(state.menu_open)
-        .on_toggle(toggle_menu())
+        .on_toggle(toggle_menu_spec())
         .trigger(Button::secondary("Actions").build())
-        .item(DropdownItem::new("Edit").on_click(edit_handler()))
-        .item(DropdownItem::new("Duplicate").on_click(duplicate_handler()))
-        .item(DropdownItem::new("Delete").destructive().divider().on_click(delete_handler()))
+        .item(DropdownItem::new("Edit").on_click(edit_handler_spec()))
+        .item(DropdownItem::new("Duplicate").on_click(duplicate_handler_spec()))
+        .item(DropdownItem::new("Delete").destructive().divider().on_click(delete_handler_spec()))
         .build()
 }
 ```
@@ -39,7 +39,7 @@ fn render_menu(state: &AppState) -> ElementBuilder {
 DropdownItem::new("Edit")                          // regular item
 DropdownItem::new("Delete").destructive()           // red text
 DropdownItem::new("Remove").divider()               // divider line before
-DropdownItem::new("Save").on_click(save_handler())  // with click handler
+DropdownItem::new("Save").on_click(save_handler_spec())  // with click handler
 ```
 
 ## Accessibility

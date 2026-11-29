@@ -281,14 +281,14 @@ fn controls(me: &Me) -> ElementBuilder {
             } else {
                 "Microphone on"
             })
-            .on_click(toggle_mic()),
-            Button::secondary("Play a tone").on_click(play_tone()),
-            Button::secondary("Stop").on_click(stop_now()),
+            .on_click(toggle_mic_spec()),
+            Button::secondary("Play a tone").on_click(play_tone_spec()),
+            Button::secondary("Stop").on_click(stop_now_spec()),
             el(El::Div).attr("id", "stream").audio(
                 Audio::new("voice")
                     .capture(me.listening)
                     .sounds([("ding", "/sounds/ding.wav")])
-                    .on_event(on_audio()),
+                    .on_event(on_audio_spec()),
             ),
         ])
         .build()

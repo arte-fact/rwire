@@ -18,7 +18,7 @@ use rwire_components::Checkbox;
 Checkbox::new()
     .label("Subscribe to newsletter")
     .checked(true)
-    .on_change(toggle_subscribe())
+    .on_change(toggle_subscribe_spec())
     .build()
 
 // Without label

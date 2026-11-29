@@ -26,7 +26,7 @@
 //!         state.items.iter_with_ref().map(|(item_ref, item)| {
 //!             el(El::Li)
 //!                 .text(&item.text)
-//!                 .on_ref(Ev::Click, toggle_item(), item_ref)
+//!                 .on_ref(Ev::Click, toggle_item_spec(), item_ref)
 //!         })
 //!     )
 //! }

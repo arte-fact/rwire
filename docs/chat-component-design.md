@@ -97,7 +97,7 @@ Consumption:
 ChatTranscript::from_items(state.items.iter_with_ref())   // ctx.item_ref = Some(_)
 ChatTranscript::from_iter(items.iter())                    // ctx.item_ref = None
     .has_older(state.window_start > 0)
-    .on_load_older(load_older())                           // fired by the F1 sentinel
+    .on_load_older(load_older_spec())                           // fired by the F1 sentinel
 ```
 
 ## Why a trait (not closure slots)

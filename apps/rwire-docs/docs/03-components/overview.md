@@ -12,7 +12,7 @@ use rwire_components::*;
 // Constructor -> fluent setters -> .build()
 Button::primary("Submit")
     .size(ButtonSize::Lg)
-    .on_click(save_handler())
+    .on_click(save_handler_spec())
 
 Card::new()
     .padding(CardPadding::Lg)
@@ -35,7 +35,7 @@ Components are builder structs that produce `ElementBuilder` instances. The patt
 
 1. **Constructor** -- `ComponentName::new()` for defaults, or a named constructor like `Button::primary("Save")`, `Input::email()`, `Badge::success("Active")`.
 2. **Fluent setters** -- chain `.size()`, `.intent()`, `.disabled()`, and other options.
-3. **Build** -- call `.build()` to get an `ElementBuilder` you can compose into your tree. Some components offer shorthand terminals like `.on_click(handler)` that build and attach an event in one step.
+3. **Build** -- call `.build()` to get an `ElementBuilder` you can compose into your tree. Some components offer shorthand terminals like `.on_click(handler_spec())` that build and attach an event in one step.
 
 ```rust
 // Verbose
@@ -44,12 +44,12 @@ Button::new()
     .size(ButtonSize::Sm)
     .text("Delete")
     .build()
-    .on(Ev::Click, delete_handler())
+    .on(Ev::Click, delete_handler_spec())
 
 // Shorthand -- .on_click() calls .build() internally
 Button::destructive("Delete")
     .size(ButtonSize::Sm)
-    .on_click(delete_handler())
+    .on_click(delete_handler_spec())
 ```
 
 ## Style Tokens

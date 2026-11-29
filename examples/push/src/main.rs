@@ -104,13 +104,14 @@ fn app() -> ElementBuilder {
                         .children([
                             Text::heading2("Push notifications").build(),
                             render_status(),
-                            Button::secondary("Send a test notification").on_click(send_test()),
+                            Button::secondary("Send a test notification")
+                                .on_click(send_test_spec()),
                         ])
                         .build(),
                 )
                 .build(),
             // Outside the region: one report input for the page's lifetime.
-            report_input("push-report", on_push_report()),
+            report_input("push-report", on_push_report_spec()),
         ])
         .build()
         .st([St::BgApp, St::MinHDvh, St::PLg])

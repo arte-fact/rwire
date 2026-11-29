@@ -25,7 +25,7 @@ fn count(counter: &Counter) -> ElementBuilder {
 }
 
 fn app() -> ElementBuilder {
-    el(El::Main).append([count(), el(El::Button).text("+").on(Ev::Click, bump())])
+    el(El::Main).append([count(), el(El::Button).text("+").on(Ev::Click, bump_spec())])
 }
 
 #[tokio::test]
@@ -49,7 +49,7 @@ async fn a_click_round_trip_does_not_wait_for_delayed_ack() {
     ws.next().await.unwrap().unwrap(); // initial DOM
 
     let mut click = vec![0x00];
-    rwire::protocol::varint::write_varint(&mut click, bump().handler_id());
+    rwire::protocol::varint::write_varint(&mut click, bump_spec().handler_id());
     click.extend_from_slice(&[Ev::Click.as_u8(), 0, 0]);
 
     let mut rounds = Vec::new();

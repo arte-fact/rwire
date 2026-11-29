@@ -518,7 +518,7 @@ impl Button {
     /// Build as a form-submit button (`type="submit"`) that reflects the **form's** submit action.
     ///
     /// A submit button owns no event — the surrounding `<form>` does — so pass the same
-    /// `HandlerSpec` the form binds (`el(El::Form).on(Ev::Submit, save())` + `.submit(&save())`).
+    /// `HandlerSpec` the form binds (`el(El::Form).on(Ev::Submit, save_spec())` + `.submit(&save_spec())`).
     /// The button then mirrors that action's lifecycle exactly like [`Button::on_click`]: an
     /// in-place spinner while `Loading`, destructive with the message on a hover tooltip when
     /// `Errored`. No event is bound to the button itself; clicking it submits the form natively,

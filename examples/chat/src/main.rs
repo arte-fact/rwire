@@ -210,7 +210,7 @@ fn render_me(me: &Me) -> ElementBuilder {
     if me.name.is_empty() {
         // Join bar: pick a nickname.
         el(El::Form)
-            .on(Ev::Submit, join())
+            .on(Ev::Submit, join_spec())
             .st([St::DisplayFlex, St::GapSm, St::ItemsCenter])
             .append([
                 Input::text()
@@ -226,8 +226,8 @@ fn render_me(me: &Me) -> ElementBuilder {
             .placeholder(format!("Message as {}…", me.name))
             .hint("⏎ send · ⇧⏎ newline")
             .hidden_field("name", me.name.clone())
-            .on_submit(send())
-            .on_draft(drafting())
+            .on_submit(send_spec())
+            .on_draft(drafting_spec())
             .build()
     }
 }

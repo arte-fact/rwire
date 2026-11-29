@@ -26,16 +26,16 @@ fn dec(s: &mut Counter) {
 
 #[test]
 fn macro_assigns_stable_nonzero_id() {
-    let a = inc().handler_id();
-    let b = inc().handler_id();
+    let a = inc_spec().handler_id();
+    let b = inc_spec().handler_id();
     assert_ne!(a, 0, "the macro must assign a nonzero id");
     assert_eq!(
         a, b,
         "the same handler must yield the same id across calls/renders"
     );
     assert_ne!(
-        inc().handler_id(),
-        dec().handler_id(),
+        inc_spec().handler_id(),
+        dec_spec().handler_id(),
         "distinct handlers need distinct ids"
     );
 }
@@ -63,8 +63,8 @@ fn handler_ids_survive_the_wire_varint() {
             "id {id} must round-trip"
         );
     };
-    check(inc().handler_id());
-    check(dec().handler_id());
+    check(inc_spec().handler_id());
+    check(dec_spec().handler_id());
     for (m, n) in [
         ("a::b::c", "do_thing"),
         ("x", "y"),

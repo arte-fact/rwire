@@ -66,9 +66,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 fn build_counter() -> ElementBuilder {
     el(El::Div).class("counter").append([
-        el(El::Button).text("-").on(Ev::Click, decrement()),
+        el(El::Button).text("-").on(Ev::Click, decrement_spec()),
         render_count(),
-        el(El::Button).text("+").on(Ev::Click, increment()),
+        el(El::Button).text("+").on(Ev::Click, increment_spec()),
     ])
 }
 
@@ -169,7 +169,7 @@ fn render_items(state: &TodoState) -> ElementBuilder {
             el(El::Li)
                 .text(&item.text)
                 // on_ref() binds handler with item reference
-                .on_ref(Ev::Click, toggle_item(), item_ref)
+                .on_ref(Ev::Click, toggle_item_spec(), item_ref)
         })
     )
 }

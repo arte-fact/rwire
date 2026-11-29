@@ -158,7 +158,7 @@ struct MyState { value: i32 }
 
 fn my_component() -> ElementBuilder {
     el(El::Div).class("container").append([
-        el(El::Button).text("Click").on(Ev::Click, handle_click()),
+        el(El::Button).text("Click").on(Ev::Click, handle_click_spec()),
         render_value(),  // Synced region
     ])
 }
@@ -201,7 +201,7 @@ fn render_items(state: &TodoState) -> ElementBuilder {
             el(El::Li)
                 .text(&item.text)
                 // on_ref() binds handler with item reference
-                .on_ref(Ev::Click, toggle_item(), item_ref)
+                .on_ref(Ev::Click, toggle_item_spec(), item_ref)
         })
     )
 }

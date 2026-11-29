@@ -15,7 +15,7 @@ use rwire_components::{ThemeToggle, ThemeToggleMode, ToggleSize};
 
 ```rust
 ThemeToggle::new()
-    .on_toggle(toggle_theme())
+    .on_toggle(toggle_theme_spec())
     .build()
 ```
 
@@ -25,12 +25,12 @@ ThemeToggle::new()
 // Display correct icon based on current theme
 ThemeToggle::new()
     .mode(ThemeToggleMode::Dark)  // shows moon icon
-    .on_toggle(toggle_theme())
+    .on_toggle(toggle_theme_spec())
     .build()
 
 ThemeToggle::new()
     .mode(ThemeToggleMode::Light) // shows sun icon
-    .on_toggle(toggle_theme())
+    .on_toggle(toggle_theme_spec())
     .build()
 ```
 

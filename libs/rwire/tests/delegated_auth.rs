@@ -190,7 +190,7 @@ fn who_view(who: &Who) -> ElementBuilder {
 fn app() -> ElementBuilder {
     el(El::Main).append([
         who_view(),
-        el(El::Button).text("who").on(Ev::Click, whoami()),
+        el(El::Button).text("who").on(Ev::Click, whoami_spec()),
     ])
 }
 
@@ -306,7 +306,7 @@ async fn valid_cookie_serves_the_page_and_handlers_see_the_identity() {
 
     let mut ws = ws_connect(19061, TOKEN).await;
     wait_for(&mut ws, "who: not asked").await;
-    ws.send(click(whoami().handler_id())).await.unwrap();
+    ws.send(click(whoami_spec().handler_id())).await.unwrap();
     wait_for(&mut ws, "who: ada token:true").await;
 
     assert_eq!(
@@ -413,7 +413,7 @@ async fn on_route_sees_the_identity_so_renderers_can_show_it() {
         let _ = Server::bind("127.0.0.1:19066")
             .unwrap()
             .root(app)
-            .on_route(on_connect())
+            .on_route(on_connect_spec())
             .auth_with(hub_auth(19166))
             .run()
             .await;

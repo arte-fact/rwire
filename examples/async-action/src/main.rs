@@ -139,11 +139,11 @@ fn deferred_section() -> ElementBuilder {
         [
             action_row(
                 "Deliver (succeeds)",
-                Button::primary("Deliver").on_click(run_good()),
+                Button::primary("Deliver").on_click(run_good_spec()),
             ),
             action_row(
                 "Deliver (fails)",
-                Button::primary("Deliver").on_click(run_bad()),
+                Button::primary("Deliver").on_click(run_bad_spec()),
             ),
         ],
     )
@@ -161,7 +161,10 @@ fn bump_control() -> ElementBuilder {
     Stack::row()
         .gap(Gap::Md)
         .align(StackAlign::Center)
-        .children([click_count(), Button::secondary("Bump").on_click(bump())])
+        .children([
+            click_count(),
+            Button::secondary("Bump").on_click(bump_spec()),
+        ])
         .build()
 }
 
@@ -175,7 +178,7 @@ fn click_count(ui: &Ui) -> ElementBuilder {
 /// Section 4 — N rows of the same handler, each with its own `param`; only the clicked row spins.
 fn per_instance_section() -> ElementBuilder {
     let rows = (1..=3).map(|i| {
-        let spec = deliver_row().with_param_bytes(vec![i]);
+        let spec = deliver_row_spec().with_param_bytes(vec![i]);
         action_row(
             format!("Request #{i}"),
             Button::primary("Deliver").on_click(spec),
@@ -192,7 +195,7 @@ fn form_section() -> ElementBuilder {
     section(
         "Form (submit reflects too)",
         [Form::new()
-            .action(save_form())
+            .action(save_form_spec())
             .fields([
                 Field::text("name")
                     .label("Name")

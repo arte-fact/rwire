@@ -21,6 +21,35 @@ fn increment(state: &mut Counter) {
 
 A handler is a plain Rust function annotated with `#[handler]`. It receives a mutable reference to your state and runs on the server when the bound event fires. After the handler completes, rwire automatically re-renders any affected synced regions.
 
+The macro leaves the function itself callable — `increment(&mut counter)` works directly in a unit test — and generates an `increment_spec()` item next to it that returns the `HandlerSpec` for event bindings.
+
+## Migrating from `handler()` to `handler_spec()`
+
+Older code bound events with a zero-arg factory under the handler's own name: `.on(Ev::Click, increment())`. The `#[handler]` expansion no longer replaces the annotated function with that factory (the name now stays a plain, callable fn), so every event-binding call site moves to the generated spec item:
+
+```rust
+// before
+el(El::Button).on(Ev::Click, increment())
+
+// after
+el(El::Button).on(Ev::Click, increment_spec())
+```
+
+This applies everywhere a `HandlerSpec` is expected — `.on(...)`, `.on_ref(..., item)`, `.on_route(...)`, component terminals like `.on_click(...)` / `.on_change(...)` / `.action(...)`, and `HandlerSpec` imports. Calling the handler directly in tests is unchanged: `increment(&mut counter)`.
+
+## Re-rendering: empty ChangeSet and `#[handler(always)]`
+
+The macro analyzes which state fields the handler body names, and only regions depending on those fields re-render afterwards. A body that names no field (the parameter is unused and the handler only does side effects) therefore yields an **empty** `ChangeSet` — nothing re-renders. When that is wrong for your handler, annotate it with `#[handler(always)]`: the `ChangeSet` is then `all()` and every region of the state re-renders:
+
+```rust
+#[handler(always)]
+fn refresh(_s: &mut S) {
+    GLOBAL.reload(); // must re-render every region of S anyway
+}
+```
+
+`always` overrides the analysis for the whole handler. Any other `#[handler(...)]` argument is a compile error.
+
 ## Event Binding
 
 Handlers are bound to DOM elements using `.on()`:
@@ -28,10 +57,10 @@ Handlers are bound to DOM elements using `.on()`:
 ```rust
 el(El::Button)
     .text("Click me")
-    .on(Ev::Click, increment())
+    .on(Ev::Click, increment_spec())
 ```
 
-The `increment()` call does not execute the handler -- it returns a `HandlerSpec` that tells rwire which function to call when the event occurs.
+The `increment_spec()` call does not execute the handler -- it returns a `HandlerSpec` that tells rwire which function to call when the event occurs.
 
 ## EventContext
 
@@ -82,7 +111,7 @@ Use `.debounce(ms)` to delay handler execution until events stop arriving. This 
 
 ```rust
 el(El::Input)
-    .on(Ev::Input, search().debounce(300))
+    .on(Ev::Input, search_spec().debounce(300))
 ```
 
 The handler fires 300ms after the last input event. If the user types more before the delay expires, the timer resets.

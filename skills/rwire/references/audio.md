@@ -31,7 +31,7 @@ re-checked against `libs/rwire-audio/src`.
   state and re-renders the pages that show it (how a server-side VAD drives the microphone
   button).
 - **Page** — `el(El::Div).audio(Audio::new("voice").capture(me.listening).sounds([("ding",
-  "/sounds/ding.wav")]).on_event(h()))`. The render drives the microphone (echo cancellation,
+  "/sounds/ding.wav")]).on_event(h_spec()))`. The render drives the microphone (echo cancellation,
   noise suppression and automatic gain requested); `capture(false)` stops every track and
   the browser's indicator goes off. One stream per page. A page with an audio element holds
   two connections (page socket + audio socket): size `max_connections` for it.

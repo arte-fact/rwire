@@ -12,7 +12,7 @@
 //! #[renderer]
 //! fn files(app: &App) -> ElementBuilder {
 //!     FileEditor::new(&app.editor, workspace())
-//!         .on_event(editor_event())
+//!         .on_event(editor_event_spec())
 //!         .managed(true)
 //!         .build()
 //! }

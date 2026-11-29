@@ -19,7 +19,7 @@ Radio::new()
     .name("plan")
     .value("free")
     .label("Free Plan")
-    .on_change(select_plan())
+    .on_change(select_plan_spec())
     .build()
 
 Radio::new()
@@ -27,7 +27,7 @@ Radio::new()
     .value("pro")
     .label("Pro Plan")
     .checked(true)
-    .on_change(select_plan())
+    .on_change(select_plan_spec())
     .build()
 ```
 

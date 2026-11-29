@@ -25,12 +25,12 @@ fn render_modal(state: &AppState) -> ElementBuilder {
     Modal::new()
         .title("Confirm Action")
         .open(state.modal_open)
-        .on_close(close_modal())
+        .on_close(close_modal_spec())
         .content(el(El::P).text("Are you sure?"))
         .footer(
             Stack::row().gap(Gap::Sm).children([
-                Button::secondary("Cancel").on_click(close_modal()).build(),
-                Button::primary("Confirm").on_click(confirm_action()).build(),
+                Button::secondary("Cancel").on_click(close_modal_spec()).build(),
+                Button::primary("Confirm").on_click(confirm_action_spec()).build(),
             ]).build()
         )
         .build()
@@ -53,7 +53,7 @@ Modal::new().size(ModalSize::Full).build()  // full screen
 Modal::new()
     .title("Dialog Title")          // header title
     .open(true)                     // visibility (server-controlled)
-    .on_close(close_handler())      // close button and backdrop click
+    .on_close(close_handler_spec())      // close button and backdrop click
     .content(body_element)          // main content
     .footer(footer_element)         // footer with actions
     .build()

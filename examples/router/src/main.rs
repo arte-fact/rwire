@@ -91,7 +91,7 @@ fn counter_view() -> ElementBuilder {
         .append([
             Text::heading1("Counter".to_owned()).build(),
             count_display(),
-            rwire_components::Button::primary("+").on_click(bump()),
+            rwire_components::Button::primary("+").on_click(bump_spec()),
         ])
 }
 

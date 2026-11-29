@@ -136,7 +136,7 @@ Client actions handle instant visual feedback. For actions that also need server
 el(El::Button)
     .text("Settings")
     .select(ActiveTab::Settings, Ev::Click)       // instant tab switch
-    .on(Ev::Click, load_settings().debounce(200))  // lazy-load content
+    .on(Ev::Click, load_settings_spec().debounce(200))  // lazy-load content
 ```
 
 The tab switches instantly while the server loads data in the background. When the handler completes, the renderer updates with the new content.

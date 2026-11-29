@@ -30,12 +30,12 @@ fn app() -> ElementBuilder {
     el(El::Div).append([
         el(El::H1).text("Counter"),
         render_count(),   // <-- synced region
-        el(El::Button).text("+").on(Ev::Click, increment()),
+        el(El::Button).text("+").on(Ev::Click, increment_spec()),
     ])
 }
 ```
 
-When `increment()` modifies `Counter::count`, rwire re-calls `render_count()`, diffs the output against the previous version, and sends only the changed bytes over the WebSocket.
+When `increment_spec()` modifies `Counter::count`, rwire re-calls `render_count()`, diffs the output against the previous version, and sends only the changed bytes over the WebSocket.
 
 A region is wrapped in a `<span>`: `<span id="__synced_N">` in the live page, `<span data-rwr>` in the static first paint. The wrapper has **no box**. Without a class, the base CSS gives both `display: contents`, so the region's content lays out as if it were a direct child of the parent, in a grid or a flex row as well. Giving the wrapper a width, padding or border has no visible effect. To give it a box, style it: `render_count().st([St::Flex1])`, a pseudo class or a breakpoint makes the wrapper keep its box, in both renders.
 

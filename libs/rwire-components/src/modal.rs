@@ -24,13 +24,13 @@
 //!     Modal::new()
 //!         .title("Confirm Action")
 //!         .open(state.modal_open)
-//!         .on_close(close_modal())
+//!         .on_close(close_modal_spec())
 //!         .content(el(El::P).text("Are you sure?"))
 //!         .footer(Stack::row()
 //!             .gap(Gap::Sm)
 //!             .children([
-//!                 Button::new().text("Cancel").on_click(close_modal()),
-//!                 Button::primary().text("Confirm").on_click(confirm_action()),
+//!                 Button::new().text("Cancel").on_click(close_modal_spec()),
+//!                 Button::primary().text("Confirm").on_click(confirm_action_spec()),
 //!             ])
 //!             .build())
 //!         .build()

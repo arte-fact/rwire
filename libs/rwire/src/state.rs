@@ -878,7 +878,7 @@ impl HandlerSpec {
     /// # Example
     ///
     /// ```ignore
-    /// el(El::Input).on(Ev::Input, search_handler().debounce(300))
+    /// el(El::Input).on(Ev::Input, search_handler_spec().debounce(300))
     /// ```
     pub fn debounce(mut self, ms: u16) -> Self {
         self.debounce_ms = ms;
