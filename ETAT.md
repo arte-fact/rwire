@@ -8,15 +8,15 @@ Step 1 (empty the PR queue) is done. rwire is feature-frozen: it only takes chan
 
 ## Main
 
-Green CI. Latest merges: #15 (delegated auth hardening) and #16 (lighter capsule HTTP).
-Upstream (GitHub) main is now **b1af31b**: PR #33 (branch
-`fix/nested-regions-update-pass`) was merged by the owner; the GitLab branch is
-frozen at 8943428 and feature branches merge onto b1af31b cleanly.
+Green CI. Upstream (GitHub) main is now **9e629f1**: PR #33 (nested-region update-pass
+fixes, merged as b1af31b) and PR #34 (multi-state renderers, branch
+`feat/multi-state-renderers`) were merged by the owner. The GitLab branch
+`fix/nested-regions-update-pass` is frozen at 8943428.
 
 ## Open PRs
 
-- !2 `feat/multi-state-renderers` — multi-state renderers (gap 2 below), based on the
-  frozen `fix/nested-regions-update-pass` @ 8943428, fast-forwarded on top.
+- `docs/multi-state-and-nested-regions` — user guide and skill for PR #33 and PR #34
+  (local branch, not pushed yet).
 
 ## Waiting branches (no PR; rebased on main by merge)
 
@@ -38,7 +38,7 @@ From §5 of the rwire trial notes (MR !20):
 | Gap | Subject | Status |
 |---|---|---|
 | 1 | optional SQLite persistence (`persist` feature) | fixed in #12 |
-| 2 | multi-state renderers | branch `feat/multi-state-renderers` (MR !2); study `docs/multi-state-renderers` absorbed into it |
+| 2 | multi-state renderers | fixed in #34 (main 9e629f1); study `docs/multi-state-renderers.md` kept as the design record |
 | 3 | connection hook with the identity (`on_connect`) | waiting branch `feat/on-connect` |
 | 4, 5, 8 | short 404, favicon, capsule `<title>`/gzip | fixed in #16 |
 | 6, 7, 11, 12, 13 | textarea field, style order, disabled reasons, button tooltip, Nord dark contrast | waiting branch `feat/components-styling` |
