@@ -88,8 +88,11 @@ which is ~0 for an empty div. Symptom: an element that renders fine once it has 
 while loading.
 
 The same symptom has a second cause: **a synced wrapper has no box**. A synced region is emitted
-as a `<span data-rwr>` and, without classes, the base CSS makes it `display: contents` — in the
-static paint as in the live page (`builder.rs`, the `region` branch of the static renderer).
+as a `<span id="__synced_N">` in the live page and a `<span data-rwr>` in the static paint.
+Without classes, the base CSS makes both `display: contents`
+(`[id^=__synced_]:not([class]),[data-rwr]:not([class])` in `theme.rs`). It is **not** an
+inline span any more, whatever older comments in an app say. A wrapper styled with `.st(…)`, a
+pseudo class or a breakpoint keeps its box, in both renders.
 Action reflectors are the same by construction: `.st([St::DisplayContents]).boxless(…)`
 (`actions.rs`). Ask one of those for a width, a padding or a border and nothing visible happens;
 set an attribute or a style on a boxless builder and a debug build panics (`builder.rs`, the
@@ -101,25 +104,31 @@ assuming a wrapper has geometry.
 Seen in: claw-rwire `0b5c722`, restoring uniform tab panels "now that rwire nested removal is
 fixed" — a workaround for a framework bug that was later fixed (claw-rwire, 2026-07).
 
-## 7. One state per handler and per renderer
+## 7. One state per handler, several per renderer
 
-A `#[handler]` and a `#[renderer]` take **exactly one** state parameter. Wanting two is a type
-error, not a design discussion.
+A `#[handler]` takes **exactly one** state parameter: wanting two is a type error. A
+`#[renderer]` can read several (`fn pane(route: &CurrentRoute, fleet: &Fleet)`, see
+`model.md` §5 and `recipes.md` §8), each with its own field mask. A view that combines
+per-connection and shared state is one multi-state renderer, not a nested pair.
 
-Read the second state through a nested closure region:
+Nest a closure region only when the inner view needs a value the parent computes (a token, a
+tab):
 
 ```rust
-ElementBuilder::synced_with_storage::<Room, _>(
-    move |room| view(room, token),
-    rwire::RendererDeps::always(),
-)
+let token = me.token;
+ElementBuilder::region::<Room>(move |room| view(room, token))
 ```
 
-(`CLAUDE.md`, "Multiplayer"; `../empire`'s `empire-web` is the reference implementation.)
+(`region::<S>` is `synced_with_storage::<S, _>(…, RendererDeps::always())`; `CLAUDE.md`,
+"Multiplayer"; `../empire`'s `empire-web` is the reference implementation.)
 
-An older note in this repository said a shared `#[renderer]` nested under a memory one "does not
-receive the shared cache"; it was not re-verified on current `main` — prefer the closure region,
-and test the nesting if you rely on anything else.
+An older note in this repository said a shared `#[renderer]` nested under a memory one "does
+not receive the shared cache". That is most likely the mid-pass case **fixed in rwire main
+9e629f1 (PR #33)**. Before that fix, a shared state first read by a region discovered during an
+update pass had no cache entry and no subscription: the region showed the default and missed
+broadcasts. The workaround was a closure region, or an always-present region over that state.
+Remove the workaround after bumping (`a_shared_state_discovered_mid_pass_gets_cache_entry_and_subscription`
+in `libs/rwire/tests/nested_regions_update.rs`).
 
 Seen in: web-rwire, MR !29 (games/mcp-agents, 2026-11-23) — the pattern used to render a shared
 room inside a per-connection page.
@@ -230,3 +239,91 @@ Measured on `main`: `README.md` says "90+ components", `libs/rwire-components/sr
 holds 69 catalogue records (five of them guide pages), `lib.rs` has 71 `pub use` lines (151
 exported names). The older in-repo skill says "~55". Recount in the code before repeating any of
 them.
+
+## 18. Nested regions that stayed stale or empty in update passes
+
+**Fixed in rwire main 9e629f1 (PR #33).** A front pinned before that commit still carries
+the workarounds. Remove each one after bumping, and re-test with client-side navigation: a
+page reload hides all three bugs.
+
+- **Grand-child regions frozen.** Symptom: a change of an outer state reached level 2 but not
+  level 3. A grand-child region was re-rendered only when its parent's output changed.
+  Workaround: thread a tick or stamp of every level into each child, so each parent's output
+  changes.
+- **A region created mid-pass rendered empty.** Symptom: a region that first appeared in an
+  update pass, over a memory state the connection had never seeded, showed an empty span.
+  Workaround: an always-present region over that state, so it was seeded at first render.
+- **A shifted region rendered empty.** Symptom: inserting a sibling before a region without
+  identity minted it anew with an empty span. Workaround: fixed slots, so positions never
+  shift.
+
+The seeding bug had more than one workaround downstream, and all of them can go after the
+bump: hidden marker regions that only exist to seed a state, an always-present seed region,
+and keeping everything in one shared state so nothing needs seeding. Since PR #33, a region
+discovered mid-pass seeds every state it reads.
+
+Two rules still hold on `main`, because they are how matching works:
+
+- **Nested regions are matched by position** among the siblings with the same primary type. A
+  shifted region without identity is still minted anew. It is now painted, but its id changes
+  and its span is replaced. Give siblings that can move, appear or disappear a stable key with
+  `.with_identity(key)`: a keyed region keeps its id across reorders (`with_identity` in
+  `builder.rs`).
+- **A re-rendered region re-renders its whole subtree** of nested regions, whatever their
+  masks: the children's renderers are re-created by the parent's render. A twelve-level chain
+  costs twelve renderer calls per pass
+  (`the_cascade_walks_the_whole_subtree_regardless_of_child_masks`). Keep fast-changing state
+  out of the parents of large subtrees: split it into a sibling region.
+
+What `main` does now: `model.md` §5, "Nested regions in an update pass"; tests in
+`libs/rwire/tests/nested_regions_update.rs`.
+
+Seen in: the mcp-agents browser e2e suite (`tools/e2e-ui`) on rwire 5b44bed, 2026-11-27. The
+web-rwire workarounds: `agent_window::level(stamp, child)` for levels, `acp::composer::seed_state`
+for seeding, `data-outbox-slot` for fixed slots. A `level` wrapper inside the composer's
+`AcpView` region also duplicated the new-session dialog. That one is unexplained, so recheck it
+when the workarounds go.
+
+## 19. An unread parameter of a multi-state renderer never re-renders it
+
+In a renderer with **several** `&State` parameters, a parameter whose name never appears in
+the body gets an **empty** mask (`RendererDeps::none()`). Field-level changes of that state
+(a handler write, `update_shared_changed`, `update_shared_if` with a field set) never reach
+the region. Only `ChangeSet::all()` passes do (`update_shared`, a route swap). Renaming a
+used parameter to `_x` silently turns its dependency off.
+
+A **single-state** renderer with an unread parameter keeps `always()`, so the same body
+behaves differently once a second parameter is added.
+
+The same trap catches a renderer that takes a state only as a trigger and reads its data from
+a process-global snapshot (`fn pane(sel: &Selection, _fleet: &Fleet)` with the body reading
+`SNAPSHOT.read()`). The `Fleet` parameter is unread, so it gets an empty mask and the pane does
+not follow `Fleet` field changes.
+
+Rule: read the field the region must follow, outside any macro (`let _ = tick.n;`), or mark
+the renderer `#[renderer(always)]` (§20). When the region also captures a value, build it
+with `ElementBuilder::synced_multi` and explicit `ReadSpec` deps (`model.md` §5). Better
+still, move a global snapshot into a `#[storage(shared)]` state. Check a doubtful mask with `RWIRE_TRACE=1`: a
+`skip: deps` line for the region on the pass you expected to render.
+
+Seen in: rwire PR #34 (`c8cab26`, "a single-state unread param keeps always(); empty deps only
+for multi-state"); tests `an_unread_parameter_has_an_empty_mask_for_its_state` and
+`an_all_unread_renderer_renders_once_and_only_on_all_changed` in
+`libs/rwire/tests/multi_state_renderers.rs`.
+
+## 20. A trigger renderer needs `#[renderer(always)]`
+
+A renderer that reads no field and uses its state only as a signal, such as a clock over
+`Tick`, depends on the dependency fallback. Alone, `fn clock(_t: &Tick)` keeps `always()`.
+Next to another state, `fn header(fleet: &Fleet, _t: &Tick)`, the tick is an unread parameter
+(§19) and field-level ticks are ignored. Before PR #34, the attribute was documented but
+**ignored**. Now `#[renderer(always)]` sets `always()` on every read. Any other
+`#[renderer(...)]` argument is a compile error.
+
+Rule: write `#[renderer(always)]` on every trigger renderer, so adding a parameter later does
+not change it. Keep it a small region of its own: `always` also drops the masks of the other
+parameters.
+
+Seen in: rwire PR #34 (`2ccc1d8`, "implement #[renderer(always)]"); test
+`the_renderer_always_attribute_forces_always_on_every_read` in
+`libs/rwire/tests/multi_state_renderers.rs`.
