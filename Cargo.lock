@@ -1656,8 +1656,11 @@ dependencies = [
 name = "rwire-components"
 version = "0.1.0"
 dependencies = [
+ "futures",
  "rwire",
  "tempfile",
+ "tokio",
+ "tokio-tungstenite",
 ]
 
 [[package]]
