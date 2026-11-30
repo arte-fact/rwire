@@ -33,21 +33,38 @@ There are two triggers, both handled by the connection loop in
 
 ## Pushing updates from background tasks
 
-For process-global state mutated by a background task (e.g. a metrics poller),
-call `SharedServerState::notify_all`:
+For process-global state, declare it `#[storage(shared)]` and mutate it through
+the `SharedServerState` handle taken **before `run()`** — never through a side
+channel:
 
 ```rust
+#[derive(State, Default)]
+#[storage(shared)]
+struct Metrics { polls: u64 }
+
 let shared = server.shared_state();        // before run()
 std::thread::spawn(move || loop {
-    update_my_shared_state();
-    shared.notify_all(TypeId::of::<MyState>(), ChangeSet::all());
+    // …poll…
+    shared.update_shared::<Metrics>(|m| m.polls += 1);
+    // shared.update_shared_changed::<Metrics>(
+    //     ChangeSet::from_fields(&[Metrics::FIELD_POLLS]), |m| m.polls += 1);
+    // shared.update_shared_if::<Metrics>(|m| m.tick().then(ChangeSet::all));
     std::thread::sleep(interval);
 });
 ```
 
-`notify_all` signals every connection to re-render that state type; the framework
-diffs and pushes. The data itself must be reachable by the renderer — typically a
-shared lock the renderer reads.
+- `update_shared::<T>(f)` mutates the single shared instance and broadcasts
+  `ChangeSet::all()`; `update_shared_changed::<T>(changes, f)` broadcasts exactly
+  `changes` (pair with the `FIELD_*` consts so only the renderers reading those
+  fields re-render); `update_shared_if::<T>(f)` broadcasts only when `f` returns
+  `Some(changes)` — the shape for a ticker that usually has nothing to do.
+- All three are sync and callable from any thread. Each re-renders every
+  connection subscribed to `T` and pushes the diff, exactly like a handler
+  mutation; the framework owns the data, so the renderer just reads `&T`.
+- (`SharedServerState::notify_all(type_id, changes)` still exists as the
+  low-level primitive — it re-renders a state type on every connection without
+  touching the shared cache — but shared state via `update_shared*` is the
+  supported recipe: the data lives in one place the renderers already read.)
 
 ## Cross-tab sync for persisted state
 

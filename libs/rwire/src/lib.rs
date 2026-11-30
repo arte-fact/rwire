@@ -90,7 +90,7 @@ pub mod url_safety;
 pub use actions::{reflect_action, reflect_action_errors, ActionKey, Actions, Phase, Resolver};
 pub use builder::{
     el, ElementBuilder, ElementKey, LiveBind, LiveOutput, LiveSource, LiveSum, Read, ReadSpec,
-    StateLookup,
+    StateLookup, StaticStates,
 };
 
 // Item reference exports

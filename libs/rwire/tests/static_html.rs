@@ -301,3 +301,36 @@ fn brand_square_and_logout_icon() {
         "M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H4"
     );
 }
+
+#[test]
+fn to_static_html_and_styles_renders_a_region_from_an_explicit_state() {
+    use rwire::{ElementBuilder, Read, RendererDeps, State, StaticStates};
+    use std::any::{Any, TypeId};
+
+    #[derive(State, Default)]
+    struct Counter {
+        n: u32,
+    }
+
+    let tree = el(El::Div).append([ElementBuilder::synced_with_storage::<Counter, _>(
+        |c: &Counter| el(El::Span).text(&c.n.to_string()),
+        RendererDeps::always(),
+    )]);
+
+    // No state supplied: the region renders the default (0).
+    let (html, _) = tree.to_static_html_and_styles(&|_| None);
+    assert!(html.contains(">0<"), "default state renders: {html}");
+
+    // An explicit state map: the region renders from it.
+    let state = Counter { n: 42 };
+    let state_for: &StaticStates<'_> = &|r: &Read| {
+        if r.type_id == TypeId::of::<Counter>() {
+            Some(&state as &dyn Any)
+        } else {
+            None
+        }
+    };
+    let (html, keys) = tree.to_static_html_and_styles(state_for);
+    assert!(html.contains(">42<"), "the supplied state renders: {html}");
+    assert!(keys.is_empty(), "no St tokens used: {keys:?}");
+}

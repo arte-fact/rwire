@@ -127,10 +127,14 @@ fn save(state: &mut App, ctx: &EventContext) {
 - A handler that returns without deferring never spins — that is how you opt out.
 - A worker that never resolves is failed after 30 s (`LOADING_TIMEOUT`), so a control cannot
   spin forever.
-- Background code that is not a handler reaches the UI through
-  `SharedServerState::{update_shared, update_shared_if}` taken with `server.shared_state()`
-  before `run()`; `update_shared_if` broadcasts only when your closure returns
-  `Some(ChangeSet)` — deciding what changed is your job — and is sync, callable from any thread.
+- Background code that is not a handler reaches the UI through the `#[storage(shared)]`
+  state and `SharedServerState::{update_shared, update_shared_changed, update_shared_if}`
+  taken with `server.shared_state()` before `run()` — all sync, callable from any thread:
+  `update_shared::<T>(f)` broadcasts `ChangeSet::all()`;
+  `update_shared_changed::<T>(changes, f)` broadcasts exactly `changes` (pair with the
+  `FIELD_*` consts, e.g. `ChangeSet::from_fields(&[App::FIELD_HW])`, so only the renderers
+  reading those fields re-render); `update_shared_if::<T>(f)` broadcasts only when `f`
+  returns `Some(ChangeSet)` — deciding what changed is your job.
 - Page-level error surfaces: `ActionErrors` (inline) / `ActionToasts` (toast).
 
 ## 5. Navigate after creating something

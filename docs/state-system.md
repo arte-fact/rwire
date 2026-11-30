@@ -1,18 +1,19 @@
 # rwire State System
 
-Technical reference for rwire's three-tier state management: Local, Memory, and Persisted.
+Technical reference for rwire's state management tiers: Local, Memory, Persisted, and Shared.
 
 ## Overview
 
-rwire provides three storage strategies for state, each optimized for different use cases:
+rwire provides several storage strategies for state, each optimized for different use cases:
 
 | Storage | Location | Survives Refresh | Survives Restart | Use Case |
 |---------|----------|------------------|------------------|----------|
 | **Local** | Browser (JS) | No | No | UI state, animations, form drafts |
 | **Memory** | Server RAM | No | No | Session data, computed views |
 | **Persisted** | SQLite + RAM | Yes | Yes | User data, preferences, documents |
+| **Shared** | Server RAM, one instance for the whole process | No | No | Server-wide live data (metrics, fleets, presence) |
 
-All three use the same `#[derive(State)]` macro with a `#[storage(...)]` attribute:
+All of them use the same `#[derive(State)]` macro with a `#[storage(...)]` attribute:
 
 ```rust
 use rwire::State;
@@ -28,6 +29,10 @@ struct SessionState { user_id: Option<u64> }
 #[derive(State, Default)]
 #[storage(persisted, table = "todos")]
 struct TodoState { items: Vec<TodoItem> }
+
+#[derive(State, Default)]
+#[storage(shared)]   // table = "<StructName>" by default
+struct Metrics { polls: u64 }
 ```
 
 ## Local State
@@ -173,6 +178,43 @@ SHUTDOWN
 - Shopping carts
 - Any data that should survive restarts
 
+## Shared State
+
+Shared state is **process-global**: exactly one instance exists for the whole
+server (not one per connection like `Memory`), and it is **never persisted**
+(unlike `Persisted`). Every connection that renders it is subscribed and
+re-rendered when it changes. Use it for server-wide live data — metrics a
+background task polls, a fleet snapshot, presence.
+
+```rust
+#[derive(State, Default)]
+#[storage(shared)]            // or #[storage(shared, table = "metrics")]
+struct Metrics { polls: u64 }
+```
+
+Handlers mutate it like any other state (`&mut Metrics`). Code *outside* a
+connection — a background task, a poller — writes it through the
+`SharedServerState` handle taken **before `run()`**:
+
+```rust
+let shared = server.shared_state();          // before run()
+std::thread::spawn(move || loop {
+    // ... poll ...
+    shared.update_shared::<Metrics>(|m| m.polls += 1);            // broadcast ChangeSet::all()
+    // shared.update_shared_changed::<Metrics>(ChangeSet::from_fields(&[Metrics::FIELD_POLLS]), |m| …);
+    // shared.update_shared_if::<Metrics>(|m| m.tick().then(ChangeSet::all));  // broadcast only on change
+    std::thread::sleep(Duration::from_secs(1));
+});
+```
+
+- `update_shared::<T>(f)` mutates and broadcasts `ChangeSet::all()`.
+- `update_shared_changed::<T>(changes, f)` mutates and broadcasts exactly `changes` — pair with the
+  `FIELD_*` consts the `State` derive emits so only the renderers reading those fields re-render.
+- `update_shared_if::<T>(f)` lets `f` decide: return `Some(changes)` to broadcast, `None` to leave
+  every connection untouched (ideal for a ticker that usually has nothing to do).
+- All three are synchronous and callable from any thread; each re-renders every subscribed
+  connection, exactly like a handler mutation.
+
 ## Fine-Grained Reactivity
 
 rwire uses compile-time bitmasks for efficient change tracking.
@@ -234,14 +276,17 @@ Check is a single bitwise AND: `(deps.mask & changes.mask) != 0`
 
 ```rust
 #[derive(State)]
-#[storage(local | memory | persisted, table = "name")]
+#[storage(local | memory | persisted | shared, table = "name")]
 struct MyState { ... }
 ```
 
 Options:
 - `local` - Client-side only
-- `memory` - Server RAM (default if omitted)
+- `memory` - Server RAM, one copy per connection (default if omitted)
 - `persisted` - SQLite-backed, requires `table = "name"`
+- `shared` - One process-global instance for the whole server, never persisted;
+  background tasks write it via `SharedServerState::update_shared` /
+  `update_shared_if` / `update_shared_changed` (see "Shared State" above)
 
 ### Handler Macro
 
