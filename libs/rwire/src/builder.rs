@@ -2992,7 +2992,9 @@ impl BuildContext {
     /// Choose the best encoding for a text string.
     fn choose_encoding(&self, text: &str) -> TextEncoding {
         // Try integer encoding first
-        if let Ok(n) = text.parse::<i32>() {
+        // Only when the number prints back as the same text: "007", "+5" or
+        // " 5" would come out as "7", "5", "5".
+        if let Some(n) = text.parse::<i32>().ok().filter(|n| n.to_string() == text) {
             // Integer encoding: 3 bytes base + varint (1-5 bytes)
             // Symbol encoding: 3 bytes + symbol table entry
             // Integer is better for most numbers
@@ -3007,8 +3009,12 @@ impl BuildContext {
                 .filter_map(|w| self.word_indices.get(*w).copied())
                 .collect();
 
-            // If all words are in the table, consider word encoding
-            if word_indices.len() == words.len() {
+            // If all words are in the table, consider word encoding -- only
+            // when the words joined by one space give the text back: a text
+            // node's leading or trailing space, or a double space, is part of
+            // the text ("cible " before a bold word), and the decoder joins
+            // words with single spaces.
+            if word_indices.len() == words.len() && words.join(" ") == text {
                 // Word encoding cost: 3 + word_count bytes
                 let word_cost = 3 + word_indices.len();
                 // Symbol encoding cost: 3 bytes (but symbol adds to table)
@@ -5217,5 +5223,57 @@ mod identity_renderer_tests {
             format!("[rwire-trace] se={} RENDER", trace_label(3, r.name())),
             "[rwire-trace] se=3 (panel) RENDER"
         );
+    }
+}
+
+#[cfg(test)]
+mod text_encoding_tests {
+    use super::{BuildContext, TextEncoding};
+
+    fn ctx_with_words(words: &[&str]) -> BuildContext {
+        let mut ctx = BuildContext::new();
+        for (i, w) in words.iter().enumerate() {
+            ctx.word_indices.insert((*w).to_string(), i as u8);
+            ctx.words.push((*w).to_string());
+        }
+        ctx
+    }
+
+    /// Word encoding joins words with single spaces, so a text it would
+    /// change keeps the symbol table: the space before a bold word in
+    /// Markdown ("cible " then "wasm") used to vanish.
+    #[test]
+    fn word_encoding_never_changes_the_text() {
+        let ctx = ctx_with_words(&["cible", "pour", "la", "une"]);
+        for text in [
+            "cible pour la ",
+            " pour la une",
+            "cible  pour la",
+            "cible\npour la",
+        ] {
+            assert!(
+                !matches!(ctx.choose_encoding(text), TextEncoding::Words(_)),
+                "{text:?}"
+            );
+        }
+        assert!(matches!(
+            ctx.choose_encoding("cible pour la une"),
+            TextEncoding::Words(_)
+        ));
+    }
+
+    /// An integer encoding prints the number back: only a text that is its
+    /// own canonical form may use it.
+    #[test]
+    fn integer_encoding_never_changes_the_text() {
+        let ctx = BuildContext::new();
+        assert!(matches!(ctx.choose_encoding("42"), TextEncoding::Int(42)));
+        assert!(matches!(ctx.choose_encoding("-7"), TextEncoding::Int(-7)));
+        for text in ["007", "+5"] {
+            assert!(
+                !matches!(ctx.choose_encoding(text), TextEncoding::Int(_)),
+                "{text:?}"
+            );
+        }
     }
 }
