@@ -2947,7 +2947,7 @@ impl ConnectionState {
                 Some(&mut discovered),
                 Some(&mut rerendered),
                 synced_id_floor,
-                Some(&self.client_actions),
+                Some(&mut self.client_actions),
             )
         };
         drop(cache_guard);
@@ -3322,7 +3322,7 @@ impl ConnectionState {
                 Some(&mut discovered),
                 Some(&mut rerendered),
                 synced_id_floor,
-                Some(&self.client_actions),
+                Some(&mut self.client_actions),
             )
         };
 
