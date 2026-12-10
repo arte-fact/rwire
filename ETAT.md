@@ -20,8 +20,15 @@ check runs: success). Merged by the owner since the last status:
 
 ## Open PRs
 
-None on GitHub. Queue order (pending agreement with the doc-reader team): doc-reader's
-`fix/accent-scale-in-dark-mode` first, then ours.
+None on GitHub. Queue order, agreed with the doc-reader coordinator:
+
+1. doc-reader's `fix/accent-scale-in-dark-mode`.
+2. This ETAT refresh (`docs/etat-refresh`).
+3. The #32 fix.
+4. doc-reader's light-mode contrast fix (games/doc-reader-opus#14).
+
+Steps 3 and 4 can be swapped by agreement. Without a token on this machine, reviewed
+branches are pushed and opened as draft PRs by Topaze.
 
 Issue #32 (rwire-audio: `page_closed` leaves the link queue open): exception to the
 freeze granted by the owner on 2026-12-10; fix in progress.
