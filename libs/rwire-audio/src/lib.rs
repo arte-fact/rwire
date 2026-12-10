@@ -711,12 +711,13 @@ mod link_tests {
 
     /// `drive_link` over an in-memory socket, abandoned the way `run_link`
     /// abandons it when the page connection closes: the future is dropped
-    /// while the socket is still up. Returns once the abandon has happened.
+    /// while the socket is still up. Returns when the page closed, once the
+    /// abandon has happened.
     async fn abandoned_link(
         app: impl FnOnce(AudioInput, AudioOutput) -> futures::future::BoxFuture<'static, ()>
             + Send
             + 'static,
-    ) {
+    ) -> Instant {
         let (server_io, client_io) = tokio::io::duplex(1 << 16);
         let (page_closed, page_closes) = tokio::sync::oneshot::channel::<()>();
         tokio::spawn(async move {
@@ -729,8 +730,10 @@ mod link_tests {
         let (mut ws, _) = client_async("ws://test/", client_io).await.unwrap();
         tokio::spawn(async move { while let Some(Ok(_)) = ws.next().await {} });
         tokio::time::sleep(Duration::from_secs(1)).await;
+        let closed_at = Instant::now();
         let _ = page_closed.send(());
         tokio::time::sleep(Duration::from_millis(1)).await;
+        closed_at
     }
 
     #[tokio::test(start_paused = true)]
@@ -749,7 +752,7 @@ mod link_tests {
     #[tokio::test(start_paused = true)]
     async fn a_link_abandoned_on_page_close_aborts_a_lingering_task_after_the_grace() {
         let (tx, mut dropped) = mpsc::unbounded_channel();
-        abandoned_link(move |_input, _output| {
+        let closed_at = abandoned_link(move |_input, _output| {
             Box::pin(async move {
                 let _alive = Alive(tx);
                 loop {
@@ -758,11 +761,10 @@ mod link_tests {
             })
         })
         .await;
-        let closed_at = Instant::now();
         let aborted_at = tokio::time::timeout(Duration::from_secs(3600), dropped.recv())
             .await
             .expect("never aborted")
             .expect("aborted");
-        assert!(aborted_at - closed_at <= ABORT_GRACE);
+        assert_eq!(aborted_at - closed_at, ABORT_GRACE);
     }
 }
