@@ -362,22 +362,47 @@ async fn drive_link<S, Fut>(
     let (tx, rx) = mpsc::unbounded_channel::<Message>();
     let output = AudioOutput::new(tx.clone());
     let pending = Arc::clone(&output.pending);
-    let mut task = tokio::spawn(app(
-        AudioInput {
-            queue: Arc::clone(&queue),
-        },
-        output,
-    ));
+    let mut link = LinkTask {
+        queue: Arc::clone(&queue),
+        task: Some(tokio::spawn(app(
+            AudioInput {
+                queue: Arc::clone(&queue),
+            },
+            output,
+        ))),
+    };
     tokio::select! {
         _ = read_loop(stream, &queue, tx, KEEPALIVE) => {}
         _ = write_loop(sink, rx, &pending, SEND_TIMEOUT) => {}
-        _ = &mut task => {}
+        _ = link.finished() => {}
     }
-    // The socket is gone (the writer and its receiver are dropped: the
-    // output is closed), and so is the input once it is read.
-    queue.close();
-    if !task.is_finished() {
-        tokio::spawn(abort_after(task, ABORT_GRACE));
+}
+
+/// The application's task and the input queue it reads. Dropping it ends
+/// the link whatever the exit path (the socket ends, the task returns, or
+/// the whole future is dropped when the page connection closes): the input
+/// is closed once read, and a task still running is aborted after
+/// [`ABORT_GRACE`]. (By then the writer and its receiver are dropped too:
+/// the output is closed.)
+struct LinkTask {
+    queue: Arc<link::InputQueue>,
+    task: Option<tokio::task::JoinHandle<()>>,
+}
+
+impl LinkTask {
+    async fn finished(&mut self) {
+        if let Some(task) = &mut self.task {
+            let _ = task.await;
+        }
+    }
+}
+
+impl Drop for LinkTask {
+    fn drop(&mut self) {
+        self.queue.close();
+        if let Some(task) = self.task.take().filter(|task| !task.is_finished()) {
+            tokio::spawn(abort_after(task, ABORT_GRACE));
+        }
     }
 }
 
