@@ -683,4 +683,61 @@ mod link_tests {
             .expect("aborted");
         assert_eq!(aborted_at - closed_at, ABORT_GRACE);
     }
+
+    /// `drive_link` over an in-memory socket, abandoned the way `run_link`
+    /// abandons it when the page connection closes: the future is dropped
+    /// while the socket is still up. Returns once the abandon has happened.
+    async fn abandoned_link(
+        app: impl FnOnce(AudioInput, AudioOutput) -> futures::future::BoxFuture<'static, ()>
+            + Send
+            + 'static,
+    ) {
+        let (server_io, client_io) = tokio::io::duplex(1 << 16);
+        let (page_closed, page_closes) = tokio::sync::oneshot::channel::<()>();
+        tokio::spawn(async move {
+            let ws = accept_async(server_io).await.unwrap();
+            tokio::select! {
+                _ = drive_link(ws, "rwt_next".into(), app) => {}
+                _ = page_closes => {}
+            }
+        });
+        let (mut ws, _) = client_async("ws://test/", client_io).await.unwrap();
+        tokio::spawn(async move { while let Some(Ok(_)) = ws.next().await {} });
+        tokio::time::sleep(Duration::from_secs(1)).await;
+        let _ = page_closed.send(());
+        tokio::time::sleep(Duration::from_millis(1)).await;
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn a_link_abandoned_on_page_close_ends_the_input_of_its_task() {
+        let (tx, mut seen) = mpsc::unbounded_channel();
+        abandoned_link(move |mut input, _output| {
+            Box::pin(async move {
+                while input.recv().await.is_some() {}
+                let _ = tx.send("recv: None");
+            })
+        })
+        .await;
+        assert_eq!(seen.try_recv(), Ok("recv: None"));
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn a_link_abandoned_on_page_close_aborts_a_lingering_task_after_the_grace() {
+        let (tx, mut dropped) = mpsc::unbounded_channel();
+        abandoned_link(move |_input, _output| {
+            Box::pin(async move {
+                let _alive = Alive(tx);
+                loop {
+                    tokio::time::sleep(Duration::from_secs(1)).await;
+                }
+            })
+        })
+        .await;
+        let closed_at = Instant::now();
+        let aborted_at = tokio::time::timeout(Duration::from_secs(3600), dropped.recv())
+            .await
+            .expect("never aborted")
+            .expect("aborted");
+        assert!(aborted_at - closed_at <= ABORT_GRACE);
+    }
 }
