@@ -8,28 +8,36 @@ Step 1 (empty the PR queue) is done. rwire is feature-frozen: it only takes chan
 
 ## Main
 
-Green CI. Upstream (GitHub) main is now **9e629f1**: PR #33 (nested-region update-pass
-fixes, merged as b1af31b) and PR #34 (multi-state renderers, branch
-`feat/multi-state-renderers`) were merged by the owner. The GitLab branch
-`fix/nested-regions-update-pass` is frozen at 8943428.
+Upstream (GitHub) main is **84e2256**; CI green on that commit (`rust` and `runtime`
+check runs: success). Merged by the owner since the last status:
+
+- #35 — docs: multi-state renderers and nested regions (guide, skill, pitfalls).
+- #36 — `#[handler]` keeps the fn callable; bindings take `<name>_spec()`.
+- #37 — small DX changes (dynamic `grid_cols(n)`, public static render with states, shared-store helpers).
+- #38 — a text encoding never changes the text it carries.
+- #39 — search snippets cut on char boundaries, never panic.
+- #40 — client toggles first met after a connection's first render are bound.
 
 ## Open PRs
 
-- `docs/multi-state-and-nested-regions` — user guide and skill for PR #33 and PR #34
-  (local branch, not pushed yet).
+None on GitHub. Queue order (pending agreement with the doc-reader team): doc-reader's
+`fix/accent-scale-in-dark-mode` first, then ours.
 
-## Waiting branches (no PR; rebased on main by merge)
+Issue #32 (rwire-audio: `page_closed` leaves the link queue open): exception to the
+freeze granted by the owner on 2026-12-10; fix in progress.
 
-- `feat/components-styling` — gaps 6, 7, 11, 12, 13: `Field::textarea` in `Form`, last `st()` call wins, `Composer` disabled state with its reason, `Button::title` and tooltips on disabled buttons, Nord dark contrast with a WCAG test. Each has a workaround in the front.
-- `feat/on-connect` — an `on_connect(ctx)` hook with `ctx.identity()`, to start a per-user task.
-- `fix/login-next-base-path` — the login `next` includes `base_path`; option to turn `/metrics` off.
-- `feat/outlet-guard-opt-out` — explicit opt-out for the router outlet guard.
-- `fix/review-minors` — minor follow-ups from an earlier review.
-- `feat/markdown-frontmatter-extra` — free extra fields in the Markdown front matter (asked by news).
-- ~~`docs/multi-state-renderers`~~ — design study for multi-state renderers: **absorbed by
-  `feat/multi-state-renderers` (!2)**; the study doc (`docs/multi-state-renderers.md`,
-  00dd5c3) and its prototype tests are already in that branch's history, so the waiting
-  branch is gone.
+## Waiting branches (no PR; 4 to 8 unique commits each, 148 commits behind main)
+
+Triaged against 84e2256: none of their content is on main. Verdict for all five is
+**rebase and keep**; none is deleted. Merge-tree and test results differ per branch (below).
+
+- `feat/on-connect` — an `on_connect(ctx)` hook with `ctx.identity()`, to start a per-user task (gap 3). Rebase needs porting: the skill moved to `skills/rwire`, and its tests no longer compile against the handler-spec API of #36 (`greet()` is now `greet_spec()`).
+- `fix/login-next-base-path` — the login `next` includes `base_path`; `serve_metrics(false)` turns `/metrics` off (gap 10, and the `/metrics` option of gap 9). Merges clean, tests pass.
+- `feat/outlet-guard-opt-out` — `outlet_guard(false)` for an outlet shown conditionally. Serves no listed gap. Rebase needs porting: the skill moved to `skills/rwire`, and `outlet_guard` lands on an `impl` that no longer matches `ServerWithRoot`, so its test does not compile.
+- `fix/review-minors` — SQLite writes on the blocking pool, a failed `accept()` no longer stops the server, `TCP_NODELAY` upstream, tests on port 0. Serves no listed gap. Merges clean, tests pass.
+- `feat/markdown-frontmatter-extra` — free front-matter keys and simple lists (asked by news). Serves no listed gap. Rebase: one `pub use` line in `rwire-markdown/src/lib.rs`; `rwire-markdown` tests pass after resolving it.
+
+`feat/components-styling` is merged (PR #21, 7fa7002).
 
 ## mcp-agents front gaps
 
@@ -38,16 +46,18 @@ From §5 of the rwire trial notes (MR !20):
 | Gap | Subject | Status |
 |---|---|---|
 | 1 | optional SQLite persistence (`persist` feature) | fixed in #12 |
-| 2 | multi-state renderers | fixed in #34 (main 9e629f1); study `docs/multi-state-renderers.md` kept as the design record |
+| 2 | multi-state renderers | fixed in #34; study `docs/multi-state-renderers.md` kept as the design record |
 | 3 | connection hook with the identity (`on_connect`) | waiting branch `feat/on-connect` |
 | 4, 5, 8 | short 404, favicon, capsule `<title>`/gzip | fixed in #16 |
-| 6, 7, 11, 12, 13 | textarea field, style order, disabled reasons, button tooltip, Nord dark contrast | waiting branch `feat/components-styling` |
+| 6, 7, 11, 12, 13 | textarea field, style order, disabled reasons, button tooltip, Nord dark contrast | merged in #21 |
 | 9 | delegated auth hardening, `/metrics` behind the gate | fixed in #15 |
 | 10 | login `next` ignores `base_path` | waiting branch `fix/login-next-base-path` |
 
 ## Process
 
 Changelog fragments in `changelog.d/`; never push to `main`; merges by the owner only.
+Agents on this machine have no GitHub token yet: branches are prepared and reviewed
+locally, pushed once a token exists.
 
 ## claw-rwire (provisional)
 
