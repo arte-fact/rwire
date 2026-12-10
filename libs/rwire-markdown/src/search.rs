@@ -68,7 +68,7 @@ impl SearchIndex {
 
             if title_match || content_pos.is_some() {
                 let snippet = if let Some(pos) = content_pos {
-                    extract_snippet(&entry.content, pos, 100)
+                    extract_snippet(&entry.content, original_offset(&entry.content, pos), 100)
                 } else {
                     entry.content.chars().take(100).collect::<String>()
                 };
@@ -96,15 +96,33 @@ impl SearchIndex {
     }
 }
 
-/// Extract a text snippet around a match position.
+/// The byte offset in `content` of the character whose lowercase form starts
+/// at `lower_pos` in `content.to_lowercase()`. Lowercasing may change byte
+/// lengths (`İ` becomes two characters), so the two offsets can differ.
+fn original_offset(content: &str, lower_pos: usize) -> usize {
+    let mut lowered = 0;
+    for (at, c) in content.char_indices() {
+        if lowered >= lower_pos {
+            return at;
+        }
+        lowered += c.to_lowercase().map(char::len_utf8).sum::<usize>();
+    }
+    content.len()
+}
+
+/// Extract a text snippet around a match position (a char boundary of
+/// `content`). The window is measured in bytes and widened to the
+/// surrounding word boundaries; every cut lands on a char boundary.
 fn extract_snippet(content: &str, match_pos: usize, context_chars: usize) -> String {
-    let start = match_pos.saturating_sub(context_chars / 2);
-    let end = (match_pos + context_chars).min(content.len());
+    let start = content.floor_char_boundary(match_pos.saturating_sub(context_chars / 2));
+    let end = content.ceil_char_boundary((match_pos + context_chars).min(content.len()));
 
     // Find word boundaries
     let start = content[..start]
-        .rfind(char::is_whitespace)
-        .map(|p| p + 1)
+        .char_indices()
+        .rev()
+        .find(|(_, c)| c.is_whitespace())
+        .map(|(p, c)| p + c.len_utf8())
         .unwrap_or(start);
     let end = content[end..]
         .find(char::is_whitespace)
@@ -126,6 +144,77 @@ fn extract_snippet(content: &str, match_pos: usize, context_chars: usize) -> Str
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// An index of one page whose content is `body`.
+    fn index_of(body: &str) -> SearchIndex {
+        SearchIndex {
+            entries: vec![IndexEntry {
+                path: "/page".to_string(),
+                title: "Page".to_string(),
+                section: "docs".to_string(),
+                content_lower: body.to_lowercase(),
+                content: body.to_string(),
+            }],
+        }
+    }
+
+    const ACCENTED: &str = "Le résumé de l'équipe décrit la procédure d'installation étape par \
+                            étape : déploiement, vérification, et rollback. Ça marche à tous les \
+                            coups, même en été.";
+
+    /// Regression: the snippet was cut at byte offsets, which panicked inside
+    /// a multi-byte character ("end byte index 5 is not a char boundary; it is
+    /// inside 'é'").
+    #[test]
+    fn accented_content_yields_a_snippet_instead_of_a_panic() {
+        let results = index_of(ACCENTED).search("lati", 10);
+        assert_eq!(results.len(), 1);
+        assert!(
+            results[0].snippet.contains("installation"),
+            "{}",
+            results[0].snippet
+        );
+    }
+
+    #[test]
+    fn every_query_over_accented_content_is_answered() {
+        let index = index_of(ACCENTED);
+        for (at, _) in ACCENTED.char_indices() {
+            let query: String = ACCENTED[at..].chars().take(4).collect();
+            if query.trim().is_empty() {
+                continue;
+            }
+            assert_eq!(index.search(&query, 10).len(), 1, "{query:?}");
+        }
+    }
+
+    /// `İ` lowercases to two characters (three bytes instead of two): an
+    /// offset in the lowercased content is not an offset in the content.
+    #[test]
+    fn the_snippet_follows_the_match_when_lowercasing_changes_lengths() {
+        let body = format!("{} hedef kelime burada", "İ".repeat(60));
+        let results = index_of(&body).search("hedef", 10);
+        assert_eq!(results.len(), 1);
+        assert!(
+            results[0].snippet.contains("hedef"),
+            "{}",
+            results[0].snippet
+        );
+    }
+
+    /// A word boundary found before the snippet start may be a multi-byte
+    /// space (U+00A0 here, two bytes).
+    #[test]
+    fn a_non_ascii_space_before_the_snippet_is_a_boundary() {
+        let body = format!("{}\u{a0}{}target", "a".repeat(10), "b".repeat(60));
+        let results = index_of(&body).search("target", 10);
+        assert_eq!(results.len(), 1);
+        assert!(
+            results[0].snippet.contains("target"),
+            "{}",
+            results[0].snippet
+        );
+    }
 
     #[test]
     fn test_extract_snippet() {
