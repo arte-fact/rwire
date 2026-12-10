@@ -13,7 +13,7 @@ check runs: success). Merged by the owner since the last status:
 
 - #35 — docs: multi-state renderers and nested regions (guide, skill, pitfalls).
 - #36 — `#[handler]` keeps the fn callable; bindings take `<name>_spec()`.
-- #37 — small DX changes (dynamic `grid_cols(n)`, public static render with states, shared-store helpers).
+- #37 — small DX changes: dynamic `grid_cols(n)`, `to_static_html_and_styles`, a `Select::on_change` WebSocket test; shared storage got docs only.
 - #38 — a text encoding never changes the text it carries.
 - #39 — search snippets cut on char boundaries, never panic.
 - #40 — client toggles first met after a connection's first render are bound.
@@ -33,16 +33,22 @@ branches are pushed and opened as draft PRs by Topaze.
 Issue #32 (rwire-audio: `page_closed` leaves the link queue open): exception to the
 freeze granted by the owner on 2026-12-10; fix in progress.
 
-## Waiting branches (no PR; 4 to 8 unique commits each, 148 commits behind main)
+## Waiting branches (no PR; 1 to 5 unique commits each, 148 commits behind main)
 
-Triaged against 84e2256: none of their content is on main. Verdict for all five is
-**rebase and keep**; none is deleted. Merge-tree and test results differ per branch (below).
+Triaged against 84e2256: none of their content is on main; none is deleted. Verdicts are
+measured against the feature freeze (provisional, set by the coordinator). Merge results
+come from `git merge-tree` and throwaway merges, not real rebases.
 
-- `feat/on-connect` — an `on_connect(ctx)` hook with `ctx.identity()`, to start a per-user task (gap 3). Rebase needs porting: the skill moved to `skills/rwire`, and its tests no longer compile against the handler-spec API of #36 (`greet()` is now `greet_spec()`).
-- `fix/login-next-base-path` — the login `next` includes `base_path`; `serve_metrics(false)` turns `/metrics` off (gap 10, and the `/metrics` option of gap 9). Merges clean, tests pass.
-- `feat/outlet-guard-opt-out` — `outlet_guard(false)` for an outlet shown conditionally. Serves no listed gap. Rebase needs porting: the skill moved to `skills/rwire`, and `outlet_guard` lands on an `impl` that no longer matches `ServerWithRoot`, so its test does not compile.
-- `fix/review-minors` — SQLite writes on the blocking pool, a failed `accept()` no longer stops the server, `TCP_NODELAY` upstream, tests on port 0. Serves no listed gap. Merges clean, tests pass.
-- `feat/markdown-frontmatter-extra` — free front-matter keys and simple lists (asked by news). Serves no listed gap. Rebase: one `pub use` line in `rwire-markdown/src/lib.rs`; `rwire-markdown` tests pass after resolving it.
+Keep; rebase when the front needs it:
+
+- `feat/on-connect` (2 commits) — an `on_connect(ctx)` hook with `ctx.identity()`, to start a per-user task (gap 3). Porting cost: 22 errors, all in `tests/lifecycle.rs`, caused by #36 (11 handler calls `x()` become `x_spec()`, one `handler_id` on `()`), plus a conflict in `.claude/skills/rwire/SKILL.md` (now a symlink to `skills/rwire`). Mechanical, one file.
+- `fix/login-next-base-path` (2 commits) — the login `next` includes `base_path`; `serve_metrics(false)` turns `/metrics` off (gap 10, and the `/metrics` option of gap 9). Merges clean, `delegated_auth` and lib tests pass.
+
+Parked, not rebased, until the freeze lifts or a page needs it:
+
+- `feat/outlet-guard-opt-out` (1 commit) — `outlet_guard(false)` for an outlet shown conditionally. Merges with one conflict (`.claude/skills/rwire/SKILL.md`, now a symlink to `skills/rwire`); compile unverified.
+- `fix/review-minors` (5 commits) — SQLite writes on the blocking pool, a failed `accept()` no longer stops the server, `TCP_NODELAY` upstream, tests on port 0. Merges clean, `integration` and `router_outlet` tests pass. Revive first: "a failed `accept()` no longer stops the server" (robustness).
+- `feat/markdown-frontmatter-extra` (1 commit) — free front-matter keys and simple lists (asked by news). One conflict, a `pub use` line in `rwire-markdown/src/lib.rs`; `rwire-markdown` tests pass once resolved.
 
 `feat/components-styling` is merged (PR #21, 7fa7002).
 
