@@ -198,6 +198,7 @@ fn form_section() -> ElementBuilder {
             .action(save_form_spec())
             .fields([
                 Field::text("name")
+                    .id("name")
                     .label("Name")
                     .placeholder("Ada Lovelace"),
                 Field::submit("Save"),

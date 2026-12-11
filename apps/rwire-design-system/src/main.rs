@@ -694,6 +694,7 @@ fn build_playground(entry: &ComponentEntry, state: &DesignSystemState) -> Elemen
                 el(El::Div)
                     .attr("style", "width:96px")
                     .append([Input::number()
+                        .id(format!("prop-{}-num-{i}", entry.slug))
                         .value(cur.to_string())
                         .size(InputSize::Sm)
                         .on_input_debounced(h, 400)
@@ -732,6 +733,7 @@ fn build_playground(entry: &ComponentEntry, state: &DesignSystemState) -> Elemen
             _ => set_text_3_spec(),
         };
         let input = Input::text()
+            .id(format!("prop-{}-text-{i}", entry.slug))
             .value(texts[i].clone())
             .size(InputSize::Sm)
             .on_input_debounced(h, 300);

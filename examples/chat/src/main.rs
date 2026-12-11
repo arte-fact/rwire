@@ -208,6 +208,7 @@ fn render_room(room: &Room) -> ElementBuilder {
 /// The nickname field of the join bar.
 fn nickname_input() -> ElementBuilder {
     Input::text()
+        .id("nickname")
         .name("name")
         .placeholder("Pick a nickname…")
         .build()
