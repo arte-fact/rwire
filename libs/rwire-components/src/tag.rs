@@ -100,7 +100,7 @@ impl Tag {
             }
             TagIntent::Primary => {
                 tokens.push(St::BgAccent4);
-                tokens.push(St::TextAccent11);
+                tokens.push(St::TextAccentOnFill);
             }
             // The theme's subtle status pairs, like Badge: computed to read at AA.
             TagIntent::Success => {
@@ -181,7 +181,7 @@ mod tests {
         let tag = Tag::new("Test").intent(TagIntent::Primary);
         let tokens = tag.compute_tokens();
         assert!(tokens.contains(&St::BgAccent4));
-        assert!(tokens.contains(&St::TextAccent11));
+        assert!(tokens.contains(&St::TextAccentOnFill));
     }
 
     #[test]
