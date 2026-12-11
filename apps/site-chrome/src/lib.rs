@@ -1,7 +1,7 @@
 //! The header and footer the four rwire sites share (rwire.dev, docs, design,
 //! examples): the same wordmark, the same links in the same order, the same footer.
-//! Each site passes its own URLs and what only it has (the docs' search, the design
-//! system's style switches, a menu button, the mode toggle).
+//! Each site passes its own URLs and what only it has (the docs' search, a menu
+//! button, the mode toggle).
 
 use rwire::icons::{icon, Icon};
 use rwire::{el, At, El, ElementBuilder, St};
@@ -133,6 +133,33 @@ pub fn header(
         ])
 }
 
+/// The shared page title of a site's home: the wordmark face, a lead line.
+pub fn hero(title: &str, lead: &str) -> ElementBuilder {
+    el(El::Div)
+        .st([
+            St::TextCenter,
+            St::MxAuto,
+            St::MaxW48rem,
+            St::PxSm,
+            St::PtXl,
+            St::PbLg,
+        ])
+        .append([
+            el(El::H1)
+                .attr(
+                    "style",
+                    "font-family:'Quicksand',sans-serif;font-weight:300;letter-spacing:0.02em",
+                )
+                .st([St::Text3xl, St::LeadingTight, St::TextHigh, St::MbSm])
+                .md([St::Text4xl])
+                .text(title),
+            el(El::P)
+                .st([St::TextBase, St::TextMuted, St::LeadingRelaxed])
+                .md([St::TextLg])
+                .text(lead),
+        ])
+}
+
 /// The shared footer.
 pub fn footer(links: &SiteLinks) -> ElementBuilder {
     let docs = links.docs.trim_end_matches('/');
@@ -161,4 +188,63 @@ pub fn footer(links: &SiteLinks) -> ElementBuilder {
         .column(FooterColumn::new("Community").external_link("GitHub", REPOSITORY))
         .copyright("\u{00a9} 2026 rwire contributors. MIT or Apache-2.0.")
         .build()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const LINKS: SiteLinks<'static> = SiteLinks {
+        website: "https://w.test/",
+        docs: "https://d.test/",
+        design_system: "https://c.test/",
+        examples: "https://e.test/",
+    };
+
+    fn html_of(site: Site) -> String {
+        header(site, &LINKS, None, vec![], el(El::Button)).to_static_html()
+    }
+
+    #[test]
+    fn only_the_current_sites_link_is_marked_current() {
+        for (site, current) in [
+            (Site::Docs, "https://d.test/"),
+            (Site::DesignSystem, "https://c.test/"),
+            (Site::Examples, "https://e.test/"),
+        ] {
+            let html = html_of(site);
+            assert_eq!(html.matches("aria-current=\"page\"").count(), 1, "{html}");
+            let tag = html
+                .split('<')
+                .find(|tag| tag.contains("aria-current"))
+                .unwrap();
+            assert!(tag.contains(&format!("href=\"{current}\"")), "{tag}");
+        }
+        assert!(!html_of(Site::Website).contains("aria-current"));
+    }
+
+    #[test]
+    fn the_header_links_the_repository_with_a_label() {
+        let html = html_of(Site::Website);
+        let tag = html
+            .split('<')
+            .find(|tag| tag.contains(REPOSITORY))
+            .expect("a GitHub link");
+        assert!(tag.contains("aria-label=\"GitHub\""), "{tag}");
+        assert_eq!(REPOSITORY, "https://github.com/arte-fact/rwire");
+    }
+
+    #[test]
+    fn the_footer_has_three_columns_and_the_licence() {
+        let html = footer(&LINKS).to_static_html();
+        for heading in ["Documentation", "Ecosystem", "Community"] {
+            assert!(html.contains(heading), "{heading}: {html}");
+        }
+        assert!(
+            html.contains("https://d.test/docs/01-getting-started/install"),
+            "{html}"
+        );
+        assert!(html.contains(REPOSITORY), "{html}");
+        assert!(html.contains("MIT or Apache-2.0"), "{html}");
+    }
 }

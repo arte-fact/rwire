@@ -34,15 +34,12 @@ const BUDGET: &[(&str, &str, usize)] = &[
     // in the shared header and footer.
     ("apps/rwire-design-system/src/main.rs", "attr_style", 7),
     ("apps/rwire-docs/src/main.rs", "attr_style", 2),
-    ("apps/rwire-examples/src/main.rs", "attr_style", 1),
     ("apps/rwire-website/src/main.rs", "attr_style", 1),
-    // The wordmark's font, the one inline style left of the ten (#80, P11: the
-    // theme's display face replaces it).
-    ("apps/site-chrome/src/lib.rs", "attr_style", 1),
+    // The wordmark's font, set once for the header and footer and once for the
+    // home pages' title (#80, P11: the theme's display face replaces both).
+    ("apps/site-chrome/src/lib.rs", "attr_style", 2),
     ("apps/rwire-website/src/main.rs", "style", 1),
     ("apps/rwire-website/src/main.rs", "style_new", 1),
-    // Not free CSS: the theme's style preset, `Theme::style(styles::studio())`.
-    ("apps/rwire-design-system/src/main.rs", "style", 1),
 ];
 
 /// The bypass counts of one source file. Lines that start with `//` are

@@ -320,23 +320,10 @@ fn render_theme_toggle(theme: &Theme) -> ElementBuilder {
 // ============================================================================
 
 fn build_hero() -> ElementBuilder {
-    el(El::Div)
-        .st([St::TextCenter, St::MxAuto, St::MaxW48rem, St::PxSm])
-        .st([St::PtXl, St::PbLg])
-        .append([
-            el(El::H1)
-                .attr(
-                    "style",
-                    "font-family:'Quicksand',sans-serif;font-weight:300;letter-spacing:0.02em",
-                )
-                .st([St::Text3xl, St::LeadingTight, St::TextHigh, St::MbSm])
-                .md([St::Text4xl])
-                .text("rwire Examples"),
-            el(El::P)
-                .st([St::TextBase, St::TextMuted, St::LeadingRelaxed])
-                .md([St::TextLg])
-                .text("Learn by example. Each project demonstrates a different rwire capability."),
-        ])
+    site_chrome::hero(
+        "rwire Examples",
+        "Learn by example. Each project demonstrates a different rwire capability.",
+    )
 }
 
 // ============================================================================

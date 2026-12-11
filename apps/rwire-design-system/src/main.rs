@@ -6,7 +6,7 @@ use rwire::capsule_gen::{CapsuleConfig, FontFace};
 use rwire::icons::{icon, Icon};
 use rwire::router::Link;
 use rwire::style_tokens::St;
-use rwire::theme::{Density, Fonts, Theme, ThemeMode, ThemeStyle};
+use rwire::theme::{Density, Theme, ThemeStyle};
 use rwire::{el, handler, renderer, theme, At, Av, El, ElementBuilder, Ev, Server, State};
 use rwire_components::catalog::{self, Category, ComponentEntry};
 use rwire_components::*;
@@ -79,18 +79,8 @@ struct DesignSystemState {
 
 #[theme]
 fn app_theme() -> Theme {
-    // Follows the OS until the visitor picks a mode (the 3-state toggle in the header).
-    // The R1 foundations: studio surfaces, the reading face, the system's mode.
-    Theme::default()
-        .mode(ThemeMode::System)
-        .palette(palettes::nord())
-        .style(styles::studio())
-        .fonts(
-            Fonts::new()
-                .ui("Inter, system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif")
-                .read("\"Source Serif 4\", Georgia, \"Times New Roman\", serif")
-                .mono("\"JetBrains Mono\", ui-monospace, SFMono-Regular, Menlo, monospace"),
-        )
+    // The same theme as the other sites; the "Preview theme" panel switches it.
+    Theme::default().palette(palettes::nord())
 }
 
 #[tokio::main]
@@ -185,7 +175,7 @@ fn root(state: &DesignSystemState) -> ElementBuilder {
             .md([St::DisplayBlock])
             .attr(
                 "style",
-                "position:sticky;top:56px;height:calc(100vh - 56px);width:240px;flex-shrink:0",
+                "position:sticky;top:56px;height:calc(100vh - 56px);width:260px;flex-shrink:0",
             )
             .append([build_sidebar(slug_str)]);
 
@@ -208,7 +198,7 @@ fn root(state: &DesignSystemState) -> ElementBuilder {
             el(El::Main)
                 .attr("id", "main")
                 .at(At::Tabindex, Av::MinusOne)
-                .st([St::ScrollMtHeader, St::Flex1, St::MinW0, St::PMd, St::PbXl])
+                .st([St::ScrollMtHeader, St::Flex1, St::MinW0, St::PMd])
                 .append([main_content]),
         ])
     };
@@ -249,10 +239,7 @@ fn build_header() -> ElementBuilder {
         site_chrome::Site::DesignSystem,
         &site_links(),
         Some(hamburger),
-        vec![el(El::Div)
-            .st([St::DisplayNone])
-            .md([St::DisplayFlex])
-            .append([render_style_switcher()])],
+        vec![],
         render_theme_toggle(),
     )
 }
@@ -274,35 +261,63 @@ fn render_theme_toggle(theme: &Theme) -> ElementBuilder {
         .build()
 }
 
+/// The design system's own controls, out of the shared header: preview the
+/// catalogue in another style, palette or density.
+fn theme_panel() -> ElementBuilder {
+    el(El::Div)
+        .st([
+            St::BgSubtle,
+            St::RoundedMd,
+            St::PSm,
+            St::DisplayFlex,
+            St::FlexCol,
+            St::GapXs,
+        ])
+        .append([
+            el(El::Span)
+                .st([
+                    St::TextXs,
+                    St::FontSemibold,
+                    St::TextMuted,
+                    St::TextUppercase,
+                    St::TrackingWider,
+                ])
+                .text("Preview theme"),
+            render_style_switcher(),
+        ])
+}
+
 #[renderer]
 fn render_style_switcher(theme: &Theme) -> ElementBuilder {
+    let palette = if theme
+        .palette_ref()
+        .is_some_and(|p| p.accent.step(8) == "#5E81AC")
+    {
+        "Nord"
+    } else if theme.palette_ref().is_some() {
+        "Indigo"
+    } else {
+        "Default"
+    };
+    let density = match theme.current_density() {
+        Density::Compact => "Compact",
+        Density::Comfortable => "Comfortable",
+    };
+    // Each button shows the current value and cycles to the next one.
     Stack::row()
         .gap(Gap::Xs)
         .align(StackAlign::Center)
+        .wrap(true)
         .children([
-            Button::ghost(theme.style.label())
-                .size(ButtonSize::Sm)
+            Button::outline(format!("Style: {}", theme.style.label()))
+                .size(ButtonSize::Xs)
                 .on_click(cycle_theme_style_spec()),
-            Button::ghost({
-                let is_nord = theme
-                    .palette_ref()
-                    .is_some_and(|p| p.accent.step(8) == "#5E81AC");
-                if is_nord {
-                    "Nord"
-                } else if theme.palette_ref().is_some() {
-                    "Indigo"
-                } else {
-                    "Default"
-                }
-            })
-            .size(ButtonSize::Sm)
-            .on_click(cycle_palette_spec()),
-            Button::ghost(match theme.current_density() {
-                Density::Compact => "Compact",
-                Density::Comfortable => "Comfortable",
-            })
-            .size(ButtonSize::Sm)
-            .on_click(toggle_density_spec()),
+            Button::outline(format!("Palette: {palette}"))
+                .size(ButtonSize::Xs)
+                .on_click(cycle_palette_spec()),
+            Button::outline(format!("Density: {density}"))
+                .size(ButtonSize::Xs)
+                .on_click(toggle_density_spec()),
         ])
         .build()
 }
@@ -320,6 +335,7 @@ fn build_sidebar(active_slug: &str) -> ElementBuilder {
         St::PxSm,
         St::TextSm,
     ]);
+    nav = nav.append([theme_panel()]);
 
     for category in Category::ALL {
         let category_entries: Vec<&ComponentEntry> =
@@ -393,22 +409,14 @@ fn build_landing() -> ElementBuilder {
     let (guides, components): (Vec<&ComponentEntry>, Vec<&ComponentEntry>) =
         catalog.iter().partition(|e| e.is_guide());
 
-    let hero = Stack::column()
-        .gap(Gap::Md)
-        .align(StackAlign::Center)
-        .children([
-            el(El::H1)
-                .st([St::Text3xl, St::FontBold, St::TextCenter])
-                .text("rwire Design System"),
-            el(El::P)
-                .st([St::TextLg, St::TextMuted, St::TextCenter, St::MaxWLg])
-                .text(&format!(
-                    "{} components and {} guides, with type-safe variants, design tokens, and theme support.",
-                    components.len(),
-                    guides.len()
-                )),
-        ])
-        .build();
+    let hero = site_chrome::hero(
+        "rwire Design System",
+        &format!(
+            "{} components and {} guides, with type-safe variants, design tokens, and theme support.",
+            components.len(),
+            guides.len()
+        ),
+    );
 
     let card = |href: String, title: &str, lines: [String; 2]| {
         Link::to_with_content(
@@ -468,23 +476,21 @@ fn build_landing() -> ElementBuilder {
             .append(cards)
     };
 
-    Container::new()
-        .centered(true)
-        .padding(true)
-        .child(
-            Stack::column()
-                .gap(Gap::Xl)
-                .children([
-                    el(El::Div).st([St::PtXl, St::PbLg]).append([hero]),
-                    grid(category_cards),
-                    el(El::H2)
-                        .st([St::Text2xl, St::FontSemibold, St::TextDefault])
-                        .text("Guides"),
-                    grid(guide_cards),
-                ])
-                .build(),
-        )
-        .build()
+    // The same column as rwire.dev and the examples gallery.
+    el(El::Div)
+        .st([St::MxAuto, St::MaxW56rem, St::PxMd, St::PbXl])
+        .append([Stack::column()
+            .gap(Gap::Xl)
+            .children([
+                hero,
+                theme_panel(),
+                grid(category_cards),
+                el(El::H2)
+                    .st([St::Text2xl, St::FontSemibold, St::TextDefault])
+                    .text("Guides"),
+                grid(guide_cards),
+            ])
+            .build()])
 }
 
 // ============================================================================
@@ -1106,8 +1112,7 @@ fn set_text_3(state: &mut DesignSystemState, ctx: &rwire::EventContext) {
 
 #[handler]
 fn toggle_theme(theme: &mut Theme) {
-    // Three states: follow the OS, then force light, then dark.
-    theme.mode = theme.mode.cycle();
+    theme.mode = theme.mode.toggle();
 }
 
 #[handler]
