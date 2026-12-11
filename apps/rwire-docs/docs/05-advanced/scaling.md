@@ -13,12 +13,14 @@ ceilings are, and what to do at them.
 
 ## Memory: what a connection costs
 
-A connection's footprint is dominated by *your application state*, not the
-framework. The framework's own per-connection bookkeeping — symbol table,
-sent-names/CSS dedup sets, synced-region hashes, socket buffers — is small
-(a minimal app has held 5,000 live connections in under 4&nbsp;MB total). Budget
-for: `your state size × open connections`, plus the shared/persisted cache
-(one instance per state type, not per connection).
+A live connection costs about 42&nbsp;KB of server memory on a minimal app (one
+button, one renderer): 5,000 connections take the process from 5&nbsp;MB to about
+210&nbsp;MB. That is the framework's own share: the socket and its buffers, the
+symbol table, the sent-names/CSS dedup sets, the synced-region hashes. Richer
+pages cost more.
+Budget for `(~42 KB + your state size + your page) × open connections`, plus the
+shared/persisted cache (one instance per state type, not per connection).
+Measure your own app with `bench/conn-memory` (see its README).
 
 Guard rails, all on by default:
 
