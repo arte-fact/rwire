@@ -16,13 +16,12 @@ cargo run -p rwire-design-system     # BIND_ADDR defaults to 0.0.0.0:9002
 Use it as the arbiter for "which component, which variant". If a need is not covered, the
 answer is a new component in `rwire-components`, not a hand-rolled `el()` tree.
 
-**Catalogue size, measured on `main`, not quoted:** 69 `ComponentEntry` records — Layout 11,
-Forms 13, Data Display 20, Feedback 8, Navigation 10, Overlay 7 — of which five are guide pages
-rather than components (`Three-column shell`, `Navigation`, `Tones`, `Density`, `Canvas & fonts`).
-`libs/rwire-components/src/lib.rs` has 71 `pub use` lines (151 exported names), and the
-directory holds 73 `.rs` files.
-`README.md` advertises "90+ components", which no count in the tree supports. Count in
-`catalog.rs` before writing a number anywhere.
+**Catalogue size, measured on `main`, not quoted:** 70 `ComponentEntry` records — 65
+components and five guide pages (`Three-column shell`, `Navigation`, `Tones`, `Density`,
+`Canvas & fonts`), which is what `README.md` advertises and what the catalogue's
+`the_catalogue_holds_65_components_and_5_guides` test asserts.
+`libs/rwire-components/src/lib.rs` has 73 `pub use` lines, and the directory holds 76 `.rs`
+files. Count in `catalog.rs` before writing a number anywhere.
 
 ## 2. Component by need
 

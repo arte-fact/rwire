@@ -126,7 +126,7 @@ ElementBuilder::region::<Room>(move |room| view(room, token))
 
 An older note in this repository said a shared `#[renderer]` nested under a memory one "does
 not receive the shared cache". That is most likely the mid-pass case **fixed in rwire main
-9e629f1 (PR #33)**. Before that fix, a shared state first read by a region discovered during an
+b1af31b (PR #33)**. Before that fix, a shared state first read by a region discovered during an
 update pass had no cache entry and no subscription: the region showed the default and missed
 broadcasts. The workaround was a closure region, or an always-present region over that state.
 Remove the workaround after bumping (`a_shared_state_discovered_mid_pass_gets_cache_entry_and_subscription`
@@ -237,14 +237,14 @@ drawer had no backdrop, Escape or focus handling at all.
 
 ## 17. Numbers in the docs drift
 
-Measured on `main`: `README.md` says "90+ components", `libs/rwire-components/src/catalog.rs`
-holds 69 catalogue records (five of them guide pages), `lib.rs` has 71 `pub use` lines (151
+Measured on `main`: `libs/rwire-components/src/catalog.rs` holds 70 catalogue records — 65
+components and five guide pages — which is what `README.md` advertises, `lib.rs` has 73 `pub use` lines (151
 exported names). The older in-repo skill says "~55". Recount in the code before repeating any of
 them.
 
 ## 18. Nested regions that stayed stale or empty in update passes
 
-**Fixed in rwire main 9e629f1 (PR #33).** A front pinned before that commit still carries
+**Fixed in rwire main b1af31b (PR #33).** A front pinned before that commit still carries
 the workarounds. Remove each one after bumping, and re-test with client-side navigation: a
 page reload hides all three bugs.
 

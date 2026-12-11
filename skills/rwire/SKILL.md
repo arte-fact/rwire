@@ -49,9 +49,9 @@ prose.
 
 Quick index by need, full table and the theming API in `references/components-theme.md`.
 
-⚠️ Do not quote a component count from memory: the README says "90+", `catalog.rs` holds 70
-`ComponentEntry` records, `lib.rs` has 72 `pub use` lines. Count in the code if the number
-matters.
+⚠️ Do not quote a component count from memory: `README.md` and `catalog.rs` agree on 70
+catalogue records — 65 components and 5 guide pages — and `lib.rs` has 73 `pub use` lines.
+Count in the code if the number matters.
 
 ## Recipes
 
@@ -86,4 +86,4 @@ how to pin rwire by `rev` rather than by version: `references/verification.md`.
 - State, actions, sessions — `libs/rwire/src/state.rs`, `actions.rs`, `session.rs`, `server.rs`
 - Client runtime — `runtime/src/` (`connect.ts`, `executor.ts`); build and sync rules in
   `references/runtime.md`
-- Status and process — `ETAT.md` (rwire is feature-frozen; one open PR at a time)
+- Status and process — `ETAT.md` (rwire is feature-frozen; up to four open PRs at a time, each stating its merge order)

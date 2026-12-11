@@ -94,7 +94,8 @@ these two points:
 2. **DNS switch, by the owner:** the four records point at the new host. The current
    host keeps serving until then, and stays up as the fallback.
 3. **Wait** until the four names resolve to the new host (ACME HTTP-01 needs that),
-   then **run the manual `sites` job**.
+   then **let a pipeline on `main` deploy the sites** — automatic since #128, so there is no
+   manual `sites` job to run.
 4. **Check** each name: `/ready` answers, and its certificate is a valid one for that
    name, not Traefik's default.
 
