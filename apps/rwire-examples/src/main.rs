@@ -5,7 +5,7 @@
 use rwire::capsule_gen::{CapsuleConfig, FontFace};
 use rwire::style_tokens::St;
 use rwire::theme::{Theme, ThemeStyle};
-use rwire::{el, handler, renderer, theme, El, ElementBuilder, Server, State};
+use rwire::{el, handler, renderer, theme, At, Av, El, ElementBuilder, Server, State};
 use rwire_components::*;
 use rwire_themes::{palettes, styles};
 
@@ -198,9 +198,13 @@ fn root() -> ElementBuilder {
     el(El::Div)
         .st([St::BgApp, St::TextDefault, St::MinHScreen])
         .append([
+            rwire_components::Link::skip_to("main").build(),
             build_header(),
-            build_hero(),
-            render_gallery(),
+            el(El::Main)
+                .attr("id", "main")
+                .at(At::Tabindex, Av::MinusOne)
+                .st([St::ScrollMtHeader])
+                .append([build_hero(), render_gallery()]),
             build_footer(),
         ])
 }
@@ -228,26 +232,30 @@ fn build_header() -> ElementBuilder {
         .gap(Gap::Sm)
         .align(StackAlign::Center)
         .children([
-            el(El::A)
-                .attr("href", docs_url())
-                .st([
-                    St::TextSm,
-                    St::TextMuted,
-                    St::NoDecoration,
-                    St::CursorPointer,
-                ])
-                .hover([St::TextDefault])
-                .text("Docs"),
-            el(El::A)
-                .attr("href", design_system_url())
-                .st([
-                    St::TextSm,
-                    St::TextMuted,
-                    St::NoDecoration,
-                    St::CursorPointer,
-                ])
-                .hover([St::TextDefault])
-                .text("Components"),
+            el(El::Nav)
+                .st([St::DisplayFlex, St::ItemsCenter, St::GapSm])
+                .append([
+                    el(El::A)
+                        .attr("href", docs_url())
+                        .st([
+                            St::TextSm,
+                            St::TextMuted,
+                            St::NoDecoration,
+                            St::CursorPointer,
+                        ])
+                        .hover([St::TextDefault])
+                        .text("Docs"),
+                    el(El::A)
+                        .attr("href", design_system_url())
+                        .st([
+                            St::TextSm,
+                            St::TextMuted,
+                            St::NoDecoration,
+                            St::CursorPointer,
+                        ])
+                        .hover([St::TextDefault])
+                        .text("Components"),
+                ]),
             el(El::Div)
                 .st([St::DisplayNone])
                 .md([St::DisplayFlex])
@@ -547,5 +555,36 @@ fn cycle_palette(theme: &mut Theme) {
         theme.clear_palette();
     } else {
         theme.set_palette(palettes::nord());
+    }
+}
+
+#[cfg(test)]
+mod landmark_tests {
+    use super::*;
+
+    /// #63 items 6-7: a skip link to `#main` comes first, the page has a
+    /// `<main id="main">` and a `<nav>`.
+    #[test]
+    fn the_page_has_a_skip_link_main_and_nav() {
+        let html = root().to_static_html();
+        let first_link = html.find("<a ").map(|at| &html[at..]).unwrap_or("");
+        assert!(
+            first_link.starts_with("<a ")
+                && first_link[..first_link.find('>').unwrap_or(0)].contains("href=\"#main\""),
+            "the first link skips to #main"
+        );
+        assert!(
+            html.contains("<main") && html.contains(" id=\"main\""),
+            "a <main id=\"main\">"
+        );
+        assert!(html.contains("<nav"), "a <nav>");
+        let main_tag = html
+            .find("<main")
+            .map(|at| &html[at..at + html[at..].find('>').unwrap_or(0)])
+            .unwrap_or("");
+        assert!(
+            main_tag.contains(" tabindex=\"-1\""),
+            "<main> takes focus when the skip link is followed: {main_tag}"
+        );
     }
 }
