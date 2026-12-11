@@ -138,3 +138,5 @@ Each gap is where the current API departs from the intent or makes a core task h
 Tickets, in rank order: #93, #94, #95, #99, #92, #96, #97, #100, #98, #101.
 
 Optimisations 1, 5, 6, 7 and 9 are features, so they need the owner's go-ahead under the feature freeze. 2, 3, 4, 8 and 10 are docs or tests and fit the freeze.
+
+Status at 23aaa09: the freeze-compatible ones are done — #94 (PR #105), #95 (#110), #99 (#106), #100 (#111), #101 (#112). The API changes #93, #92, #96, #97 and #98 wait for the owner's decision.
