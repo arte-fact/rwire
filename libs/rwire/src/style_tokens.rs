@@ -1301,6 +1301,10 @@ define_token_enum! {
         ScrollMtHeader = 0x407 => "scroll-margin-top:var(--Qh,3.5rem)",
         /// `left` one small space step (S2) in: with `TopSm`, a corner offset.
         LeftSm = 0x408 => "left:var(--S2)",
+        /// SCRATCH #80: the label column of a settings row.
+        MinW6rem = 0x409 => "min-width:6rem",
+        /// SCRATCH #80: a narrow number field.
+        W6rem = 0x40A => "width:6rem",
     }
 }
 

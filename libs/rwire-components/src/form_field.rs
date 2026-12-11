@@ -126,7 +126,7 @@ impl FormField {
         // Add help text if provided
         if let Some(help_text) = self.help {
             container = container.append([el(El::Div)
-                .st([St::TextXs, St::TextMedium])
+                .st([St::TextXs, St::TextMuted])
                 .text(&help_text)]);
         }
 

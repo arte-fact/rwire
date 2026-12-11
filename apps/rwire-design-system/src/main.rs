@@ -624,7 +624,7 @@ fn build_playground(entry: &ComponentEntry, state: &DesignSystemState) -> Elemen
             .children([
                 el(El::Span)
                     .st([St::TextXs, St::TextMuted, St::FontMedium])
-                    .attr("style", "min-width:64px")
+                    .st([St::MinW6rem])
                     .text(axis.display_name),
                 Stack::row()
                     .gap(Gap::Xs)
@@ -683,7 +683,7 @@ fn build_playground(entry: &ComponentEntry, state: &DesignSystemState) -> Elemen
         };
         let mut row_children: Vec<ElementBuilder> = vec![el(El::Span)
             .st([St::TextXs, St::TextMuted, St::FontMedium])
-            .attr("style", "min-width:88px")
+            .st([St::MinW6rem])
             .text(np.name)];
         if np.slider {
             // Range slider (best for visual magnitudes) + live value.
@@ -699,14 +699,14 @@ fn build_playground(entry: &ComponentEntry, state: &DesignSystemState) -> Elemen
             row_children.push(
                 el(El::Span)
                     .st([St::TextXs, St::FontMono, St::TextDefault])
-                    .attr("style", "min-width:36px;text-align:right")
+                    .st([St::W2_5rem, St::TextRight])
                     .text(&cur.to_string()),
             );
         } else {
             // Number input (best for discrete counts) — native steppers, min/max clamp.
             row_children.push(
                 el(El::Div)
-                    .attr("style", "width:96px")
+                    .st([St::W6rem])
                     .append([Input::number()
                         .id(format!("prop-{}-num-{i}", entry.slug))
                         .value(cur.to_string())
@@ -758,7 +758,7 @@ fn build_playground(entry: &ComponentEntry, state: &DesignSystemState) -> Elemen
                 .children([
                     el(El::Span)
                         .st([St::TextXs, St::TextMuted, St::FontMedium])
-                        .attr("style", "min-width:64px")
+                        .st([St::MinW6rem])
                         .text(tp.name),
                     el(El::Div).st([St::Flex1]).append([input]),
                 ])
@@ -851,8 +851,11 @@ fn build_playground(entry: &ComponentEntry, state: &DesignSystemState) -> Elemen
                         St::CursorPointer,
                         St::FontMedium,
                         St::ShadowLg,
+                        St::PositionFixed,
+                        St::TopSm,
+                        St::RightSm,
+                        St::Z9999,
                     ])
-                    .attr("style", "position:fixed;top:1rem;right:1rem;z-index:9999")
                     .data("idx", &open_idx.to_string())
                     .on(Ev::Click, toggle_bool_prop_spec()),
             );

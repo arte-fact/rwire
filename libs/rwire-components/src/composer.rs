@@ -312,7 +312,7 @@ impl Composer {
                 St::ItemsCenter,
                 St::GapXs,
                 St::TextXs,
-                St::TextLow,
+                St::TextFaint,
             ])
             .append(
                 self.hint
