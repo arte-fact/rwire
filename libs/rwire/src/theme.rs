@@ -939,6 +939,7 @@ fn root_block(theme: &Theme, is_dark: bool) -> String {
     dot_colors(&mut css, &rp, is_dark);
     link_color(&mut css, &rp, is_dark);
     accent_text(&mut css, &rp, is_dark);
+    on_primary(&mut css, &rp);
 
     // --- Q-vars (theme-style hooks for non-color customization) ---
     (theme.style.q_css)(&mut css, is_dark);
@@ -1370,6 +1371,56 @@ fn link_color(css: &mut String, rp: &ResolvedPalette, is_dark: bool) {
         &nearest_readable(&hex(&preferred), toward, &grounds),
     );
 }
+
+/// The text on the solid primary fill (`--w` on `--v`, and on its hover `--x`:
+/// buttons, the skip link), readable at [`MIN_TEXT_CONTRAST`] on both, whatever
+/// the style set. Called after the style.
+///
+/// The fill is the palette's signature, so the text moves first: away from the
+/// fill (lighter text gets lighter), else to the other end of the palette's own
+/// neutral scale (a light fill takes the darkest neutral, as Nord sets Polar
+/// Night on Frost), darkened or lightened until it reads. Only a fill no text
+/// can read on (a mid tone) moves, away from the text, its hover one step further.
+fn on_primary(css: &mut String, rp: &ResolvedPalette) {
+    use crate::tokens::palette::css_color_to_hex as hex;
+    let (Some(text), Some(fill), Some(hover)) = (
+        declared_color(css, "w").map(|c| hex(&c)),
+        declared_color(css, "v").map(|c| hex(&c)),
+        declared_color(css, "x").map(|c| hex(&c)),
+    ) else {
+        return;
+    };
+    let fills = [fill.clone(), hover];
+    let reads = |t: &str| {
+        fills
+            .iter()
+            .all(|f| contrast_ratio(t, f) >= MIN_TEXT_CONTRAST)
+    };
+    if reads(&text) {
+        return;
+    }
+    let light_text = wcag_luminance(&text) > wcag_luminance(&fill);
+    let (away, back, other_end) = if light_text {
+        ("#ffffff", "#000000", hex(&rp.neutral[11]))
+    } else {
+        ("#000000", "#ffffff", hex(&rp.neutral[0]))
+    };
+    for (start, toward) in [(text.as_str(), away), (other_end.as_str(), back)] {
+        let moved = nearest_readable(start, toward, &fills);
+        if reads(&moved) {
+            css_var(css, "w", &moved);
+            return;
+        }
+    }
+    let fill = nearest_readable(&fill, back, std::slice::from_ref(&away.to_string()));
+    let hover = mix(back, &fill, PRIMARY_HOVER_STEP);
+    css_var(css, "w", away);
+    css_var(css, "v", &fill);
+    css_var(css, "x", &hover);
+}
+
+/// How far the hover of a primary fill that had to move goes beyond it.
+const PRIMARY_HOVER_STEP: f64 = 0.12;
 
 /// How strongly the brand step tints the app background for the dark accent
 /// grounds `--n1` to `--n5`, faintest first.
