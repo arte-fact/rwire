@@ -60,6 +60,23 @@ Button::primary("Saving...").loading(true).build()
 Button::primary("Submit").full_width(true).build()
 ```
 
+## Options
+
+Set these on the `Button`, before `.on_click()`, so they land on the button element and not on
+the action-reflection wrapper:
+
+```rust
+Button::ghost("Delete")
+    .icon(Icon::Trash)               // leading icon, sized to the button
+    .data("id", "42")                // data-id, read by the handler with ctx.data("id")
+    .attr("aria-describedby", "hint") // any other attribute
+    .title("Removes the row")        // native tooltip, shown on a disabled button too
+    .on_click(delete_row_spec())
+
+// The submit button of a <form id="settings"> it lives outside of:
+Button::primary("Save").submits("settings")
+```
+
 ## Accessibility
 
 - Renders a native `<button>` element

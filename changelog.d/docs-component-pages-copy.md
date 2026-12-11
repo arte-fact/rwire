@@ -5,7 +5,7 @@
   takes an owned title, and the Textarea page no longer imports the unexported
   `TextareaSize` (#90).
 - Text, number and choice inputs in the samples carry a stable `.id(..)`.
-- Button: the `Outline` intent, the `Xs` size, `icon_only`, and what `on_click`'s action
+- Button: its `icon`, `data`, `attr`, `title` and `submits` options; the `Outline` intent, the `Xs` size, `icon_only`, and what `on_click`'s action
   reflection adds. AppShell: 264px sidebar, the shell's own landmarks, a "Three Columns"
   section. Drawer: the bottom sheet and `.footer`. Image: the aspect ratios.
 - Accessibility notes say what the components do today: Modal, Drawer and DropdownMenu
