@@ -93,7 +93,7 @@ Textarea::new()
     .build()
 ```
 
-Defaults to 4 visible rows. Supports the same states as Input: `disabled`, `readonly`, `required`, `invalid`.
+Defaults to 4 visible rows. Supports the same states as Input: `disabled`, `readonly`, `required`, `invalid`. Sizes: `TextareaSize::Sm`, `Md` (default), `Lg`.
 
 ---
 
