@@ -943,6 +943,8 @@ fn root_block(theme: &Theme, is_dark: bool) -> String {
     readable_on_fill(&mut css, &rp, ["G", "F", "H"]);
     muted_text(&mut css, is_dark);
     focus_ring(&mut css, is_dark);
+    field_border(&mut css, &rp, is_dark);
+    field_invalid_border(&mut css, is_dark);
 
     // --- Q-vars (theme-style hooks for non-color customization) ---
     (theme.style.q_css)(&mut css, is_dark);
@@ -1472,6 +1474,65 @@ fn muted_text(css: &mut String, is_dark: bool) {
     if readable != given {
         css_var(css, "j", &readable);
     }
+}
+
+/// The resting border of a form field (`--hf`, `St::BorderField`): the default
+/// border (`--h`, or the palette's border step when a style sets `--h` to no plain
+/// colour) darkened (light mode) or lightened (dark mode) until it reaches
+/// [`MIN_UI_CONTRAST`] on the grounds a field sits on (app, subtle, surface,
+/// raised surface). Decorative borders keep `--h`. Called after the style.
+fn field_border(css: &mut String, rp: &ResolvedPalette, is_dark: bool) {
+    use crate::tokens::palette::css_color_to_hex as hex;
+    // A style may set `--h` to something other than a colour; then start from the
+    // palette's own border step.
+    let border = declared_color(css, "h")
+        .map(|c| hex(&c))
+        .unwrap_or_else(|| hex(&rp.neutral[if is_dark { 5 } else { 6 }]));
+    let grounds: Vec<String> = ["a", "b", "r", "t"]
+        .iter()
+        .filter_map(|n| declared_color(css, n))
+        .map(|c| hex(&c))
+        .collect();
+    let toward = if is_dark { "#ffffff" } else { "#000000" };
+    css_var(
+        css,
+        "hf",
+        &nearest_reaching(&border, toward, &grounds, MIN_UI_CONTRAST),
+    );
+}
+
+/// The border of an invalid field (`--qb`, `St::BorderFieldInvalid`). Light mode:
+/// the error ink (`--q3`). Dark mode: the palette's error red (`--q`) lightened in
+/// Oklch, its hue and chroma kept, only as far as [`MIN_UI_CONTRAST`] needs on the
+/// grounds a field sits on: a clear red, not the paler 4.5:1 text ink. Called after
+/// the subtle pairs (which set `--q3`).
+fn field_invalid_border(css: &mut String, is_dark: bool) {
+    use crate::tokens::palette::{css_color_to_hex as hex, oklch_to_hex, parse_to_oklch};
+    if !is_dark {
+        if let Some(ink) = declared_color(css, "q3") {
+            css_var(css, "qb", &ink);
+        }
+        return;
+    }
+    let Some(red) = declared_color(css, "q") else {
+        return;
+    };
+    let grounds: Vec<String> = ["a", "b", "r", "t"]
+        .iter()
+        .filter_map(|n| declared_color(css, n))
+        .map(|c| hex(&c))
+        .collect();
+    let visible = |c: &String| {
+        grounds
+            .iter()
+            .all(|g| contrast_ratio(c, g) >= MIN_UI_CONTRAST)
+    };
+    let (l, c, h) = parse_to_oklch(&red);
+    let border = (0..=200)
+        .map(|i| oklch_to_hex((l + i as f32 * 0.0025).min(1.0), c, h))
+        .find(visible)
+        .unwrap_or_else(|| nearest_reaching(&hex(&red), "#ffffff", &grounds, MIN_UI_CONTRAST));
+    css_var(css, "qb", &border);
 }
 
 /// How strongly the brand step tints the app background for the dark accent

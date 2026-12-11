@@ -706,3 +706,42 @@ fn the_focus_ring_is_visible_in_every_builtin_theme() {
         out.join("\n")
     );
 }
+
+/// A form field's resting border (`--hf`, `BorderField`) and its invalid border
+/// (`BorderFieldInvalid`) are visible at 3:1 on the grounds fields sit on, in every
+/// built-in theme.
+#[test]
+fn field_borders_are_visible_in_every_builtin_theme() {
+    let mut out = Vec::new();
+    for (palette_name, palette) in palettes() {
+        for (style_name, style) in styles() {
+            for dark in [false, true] {
+                let mut theme = if dark { Theme::dark() } else { Theme::light() }.style(style);
+                if let Some(p) = palette.clone() {
+                    theme = theme.palette(p);
+                }
+                let v = vars(&generate_theme_css(&theme));
+                let grounds = [St::BgApp, St::BgSubtle, St::BgSurface, St::BgSurfaceRaised];
+                for (border, ground) in [St::BorderField, St::BorderFieldInvalid]
+                    .into_iter()
+                    .flat_map(|b| grounds.map(|g| (b, g)))
+                {
+                    let (b, g) = (resolve(&v, var_of(border)), resolve(&v, var_of(ground)));
+                    let ratio = contrast_ratio(&b, &g);
+                    if ratio < MIN_UI_CONTRAST {
+                        out.push(format!(
+                            "{palette_name}/{style_name}/{}: {border:?} on {ground:?} = {ratio:.2} ({b} on {g})",
+                            if dark { "dark" } else { "light" }
+                        ));
+                    }
+                }
+            }
+        }
+    }
+    assert!(
+        out.is_empty(),
+        "{} below 3:1:\n{}",
+        out.len(),
+        out.join("\n")
+    );
+}

@@ -140,7 +140,7 @@ impl Select {
             St::TextSm,
             St::TextHigh,
             St::BgApp,
-            St::BorderDefault,
+            St::BorderField,
             St::RoundedMd,
             St::CursorPointer,
             St::TransTheme,
@@ -148,7 +148,7 @@ impl Select {
             St::AppearanceNone,
         ];
         if self.invalid {
-            tokens.push(St::BorderRed8);
+            tokens.push(St::BorderFieldInvalid);
         }
         tokens
     }
@@ -159,7 +159,11 @@ impl Select {
         tokens.extend([St::HControl, St::Py0, St::PxSp3]);
         let mut select = el(El::Select)
             .st(tokens)
-            .hover([St::BorderEmphasis])
+            .hover(if self.invalid {
+                vec![]
+            } else {
+                vec![St::BorderEmphasis]
+            })
             .focus_visible([St::RingFocus]);
         if self.disabled {
             select =
@@ -263,7 +267,7 @@ mod tests {
         assert!(tokens.contains(&St::WFull));
         assert!(tokens.contains(&St::TextSm));
         assert!(tokens.contains(&St::BgApp));
-        assert!(tokens.contains(&St::BorderDefault));
+        assert!(tokens.contains(&St::BorderField));
         assert!(tokens.contains(&St::RoundedMd));
         assert!(tokens.contains(&St::CursorPointer));
         assert!(tokens.contains(&St::AppearanceNone));
@@ -280,7 +284,7 @@ mod tests {
     fn test_select_invalid_tokens() {
         let sel = Select::new().invalid(true);
         let tokens = sel.compute_tokens();
-        assert!(tokens.contains(&St::BorderRed8));
+        assert!(tokens.contains(&St::BorderFieldInvalid));
     }
 
     #[test]
