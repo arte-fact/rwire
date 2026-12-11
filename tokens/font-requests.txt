@@ -63,3 +63,13 @@ before · main 76030bf
       https://fonts.gstatic.com/s/quicksand/v37/6xKtdSZaM9iE8KbpRA_hK1QN.woff2
       → Google Fonts: YES (2)
 
+Other pages, after (no home page in them):
+  docs · /docs/01-getting-started/install · light · 1280 (3 requests)
+      http://127.0.0.1:9101/fonts/quicksand-latin.woff2
+      → Google Fonts: none
+  components · /components/dropdown · dark · 1280 (3 requests)
+      http://127.0.0.1:9102/fonts/quicksand-latin.woff2
+      → Google Fonts: none
+  examples · / · dark · 375 (3 requests)
+      http://127.0.0.1:9103/fonts/quicksand-latin.woff2
+      → Google Fonts: none
