@@ -536,10 +536,10 @@ pub fn s65() -> ElementBuilder {
 pub fn s66() -> ElementBuilder {
     NavList::new()
         .group(
-            NavGroup::new("office")
+            NavGroup::new("host")
                 .folded(false)
-                .row(NavRow::new("/s/1").title("claude", "@office").current(true))
-                .row(NavRow::new("/s/2").title("vibe", "@office"))
+                .row(NavRow::new("/s/1").title("claude", "@host").current(true))
+                .row(NavRow::new("/s/2").title("vibe", "@host"))
         )
         .build()
 }
@@ -548,10 +548,10 @@ pub fn s66() -> ElementBuilder {
 pub fn s67() -> ElementBuilder {
     NavList::new()
         .group(
-            NavGroup::new("office")
+            NavGroup::new("host")
                 .folded(true)
-                .row(NavRow::new("/s/1").title("claude", "@office").current(true))
-                .row(NavRow::new("/s/2").title("vibe", "@office"))
+                .row(NavRow::new("/s/1").title("claude", "@host").current(true))
+                .row(NavRow::new("/s/2").title("vibe", "@host"))
         )
         .build()
 }

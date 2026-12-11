@@ -1402,11 +1402,11 @@ pub fn generate_code(entry: &ComponentEntry, c: &CodeCtx) -> String {
         "navigation" => vec![
             "NavList::new()".into(),
             "    .group(".into(),
-            "        NavGroup::new(\"office\")".into(),
+            "        NavGroup::new(\"host\")".into(),
             format!("            .folded({})", cb(c, 0)),
-            "            .row(NavRow::new(\"/s/1\").title(\"claude\", \"@office\").current(true))"
+            "            .row(NavRow::new(\"/s/1\").title(\"claude\", \"@host\").current(true))"
                 .into(),
-            "            .row(NavRow::new(\"/s/2\").title(\"vibe\", \"@office\"))".into(),
+            "            .row(NavRow::new(\"/s/2\").title(\"vibe\", \"@host\"))".into(),
             "    )".into(),
         ],
         "tones" => vec![
