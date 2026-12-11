@@ -8,7 +8,7 @@ component: textarea
 ## Import
 
 ```rust
-use rwire_components::Textarea;
+use rwire_components::{Textarea, TextareaSize};
 ```
 
 ## Usage
@@ -24,7 +24,13 @@ Textarea::new()
 Give it a stable `.id(..)`: after a re-render the runtime restores the focused element's value by
 its id, so a server update does not clobber what the user is typing.
 
-Sizes (`TextareaSize`) exist in the crate but are not exported yet ([#90](https://github.com/arte-fact/rwire/issues/90)).
+## Sizes
+
+```rust
+Textarea::new().size(TextareaSize::Sm).build() // compact spacing
+Textarea::new().size(TextareaSize::Md).build() // default
+Textarea::new().size(TextareaSize::Lg).build() // spacious
+```
 
 ## States
 
