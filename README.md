@@ -237,8 +237,7 @@ rwire/
 │   ├── rwire-website/       # Marketing landing page
 │   ├── rwire-docs/          # Documentation site
 │   ├── rwire-design-system/ # Component catalog / showcase
-│   ├── rwire-examples/      # Examples gallery
-│   └── llama-modnitor/      # Real-world consumer: live hardware monitor dashboard
+│   └── rwire-examples/      # Examples gallery
 ├── examples/
 │   ├── chat/                # Multi-tab chatroom on shared state (ChatItem + broadcast)
 │   ├── editor/              # File explorer + view/edit: dirty marks, gated save, resizable split, vim mode
@@ -252,15 +251,6 @@ rwire/
 
 rwire is dogfooded by real applications, not just examples:
 
-- **[llama-modnitor](apps/llama-modnitor/)** (in-workspace) — a live hardware monitor
-  dashboard: CPU/memory/GPU readings pushed over the wire, with a planned LLM
-  launcher UI. A background thread mutates shared state; rwire diffs and pushes.
-- **[claw-rwire](https://github.com/arte-fact/claw-rwire)** (out-of-tree, path dep) —
-  a clean-room rewrite of a personal AI assistant ("claw") on rwire. Web-UI-first
-  agent console with chat, workspaces, task board, file explorer, and review
-  surfaces. Its roadmap formally adopts rwire's `Chat` family, `FileTree`/
-  `FileExplorer`, and `StreamedContent` — and its friction reports feed directly
-  into rwire's component library.
 - **The rwire apps themselves** — the [website](apps/rwire-website/),
   [docs site](apps/rwire-docs/), [design system](apps/rwire-design-system/), and
   [examples gallery](apps/rwire-examples/) are all built with rwire.

@@ -103,8 +103,8 @@ set an attribute or a style on a boxless builder and a debug build panics (`buil
 Rule: put layout on real components, and measure in the browser at 1280 **and** 375 px before
 assuming a wrapper has geometry.
 
-Seen in: claw-rwire `0b5c722`, restoring uniform tab panels "now that rwire nested removal is
-fixed" — a workaround for a framework bug that was later fixed (claw-rwire, 2026-07).
+Seen in: an out-of-tree app restoring uniform tab panels "now that rwire nested removal is
+fixed" — a workaround for a framework bug that was later fixed (2026-07).
 
 ## 7. One state per handler, several per renderer
 
@@ -190,7 +190,7 @@ Seen in: rwire `e4fcc73` "fix(runtime): stale value/caret stamped onto re-keyed 
 Read every `<select>` change through `ctx.text()` — one contract for every select, rather than
 a payload shape per call site.
 
-Seen in: claw-rwire `6d20b19` (2026-07-07).
+Seen in: an out-of-tree app (2026-07-07).
 
 ## 14. A drawer that must remember its state is a renderer
 
@@ -200,7 +200,7 @@ re-render when the state it shows changes.
 Rule: the component owns its dependencies as a renderer — it is re-rendered because what it
 shows changed, not because the page did.
 
-Seen in: claw-rwire `661e148` — "the CI logs drawer opens again — it owns its deps as a
+Seen in: an out-of-tree app — "the CI logs drawer opens again — it owns its deps as a
 `#[renderer]`" (2026-07-09).
 
 ## 15. Markdown: no remote URLs by default

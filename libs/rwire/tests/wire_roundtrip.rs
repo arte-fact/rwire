@@ -1,7 +1,7 @@
 //! Wire round-trip: emit op streams with the Rust encoder, then parse them with the
 //! REAL runtime parser `x()` (via tests/wire_roundtrip.mjs) to catch wire desyncs.
 //!
-//! Seeded with the claw-rwire repro: cards bearing a multi-property custom
+//! Seeded with a downstream app's repro: cards bearing a multi-property custom
 //! `-webkit-line-clamp` inline style, plus the new form/viewport tokens. If a stream
 //! desyncs, the node harness prints the PARSE ERROR and this test fails.
 
@@ -31,7 +31,7 @@ fn emit_initial(root: &ElementBuilder) -> Vec<u8> {
         .to_vec()
 }
 
-/// The claw trigger: a clamped card with a multi-property `-webkit-*` inline style.
+/// The repro's trigger: a clamped card with a multi-property `-webkit-*` inline style.
 fn clamp_card() -> ElementBuilder {
     el(El::Div)
         .st([St::BgSurface, St::RoundedMd, St::PMd])
@@ -145,7 +145,7 @@ fn long_style() -> ElementBuilder {
 }
 
 /// A large tree (>127 element refs) so element refs cross into 2-byte varints —
-/// the regime claw's big UI runs in.
+/// the regime a large UI runs in.
 fn large_tree() -> ElementBuilder {
     let mut root = el(El::Div).st([St::DisplayFlex, St::FlexCol, St::GapSm]);
     for i in 0..80 {
@@ -227,7 +227,7 @@ struct CardState {
 
 /// A synced region whose content (and inline `-webkit-*` style) changes per variant,
 /// so a re-render interns NEW symbols and emits `SYMBOLS_EXTEND` — the incremental
-/// update path the claw freeze appeared on ("after several interactions").
+/// update path the repro's freeze appeared on ("after several interactions").
 struct CardRenderer;
 impl SyncedRenderer for CardRenderer {
     fn render_with_state(&self, state: &dyn Any) -> Option<ElementBuilder> {

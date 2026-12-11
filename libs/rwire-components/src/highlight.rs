@@ -504,12 +504,12 @@ mod tests {
 
     #[test]
     fn toml_and_yaml_basics() {
-        let toml = assert_roundtrip("# cfg\nname = \"claw\"\nport = 8080\nlive = true", "toml");
+        let toml = assert_roundtrip("# cfg\nname = \"demo\"\nport = 8080\nlive = true", "toml");
         assert!(kinds(&toml, TokenKind::Comment).contains(&"# cfg"));
-        assert!(kinds(&toml, TokenKind::Str).contains(&"\"claw\""));
+        assert!(kinds(&toml, TokenKind::Str).contains(&"\"demo\""));
         assert!(kinds(&toml, TokenKind::Number).contains(&"8080"));
         assert!(kinds(&toml, TokenKind::Keyword).contains(&"true"));
-        let yaml = assert_roundtrip("# y\nname: claw\nenabled: false", "yml");
+        let yaml = assert_roundtrip("# y\nname: demo\nenabled: false", "yml");
         assert!(kinds(&yaml, TokenKind::Keyword).contains(&"false"));
     }
 }

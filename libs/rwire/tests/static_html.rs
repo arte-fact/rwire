@@ -78,9 +78,9 @@ fn collect_style_keys_walks_tree_and_pseudo_groups() {
 fn render_static_page_inlines_theme_and_utility_css() {
     let code = St::BgApp.as_u16();
     let tree = el(El::Div).st([St::BgApp]).text("hi");
-    let html = rwire::render_static_page(&rwire::CapsuleConfig::new(), "claw", &tree);
+    let html = rwire::render_static_page(&rwire::CapsuleConfig::new(), "demo", &tree);
     assert!(html.starts_with("<!DOCTYPE html>"));
-    assert!(html.contains("<title>claw</title>"));
+    assert!(html.contains("<title>demo</title>"));
     assert!(
         html.contains(":root{"),
         "theme :root vars should be inlined"

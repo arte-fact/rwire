@@ -196,7 +196,7 @@ async fn spawn_echo_upstream(addr: &'static str) -> tokio::task::JoinHandle<()> 
 }
 
 /// The reverse proxy forwards a matched path to the upstream with its prefix stripped, and leaves
-/// unmatched paths to the app itself — the same-origin preview mechanism (claw's P2 CD flow).
+/// unmatched paths to the app itself — the same-origin preview mechanism.
 #[tokio::test]
 async fn proxy_forwards_matched_paths_and_strips_prefix() {
     let upstream = spawn_echo_upstream("127.0.0.1:19010").await;
