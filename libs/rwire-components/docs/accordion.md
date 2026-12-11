@@ -48,4 +48,5 @@ AccordionItem::new("Section Title")
 
 - Each section has a clickable trigger that toggles content visibility
 - Open/closed state is server-controlled
-- Content is hidden when collapsed
+- Collapsed content is hidden visually (max-height 0), not removed: it stays in the accessibility tree
+- The trigger carries `aria-expanded`

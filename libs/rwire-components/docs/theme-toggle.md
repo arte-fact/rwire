@@ -22,14 +22,19 @@ ThemeToggle::new()
 ## With Current Mode
 
 ```rust
-// Display correct icon based on current theme
+// The icon shows the mode a click switches to
 ThemeToggle::new()
-    .mode(ThemeToggleMode::Dark)  // shows moon icon
+    .mode(ThemeToggleMode::Dark)   // shows sun icon (switch to light)
     .on_toggle(toggle_theme_spec())
     .build()
 
 ThemeToggle::new()
-    .mode(ThemeToggleMode::Light) // shows sun icon
+    .mode(ThemeToggleMode::Light)  // shows moon icon (switch to dark)
+    .on_toggle(toggle_theme_spec())
+    .build()
+
+ThemeToggle::new()
+    .mode(ThemeToggleMode::System) // shows monitor icon (following the OS)
     .on_toggle(toggle_theme_spec())
     .build()
 ```
@@ -53,6 +58,6 @@ fn toggle_theme(theme: &mut Theme) {
 
 ## Accessibility
 
-- Renders a `<button>` with sun/moon icon
+- Renders a `<button>` with a sun, moon or monitor icon
 - Icon changes based on the current mode
 - Keyboard accessible via standard button interaction

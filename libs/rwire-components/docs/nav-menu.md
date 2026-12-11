@@ -36,5 +36,5 @@ NavMenu::new()
 ## Accessibility
 
 - Items render as anchor elements within a flex container
-- Active item is visually distinguished with accent styling
-- Use within a `<nav>` landmark for proper navigation semantics
+- Active item is visually distinguished with an emphasis background (it does not carry `aria-current`)
+- Renders its own `<nav>` landmark: don't wrap it in another one

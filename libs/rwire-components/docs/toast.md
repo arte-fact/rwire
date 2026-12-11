@@ -51,6 +51,6 @@ ToastContainer::new()
 
 ## Accessibility
 
-- Toasts use `role="status"` for polite screen reader announcements
+- Toasts use `role="alert"`, so screen readers announce them assertively
 - Dismiss buttons are keyboard accessible
-- Intent colors match Alert conventions (blue, green, amber, red)
+- Intent colors: info is neutral, then green, amber and red for success, warning and error
