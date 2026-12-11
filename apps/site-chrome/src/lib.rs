@@ -96,7 +96,7 @@ fn site_items(site: Site, links: &SiteLinks) -> Vec<ElementBuilder> {
                 St::ItemsCenter,
                 St::GapSm,
                 St::PxMd,
-                St::PySm,
+                St::PyMd,
                 St::TextSm,
                 St::NoDecoration,
                 St::TransitionColors,
