@@ -14,10 +14,13 @@ point in the design space, chosen deliberately:
 |---|---|---|---|---|
 | Server language | Rust | Elixir | C# | any |
 | Wire format | binary opcodes | JSON diffs | SignalR (JSON/MessagePack) | HTML fragments |
-| Client runtime | ~22KB (~8KB gz) | ~30KB (~10KB gz) | ~200KB (~60KB gz) | ~14KB (~5KB gz) |
+| Client runtime (gzipped) | ~8KB | ~47KB | ~200KB* | ~17KB |
 | Templates | none — typed Rust builders | HEEx strings | Razor | your server's |
 | Client build step | none | none | none | none |
 | UI type safety | full (state → element tree) | partial | full | none |
+
+\* Not gzipped and not re-measured; the other runtime sizes are gzipped. LiveView counts
+`phoenix_live_view.min.js` plus `phoenix.min.js`, and htmx is version 2 (both measured from unpkg).
 
 ## What's genuinely different
 

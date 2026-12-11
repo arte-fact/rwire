@@ -12,5 +12,7 @@
   (#89), and the frame and message limits are the real ones.
 - Auth: a section on delegated auth (`auth_with`), and the login cookie no longer
   claims an automatic `Secure` flag (#90).
+- The comparison table gives gzipped client runtimes, the same figures as the website: rwire
+  ~8KB, LiveView ~47KB, htmx 2 ~17KB (re-measured from unpkg), Blazor ~200KB (not gzipped).
 - Sizes, opcode names, varint ranges, unknown style tokens and the item-ref sample are
   corrected across client-actions, comparison, config, item-ref, router and capsule size.
