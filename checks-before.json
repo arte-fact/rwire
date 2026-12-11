@@ -1,0 +1,2570 @@
+[
+ {
+  "site": "website",
+  "url": "http://127.0.0.1:9300/",
+  "label": "before",
+  "mode": "rgb(236, 239, 244)",
+  "checks": [
+   {
+    "mode": "light",
+    "ok": true,
+    "what": "header, pill and menu present",
+    "detail": "ok"
+   },
+   {
+    "mode": "light",
+    "ok": true,
+    "what": "closed menu is inert",
+    "detail": "inert=true"
+   },
+   {
+    "mode": "light",
+    "ok": true,
+    "what": "closed menu has aria-hidden=true",
+    "detail": "true"
+   },
+   {
+    "mode": "light",
+    "ok": true,
+    "what": "pill says aria-expanded=false",
+    "detail": "false"
+   },
+   {
+    "mode": "light",
+    "ok": true,
+    "what": "closed menu is not painted",
+    "detail": "display=none w=0"
+   },
+   {
+    "mode": "light",
+    "ok": true,
+    "what": "no horizontal overflow",
+    "detail": "scrollWidth 375 / 375"
+   },
+   {
+    "mode": "light",
+    "ok": true,
+    "what": "pill target is at least 44 px tall",
+    "detail": "pill 73x44"
+   },
+   {
+    "mode": "light",
+    "ok": true,
+    "what": "10 Tabs never enter the closed menu",
+    "detail": "a:\"Skip to content\" | a:\"rwire\" | button[Home, switch site]:\"Home\" | button[Toggle theme] | button[Copy]"
+   },
+   {
+    "mode": "light",
+    "ok": true,
+    "what": "Enter opens the menu",
+    "detail": "aria-expanded=true"
+   },
+   {
+    "mode": "light",
+    "ok": true,
+    "what": "open menu is not inert",
+    "detail": "inert=false"
+   },
+   {
+    "mode": "light",
+    "ok": true,
+    "what": "focus lands on the first item",
+    "detail": "a:\"Home\""
+   },
+   {
+    "mode": "light",
+    "ok": true,
+    "what": "ArrowDown moves to another item",
+    "detail": "a:\"Home\" -> a:\"Docs\""
+   },
+   {
+    "mode": "light",
+    "ok": true,
+    "what": "Escape closes the menu",
+    "detail": "aria-expanded=false"
+   },
+   {
+    "mode": "light",
+    "ok": true,
+    "what": "Escape puts inert back",
+    "detail": "inert=true"
+   },
+   {
+    "mode": "light",
+    "ok": true,
+    "what": "Escape returns focus to the pill",
+    "detail": "button[Home, switch site]:\"Home\""
+   },
+   {
+    "mode": "light",
+    "ok": true,
+    "what": "the page is back at the top before the pointer pass",
+    "detail": "{\"x\":0,\"y\":0}"
+   },
+   {
+    "mode": "light",
+    "ok": true,
+    "what": "click opens the menu",
+    "detail": "aria-expanded=true"
+   },
+   {
+    "mode": "light",
+    "ok": true,
+    "what": "open menu drops inert and aria-hidden",
+    "detail": "inert=false aria-hidden=null"
+   },
+   {
+    "mode": "light",
+    "ok": false,
+    "what": "every item is at least 44 px tall",
+    "detail": "Home:37 Docs:37 Design System:37 Examples:37 GitHub:37"
+   },
+   {
+    "mode": "light",
+    "ok": true,
+    "what": "exactly one aria-current=page",
+    "detail": "Home"
+   },
+   {
+    "mode": "light",
+    "ok": true,
+    "what": "menu stays inside the viewport",
+    "detail": "x=8 w=220 / 375"
+   },
+   {
+    "mode": "light",
+    "ok": true,
+    "what": "no horizontal overflow while open",
+    "detail": "scrollWidth 375 / 375"
+   },
+   {
+    "mode": "light",
+    "ok": true,
+    "what": "the open menu is inside the captured area",
+    "detail": "menu top 56, crop height 271"
+   },
+   {
+    "mode": "light",
+    "ok": true,
+    "what": "a real click on the backdrop closes it",
+    "detail": "aria-expanded=false inert=true"
+   },
+   {
+    "mode": "light",
+    "ok": true,
+    "what": "at 1280 the menu is not painted",
+    "detail": "display=none w=0"
+   },
+   {
+    "mode": "light",
+    "ok": true,
+    "what": "at 1280 the pill has no box (hidden by its wrapper)",
+    "detail": "box 0x0, its own display=inline-flex, hidden by <div>"
+   },
+   {
+    "mode": "dark",
+    "ok": true,
+    "what": "header, pill and menu present",
+    "detail": "ok"
+   },
+   {
+    "mode": "dark",
+    "ok": true,
+    "what": "closed menu is inert",
+    "detail": "inert=true"
+   },
+   {
+    "mode": "dark",
+    "ok": true,
+    "what": "closed menu has aria-hidden=true",
+    "detail": "true"
+   },
+   {
+    "mode": "dark",
+    "ok": true,
+    "what": "pill says aria-expanded=false",
+    "detail": "false"
+   },
+   {
+    "mode": "dark",
+    "ok": true,
+    "what": "closed menu is not painted",
+    "detail": "display=none w=0"
+   },
+   {
+    "mode": "dark",
+    "ok": true,
+    "what": "no horizontal overflow",
+    "detail": "scrollWidth 375 / 375"
+   },
+   {
+    "mode": "dark",
+    "ok": true,
+    "what": "pill target is at least 44 px tall",
+    "detail": "pill 73x44"
+   },
+   {
+    "mode": "dark",
+    "ok": true,
+    "what": "10 Tabs never enter the closed menu",
+    "detail": "a:\"Skip to content\" | a:\"rwire\" | button[Home, switch site]:\"Home\" | button[Toggle theme] | button[Copy]"
+   },
+   {
+    "mode": "dark",
+    "ok": true,
+    "what": "Enter opens the menu",
+    "detail": "aria-expanded=true"
+   },
+   {
+    "mode": "dark",
+    "ok": true,
+    "what": "open menu is not inert",
+    "detail": "inert=false"
+   },
+   {
+    "mode": "dark",
+    "ok": true,
+    "what": "focus lands on the first item",
+    "detail": "a:\"Home\""
+   },
+   {
+    "mode": "dark",
+    "ok": true,
+    "what": "ArrowDown moves to another item",
+    "detail": "a:\"Home\" -> a:\"Docs\""
+   },
+   {
+    "mode": "dark",
+    "ok": true,
+    "what": "Escape closes the menu",
+    "detail": "aria-expanded=false"
+   },
+   {
+    "mode": "dark",
+    "ok": true,
+    "what": "Escape puts inert back",
+    "detail": "inert=true"
+   },
+   {
+    "mode": "dark",
+    "ok": true,
+    "what": "Escape returns focus to the pill",
+    "detail": "button[Home, switch site]:\"Home\""
+   },
+   {
+    "mode": "dark",
+    "ok": true,
+    "what": "the page is back at the top before the pointer pass",
+    "detail": "{\"x\":0,\"y\":0}"
+   },
+   {
+    "mode": "dark",
+    "ok": true,
+    "what": "click opens the menu",
+    "detail": "aria-expanded=true"
+   },
+   {
+    "mode": "dark",
+    "ok": true,
+    "what": "open menu drops inert and aria-hidden",
+    "detail": "inert=false aria-hidden=null"
+   },
+   {
+    "mode": "dark",
+    "ok": false,
+    "what": "every item is at least 44 px tall",
+    "detail": "Home:37 Docs:37 Design System:37 Examples:37 GitHub:37"
+   },
+   {
+    "mode": "dark",
+    "ok": true,
+    "what": "exactly one aria-current=page",
+    "detail": "Home"
+   },
+   {
+    "mode": "dark",
+    "ok": true,
+    "what": "menu stays inside the viewport",
+    "detail": "x=8 w=220 / 375"
+   },
+   {
+    "mode": "dark",
+    "ok": true,
+    "what": "no horizontal overflow while open",
+    "detail": "scrollWidth 375 / 375"
+   },
+   {
+    "mode": "dark",
+    "ok": true,
+    "what": "the open menu is inside the captured area",
+    "detail": "menu top 56, crop height 271"
+   },
+   {
+    "mode": "dark",
+    "ok": true,
+    "what": "a real click on the backdrop closes it",
+    "detail": "aria-expanded=false inert=true"
+   },
+   {
+    "mode": "dark",
+    "ok": true,
+    "what": "at 1280 the menu is not painted",
+    "detail": "display=none w=0"
+   },
+   {
+    "mode": "dark",
+    "ok": true,
+    "what": "at 1280 the pill has no box (hidden by its wrapper)",
+    "detail": "box 0x0, its own display=inline-flex, hidden by <div>"
+   }
+  ],
+  "shots": [
+   "before-website-open-light.png",
+   "before-website-open-dark.png"
+  ],
+  "closed": {
+   "btn": {
+    "expanded": "false",
+    "controls": "site-switch-menu",
+    "w": 73,
+    "h": 44,
+    "x": 68,
+    "y": 6
+   },
+   "menu": {
+    "inert": true,
+    "ariaHidden": "true",
+    "display": "none",
+    "visibility": "visible",
+    "opacity": "1",
+    "x": 0,
+    "y": 0,
+    "w": 0,
+    "h": 0
+   },
+   "items": [
+    {
+     "t": "Home",
+     "href": "/",
+     "current": "page",
+     "w": 0,
+     "h": 0,
+     "x": 0,
+     "y": 0,
+     "paddingBlock": "8px"
+    },
+    {
+     "t": "Docs",
+     "href": "http://127.0.0.1:9301",
+     "current": null,
+     "w": 0,
+     "h": 0,
+     "x": 0,
+     "y": 0,
+     "paddingBlock": "8px"
+    },
+    {
+     "t": "Design System",
+     "href": "http://127.0.0.1:9302",
+     "current": null,
+     "w": 0,
+     "h": 0,
+     "x": 0,
+     "y": 0,
+     "paddingBlock": "8px"
+    },
+    {
+     "t": "Examples",
+     "href": "http://127.0.0.1:9303",
+     "current": null,
+     "w": 0,
+     "h": 0,
+     "x": 0,
+     "y": 0,
+     "paddingBlock": "8px"
+    },
+    {
+     "t": "GitHub",
+     "href": "https://github.com/arte-fact/rwire",
+     "current": null,
+     "w": 0,
+     "h": 0,
+     "x": 0,
+     "y": 0,
+     "paddingBlock": "8px"
+    }
+   ],
+   "headerH": 56,
+   "pillDisplay": "flex",
+   "scrollW": 375,
+   "innerW": 375,
+   "active": "body:\"const RWV='820e176c'\""
+  },
+  "arrow-light": {
+   "before": "a:\"Home\"",
+   "after": "a:\"Docs\""
+  },
+  "opened": {
+   "btn": {
+    "expanded": "true",
+    "controls": "site-switch-menu",
+    "w": 73,
+    "h": 44,
+    "x": 68,
+    "y": 6
+   },
+   "menu": {
+    "inert": false,
+    "ariaHidden": null,
+    "display": "flex",
+    "visibility": "visible",
+    "opacity": "1",
+    "x": 8,
+    "y": 56,
+    "w": 220,
+    "h": 195
+   },
+   "items": [
+    {
+     "t": "Home",
+     "href": "/",
+     "current": "page",
+     "w": 218,
+     "h": 37,
+     "x": 9,
+     "y": 61,
+     "paddingBlock": "8px"
+    },
+    {
+     "t": "Docs",
+     "href": "http://127.0.0.1:9301",
+     "current": null,
+     "w": 218,
+     "h": 37,
+     "x": 9,
+     "y": 98,
+     "paddingBlock": "8px"
+    },
+    {
+     "t": "Design System",
+     "href": "http://127.0.0.1:9302",
+     "current": null,
+     "w": 218,
+     "h": 37,
+     "x": 9,
+     "y": 135,
+     "paddingBlock": "8px"
+    },
+    {
+     "t": "Examples",
+     "href": "http://127.0.0.1:9303",
+     "current": null,
+     "w": 218,
+     "h": 37,
+     "x": 9,
+     "y": 172,
+     "paddingBlock": "8px"
+    },
+    {
+     "t": "GitHub",
+     "href": "https://github.com/arte-fact/rwire",
+     "current": null,
+     "w": 218,
+     "h": 37,
+     "x": 9,
+     "y": 209,
+     "paddingBlock": "8px"
+    }
+   ],
+   "headerH": 56,
+   "pillDisplay": "flex",
+   "scrollW": 375,
+   "innerW": 375,
+   "active": "a:\"Home\""
+  },
+  "items-light": [
+   {
+    "t": "Home",
+    "h": 37,
+    "pb": "8px"
+   },
+   {
+    "t": "Docs",
+    "h": 37,
+    "pb": "8px"
+   },
+   {
+    "t": "Design System",
+    "h": 37,
+    "pb": "8px"
+   },
+   {
+    "t": "Examples",
+    "h": 37,
+    "pb": "8px"
+   },
+   {
+    "t": "GitHub",
+    "h": 37,
+    "pb": "8px"
+   }
+  ],
+  "menu-light": {
+   "inert": false,
+   "ariaHidden": null,
+   "display": "flex",
+   "visibility": "visible",
+   "opacity": "1",
+   "x": 8,
+   "y": 56,
+   "w": 220,
+   "h": 195
+  },
+  "wide": {
+   "btn": {
+    "expanded": "false",
+    "controls": "site-switch-menu",
+    "w": 0,
+    "h": 0,
+    "x": 0,
+    "y": 0
+   },
+   "menu": {
+    "inert": true,
+    "ariaHidden": "true",
+    "display": "none",
+    "visibility": "visible",
+    "opacity": "1",
+    "x": 0,
+    "y": 0,
+    "w": 0,
+    "h": 0
+   },
+   "items": [
+    {
+     "t": "Home",
+     "href": "/",
+     "current": "page",
+     "w": 0,
+     "h": 0,
+     "x": 0,
+     "y": 0,
+     "paddingBlock": "8px"
+    },
+    {
+     "t": "Docs",
+     "href": "http://127.0.0.1:9301",
+     "current": null,
+     "w": 0,
+     "h": 0,
+     "x": 0,
+     "y": 0,
+     "paddingBlock": "8px"
+    },
+    {
+     "t": "Design System",
+     "href": "http://127.0.0.1:9302",
+     "current": null,
+     "w": 0,
+     "h": 0,
+     "x": 0,
+     "y": 0,
+     "paddingBlock": "8px"
+    },
+    {
+     "t": "Examples",
+     "href": "http://127.0.0.1:9303",
+     "current": null,
+     "w": 0,
+     "h": 0,
+     "x": 0,
+     "y": 0,
+     "paddingBlock": "8px"
+    },
+    {
+     "t": "GitHub",
+     "href": "https://github.com/arte-fact/rwire",
+     "current": null,
+     "w": 0,
+     "h": 0,
+     "x": 0,
+     "y": 0,
+     "paddingBlock": "8px"
+    }
+   ],
+   "headerH": 56,
+   "pillDisplay": "inline-flex",
+   "scrollW": 1280,
+   "innerW": 1280,
+   "active": "body:\"const RWV='820e176c'\""
+  },
+  "arrow-dark": {
+   "before": "a:\"Home\"",
+   "after": "a:\"Docs\""
+  },
+  "items-dark": [
+   {
+    "t": "Home",
+    "h": 37,
+    "pb": "8px"
+   },
+   {
+    "t": "Docs",
+    "h": 37,
+    "pb": "8px"
+   },
+   {
+    "t": "Design System",
+    "h": 37,
+    "pb": "8px"
+   },
+   {
+    "t": "Examples",
+    "h": 37,
+    "pb": "8px"
+   },
+   {
+    "t": "GitHub",
+    "h": 37,
+    "pb": "8px"
+   }
+  ],
+  "menu-dark": {
+   "inert": false,
+   "ariaHidden": null,
+   "display": "flex",
+   "visibility": "visible",
+   "opacity": "1",
+   "x": 8,
+   "y": 56,
+   "w": 220,
+   "h": 195
+  }
+ },
+ {
+  "site": "docs",
+  "url": "http://127.0.0.1:9301/",
+  "label": "before",
+  "mode": "rgb(236, 239, 244)",
+  "checks": [
+   {
+    "mode": "light",
+    "ok": true,
+    "what": "header, pill and menu present",
+    "detail": "ok"
+   },
+   {
+    "mode": "light",
+    "ok": true,
+    "what": "closed menu is inert",
+    "detail": "inert=true"
+   },
+   {
+    "mode": "light",
+    "ok": true,
+    "what": "closed menu has aria-hidden=true",
+    "detail": "true"
+   },
+   {
+    "mode": "light",
+    "ok": true,
+    "what": "pill says aria-expanded=false",
+    "detail": "false"
+   },
+   {
+    "mode": "light",
+    "ok": true,
+    "what": "closed menu is not painted",
+    "detail": "display=none w=0"
+   },
+   {
+    "mode": "light",
+    "ok": true,
+    "what": "no horizontal overflow",
+    "detail": "scrollWidth 375 / 375"
+   },
+   {
+    "mode": "light",
+    "ok": true,
+    "what": "pill target is at least 44 px tall",
+    "detail": "pill 68x44"
+   },
+   {
+    "mode": "light",
+    "ok": true,
+    "what": "10 Tabs never enter the closed menu",
+    "detail": "a:\"Skip to content\" | button | a:\"rwire\" | button[Docs, switch site]:\"Docs\" | button[Toggle theme]"
+   },
+   {
+    "mode": "light",
+    "ok": true,
+    "what": "Enter opens the menu",
+    "detail": "aria-expanded=true"
+   },
+   {
+    "mode": "light",
+    "ok": true,
+    "what": "open menu is not inert",
+    "detail": "inert=false"
+   },
+   {
+    "mode": "light",
+    "ok": true,
+    "what": "focus lands on the first item",
+    "detail": "a:\"Home\""
+   },
+   {
+    "mode": "light",
+    "ok": true,
+    "what": "ArrowDown moves to another item",
+    "detail": "a:\"Home\" -> a:\"Docs\""
+   },
+   {
+    "mode": "light",
+    "ok": true,
+    "what": "Escape closes the menu",
+    "detail": "aria-expanded=false"
+   },
+   {
+    "mode": "light",
+    "ok": true,
+    "what": "Escape puts inert back",
+    "detail": "inert=true"
+   },
+   {
+    "mode": "light",
+    "ok": true,
+    "what": "Escape returns focus to the pill",
+    "detail": "button[Docs, switch site]:\"Docs\""
+   },
+   {
+    "mode": "light",
+    "ok": true,
+    "what": "the page is back at the top before the pointer pass",
+    "detail": "{\"x\":0,\"y\":0}"
+   },
+   {
+    "mode": "light",
+    "ok": true,
+    "what": "click opens the menu",
+    "detail": "aria-expanded=true"
+   },
+   {
+    "mode": "light",
+    "ok": true,
+    "what": "open menu drops inert and aria-hidden",
+    "detail": "inert=false aria-hidden=null"
+   },
+   {
+    "mode": "light",
+    "ok": false,
+    "what": "every item is at least 44 px tall",
+    "detail": "Home:37 Docs:37 Design System:37 Examples:37 GitHub:37"
+   },
+   {
+    "mode": "light",
+    "ok": true,
+    "what": "exactly one aria-current=page",
+    "detail": "Docs"
+   },
+   {
+    "mode": "light",
+    "ok": true,
+    "what": "menu stays inside the viewport",
+    "detail": "x=8 w=220 / 375"
+   },
+   {
+    "mode": "light",
+    "ok": true,
+    "what": "no horizontal overflow while open",
+    "detail": "scrollWidth 375 / 375"
+   },
+   {
+    "mode": "light",
+    "ok": true,
+    "what": "the open menu is inside the captured area",
+    "detail": "menu top 56, crop height 271"
+   },
+   {
+    "mode": "light",
+    "ok": true,
+    "what": "a real click on the backdrop closes it",
+    "detail": "aria-expanded=false inert=true"
+   },
+   {
+    "mode": "light",
+    "ok": true,
+    "what": "at 1280 the menu is not painted",
+    "detail": "display=none w=0"
+   },
+   {
+    "mode": "light",
+    "ok": true,
+    "what": "at 1280 the pill has no box (hidden by its wrapper)",
+    "detail": "box 0x0, its own display=inline-flex, hidden by <div>"
+   },
+   {
+    "mode": "dark",
+    "ok": true,
+    "what": "header, pill and menu present",
+    "detail": "ok"
+   },
+   {
+    "mode": "dark",
+    "ok": true,
+    "what": "closed menu is inert",
+    "detail": "inert=true"
+   },
+   {
+    "mode": "dark",
+    "ok": true,
+    "what": "closed menu has aria-hidden=true",
+    "detail": "true"
+   },
+   {
+    "mode": "dark",
+    "ok": true,
+    "what": "pill says aria-expanded=false",
+    "detail": "false"
+   },
+   {
+    "mode": "dark",
+    "ok": true,
+    "what": "closed menu is not painted",
+    "detail": "display=none w=0"
+   },
+   {
+    "mode": "dark",
+    "ok": true,
+    "what": "no horizontal overflow",
+    "detail": "scrollWidth 375 / 375"
+   },
+   {
+    "mode": "dark",
+    "ok": true,
+    "what": "pill target is at least 44 px tall",
+    "detail": "pill 68x44"
+   },
+   {
+    "mode": "dark",
+    "ok": true,
+    "what": "10 Tabs never enter the closed menu",
+    "detail": "a:\"Skip to content\" | button | a:\"rwire\" | button[Docs, switch site]:\"Docs\" | button[Toggle theme]"
+   },
+   {
+    "mode": "dark",
+    "ok": true,
+    "what": "Enter opens the menu",
+    "detail": "aria-expanded=true"
+   },
+   {
+    "mode": "dark",
+    "ok": true,
+    "what": "open menu is not inert",
+    "detail": "inert=false"
+   },
+   {
+    "mode": "dark",
+    "ok": true,
+    "what": "focus lands on the first item",
+    "detail": "a:\"Home\""
+   },
+   {
+    "mode": "dark",
+    "ok": true,
+    "what": "ArrowDown moves to another item",
+    "detail": "a:\"Home\" -> a:\"Docs\""
+   },
+   {
+    "mode": "dark",
+    "ok": true,
+    "what": "Escape closes the menu",
+    "detail": "aria-expanded=false"
+   },
+   {
+    "mode": "dark",
+    "ok": true,
+    "what": "Escape puts inert back",
+    "detail": "inert=true"
+   },
+   {
+    "mode": "dark",
+    "ok": true,
+    "what": "Escape returns focus to the pill",
+    "detail": "button[Docs, switch site]:\"Docs\""
+   },
+   {
+    "mode": "dark",
+    "ok": true,
+    "what": "the page is back at the top before the pointer pass",
+    "detail": "{\"x\":0,\"y\":0}"
+   },
+   {
+    "mode": "dark",
+    "ok": true,
+    "what": "click opens the menu",
+    "detail": "aria-expanded=true"
+   },
+   {
+    "mode": "dark",
+    "ok": true,
+    "what": "open menu drops inert and aria-hidden",
+    "detail": "inert=false aria-hidden=null"
+   },
+   {
+    "mode": "dark",
+    "ok": false,
+    "what": "every item is at least 44 px tall",
+    "detail": "Home:37 Docs:37 Design System:37 Examples:37 GitHub:37"
+   },
+   {
+    "mode": "dark",
+    "ok": true,
+    "what": "exactly one aria-current=page",
+    "detail": "Docs"
+   },
+   {
+    "mode": "dark",
+    "ok": true,
+    "what": "menu stays inside the viewport",
+    "detail": "x=8 w=220 / 375"
+   },
+   {
+    "mode": "dark",
+    "ok": true,
+    "what": "no horizontal overflow while open",
+    "detail": "scrollWidth 375 / 375"
+   },
+   {
+    "mode": "dark",
+    "ok": true,
+    "what": "the open menu is inside the captured area",
+    "detail": "menu top 56, crop height 271"
+   },
+   {
+    "mode": "dark",
+    "ok": true,
+    "what": "a real click on the backdrop closes it",
+    "detail": "aria-expanded=false inert=true"
+   },
+   {
+    "mode": "dark",
+    "ok": true,
+    "what": "at 1280 the menu is not painted",
+    "detail": "display=none w=0"
+   },
+   {
+    "mode": "dark",
+    "ok": true,
+    "what": "at 1280 the pill has no box (hidden by its wrapper)",
+    "detail": "box 0x0, its own display=inline-flex, hidden by <div>"
+   }
+  ],
+  "shots": [
+   "before-docs-open-light.png",
+   "before-docs-open-dark.png"
+  ],
+  "closed": {
+   "btn": {
+    "expanded": "false",
+    "controls": "site-switch-menu",
+    "w": 68,
+    "h": 44,
+    "x": 120,
+    "y": 6
+   },
+   "menu": {
+    "inert": true,
+    "ariaHidden": "true",
+    "display": "none",
+    "visibility": "visible",
+    "opacity": "1",
+    "x": 0,
+    "y": 0,
+    "w": 0,
+    "h": 0
+   },
+   "items": [
+    {
+     "t": "Home",
+     "href": "http://127.0.0.1:9300",
+     "current": null,
+     "w": 0,
+     "h": 0,
+     "x": 0,
+     "y": 0,
+     "paddingBlock": "8px"
+    },
+    {
+     "t": "Docs",
+     "href": "/",
+     "current": "page",
+     "w": 0,
+     "h": 0,
+     "x": 0,
+     "y": 0,
+     "paddingBlock": "8px"
+    },
+    {
+     "t": "Design System",
+     "href": "http://127.0.0.1:9302",
+     "current": null,
+     "w": 0,
+     "h": 0,
+     "x": 0,
+     "y": 0,
+     "paddingBlock": "8px"
+    },
+    {
+     "t": "Examples",
+     "href": "http://127.0.0.1:9303",
+     "current": null,
+     "w": 0,
+     "h": 0,
+     "x": 0,
+     "y": 0,
+     "paddingBlock": "8px"
+    },
+    {
+     "t": "GitHub",
+     "href": "https://github.com/arte-fact/rwire",
+     "current": null,
+     "w": 0,
+     "h": 0,
+     "x": 0,
+     "y": 0,
+     "paddingBlock": "8px"
+    }
+   ],
+   "headerH": 56,
+   "pillDisplay": "flex",
+   "scrollW": 375,
+   "innerW": 375,
+   "active": "body:\"const RWV='820e176c'\""
+  },
+  "arrow-light": {
+   "before": "a:\"Home\"",
+   "after": "a:\"Docs\""
+  },
+  "opened": {
+   "btn": {
+    "expanded": "true",
+    "controls": "site-switch-menu",
+    "w": 68,
+    "h": 44,
+    "x": 120,
+    "y": 6
+   },
+   "menu": {
+    "inert": false,
+    "ariaHidden": null,
+    "display": "flex",
+    "visibility": "visible",
+    "opacity": "1",
+    "x": 8,
+    "y": 56,
+    "w": 220,
+    "h": 195
+   },
+   "items": [
+    {
+     "t": "Home",
+     "href": "http://127.0.0.1:9300",
+     "current": null,
+     "w": 218,
+     "h": 37,
+     "x": 9,
+     "y": 61,
+     "paddingBlock": "8px"
+    },
+    {
+     "t": "Docs",
+     "href": "/",
+     "current": "page",
+     "w": 218,
+     "h": 37,
+     "x": 9,
+     "y": 98,
+     "paddingBlock": "8px"
+    },
+    {
+     "t": "Design System",
+     "href": "http://127.0.0.1:9302",
+     "current": null,
+     "w": 218,
+     "h": 37,
+     "x": 9,
+     "y": 135,
+     "paddingBlock": "8px"
+    },
+    {
+     "t": "Examples",
+     "href": "http://127.0.0.1:9303",
+     "current": null,
+     "w": 218,
+     "h": 37,
+     "x": 9,
+     "y": 172,
+     "paddingBlock": "8px"
+    },
+    {
+     "t": "GitHub",
+     "href": "https://github.com/arte-fact/rwire",
+     "current": null,
+     "w": 218,
+     "h": 37,
+     "x": 9,
+     "y": 209,
+     "paddingBlock": "8px"
+    }
+   ],
+   "headerH": 56,
+   "pillDisplay": "flex",
+   "scrollW": 375,
+   "innerW": 375,
+   "active": "a:\"Home\""
+  },
+  "items-light": [
+   {
+    "t": "Home",
+    "h": 37,
+    "pb": "8px"
+   },
+   {
+    "t": "Docs",
+    "h": 37,
+    "pb": "8px"
+   },
+   {
+    "t": "Design System",
+    "h": 37,
+    "pb": "8px"
+   },
+   {
+    "t": "Examples",
+    "h": 37,
+    "pb": "8px"
+   },
+   {
+    "t": "GitHub",
+    "h": 37,
+    "pb": "8px"
+   }
+  ],
+  "menu-light": {
+   "inert": false,
+   "ariaHidden": null,
+   "display": "flex",
+   "visibility": "visible",
+   "opacity": "1",
+   "x": 8,
+   "y": 56,
+   "w": 220,
+   "h": 195
+  },
+  "wide": {
+   "btn": {
+    "expanded": "false",
+    "controls": "site-switch-menu",
+    "w": 0,
+    "h": 0,
+    "x": 0,
+    "y": 0
+   },
+   "menu": {
+    "inert": true,
+    "ariaHidden": "true",
+    "display": "none",
+    "visibility": "visible",
+    "opacity": "1",
+    "x": 0,
+    "y": 0,
+    "w": 0,
+    "h": 0
+   },
+   "items": [
+    {
+     "t": "Home",
+     "href": "http://127.0.0.1:9300",
+     "current": null,
+     "w": 0,
+     "h": 0,
+     "x": 0,
+     "y": 0,
+     "paddingBlock": "8px"
+    },
+    {
+     "t": "Docs",
+     "href": "/",
+     "current": "page",
+     "w": 0,
+     "h": 0,
+     "x": 0,
+     "y": 0,
+     "paddingBlock": "8px"
+    },
+    {
+     "t": "Design System",
+     "href": "http://127.0.0.1:9302",
+     "current": null,
+     "w": 0,
+     "h": 0,
+     "x": 0,
+     "y": 0,
+     "paddingBlock": "8px"
+    },
+    {
+     "t": "Examples",
+     "href": "http://127.0.0.1:9303",
+     "current": null,
+     "w": 0,
+     "h": 0,
+     "x": 0,
+     "y": 0,
+     "paddingBlock": "8px"
+    },
+    {
+     "t": "GitHub",
+     "href": "https://github.com/arte-fact/rwire",
+     "current": null,
+     "w": 0,
+     "h": 0,
+     "x": 0,
+     "y": 0,
+     "paddingBlock": "8px"
+    }
+   ],
+   "headerH": 56,
+   "pillDisplay": "inline-flex",
+   "scrollW": 1280,
+   "innerW": 1280,
+   "active": "body:\"const RWV='820e176c'\""
+  },
+  "arrow-dark": {
+   "before": "a:\"Home\"",
+   "after": "a:\"Docs\""
+  },
+  "items-dark": [
+   {
+    "t": "Home",
+    "h": 37,
+    "pb": "8px"
+   },
+   {
+    "t": "Docs",
+    "h": 37,
+    "pb": "8px"
+   },
+   {
+    "t": "Design System",
+    "h": 37,
+    "pb": "8px"
+   },
+   {
+    "t": "Examples",
+    "h": 37,
+    "pb": "8px"
+   },
+   {
+    "t": "GitHub",
+    "h": 37,
+    "pb": "8px"
+   }
+  ],
+  "menu-dark": {
+   "inert": false,
+   "ariaHidden": null,
+   "display": "flex",
+   "visibility": "visible",
+   "opacity": "1",
+   "x": 8,
+   "y": 56,
+   "w": 220,
+   "h": 195
+  }
+ },
+ {
+  "site": "design-system",
+  "url": "http://127.0.0.1:9302/",
+  "label": "before",
+  "mode": "rgb(236, 239, 244)",
+  "checks": [
+   {
+    "mode": "light",
+    "ok": true,
+    "what": "header, pill and menu present",
+    "detail": "ok"
+   },
+   {
+    "mode": "light",
+    "ok": true,
+    "what": "closed menu is inert",
+    "detail": "inert=true"
+   },
+   {
+    "mode": "light",
+    "ok": true,
+    "what": "closed menu has aria-hidden=true",
+    "detail": "true"
+   },
+   {
+    "mode": "light",
+    "ok": true,
+    "what": "pill says aria-expanded=false",
+    "detail": "false"
+   },
+   {
+    "mode": "light",
+    "ok": true,
+    "what": "closed menu is not painted",
+    "detail": "display=none w=0"
+   },
+   {
+    "mode": "light",
+    "ok": true,
+    "what": "no horizontal overflow",
+    "detail": "scrollWidth 375 / 375"
+   },
+   {
+    "mode": "light",
+    "ok": true,
+    "what": "pill target is at least 44 px tall",
+    "detail": "pill 130x44"
+   },
+   {
+    "mode": "light",
+    "ok": true,
+    "what": "10 Tabs never enter the closed menu",
+    "detail": "a:\"Skip to content\" | button[Open menu] | a:\"rwire\" | button[Design System, switch site]:\"Design System\" | button[Toggle theme]"
+   },
+   {
+    "mode": "light",
+    "ok": true,
+    "what": "Enter opens the menu",
+    "detail": "aria-expanded=true"
+   },
+   {
+    "mode": "light",
+    "ok": true,
+    "what": "open menu is not inert",
+    "detail": "inert=false"
+   },
+   {
+    "mode": "light",
+    "ok": true,
+    "what": "focus lands on the first item",
+    "detail": "a:\"Home\""
+   },
+   {
+    "mode": "light",
+    "ok": true,
+    "what": "ArrowDown moves to another item",
+    "detail": "a:\"Home\" -> a:\"Docs\""
+   },
+   {
+    "mode": "light",
+    "ok": true,
+    "what": "Escape closes the menu",
+    "detail": "aria-expanded=false"
+   },
+   {
+    "mode": "light",
+    "ok": true,
+    "what": "Escape puts inert back",
+    "detail": "inert=true"
+   },
+   {
+    "mode": "light",
+    "ok": true,
+    "what": "Escape returns focus to the pill",
+    "detail": "button[Design System, switch site]:\"Design System\""
+   },
+   {
+    "mode": "light",
+    "ok": true,
+    "what": "the page is back at the top before the pointer pass",
+    "detail": "{\"x\":0,\"y\":0}"
+   },
+   {
+    "mode": "light",
+    "ok": true,
+    "what": "click opens the menu",
+    "detail": "aria-expanded=true"
+   },
+   {
+    "mode": "light",
+    "ok": true,
+    "what": "open menu drops inert and aria-hidden",
+    "detail": "inert=false aria-hidden=null"
+   },
+   {
+    "mode": "light",
+    "ok": false,
+    "what": "every item is at least 44 px tall",
+    "detail": "Home:37 Docs:37 Design System:37 Examples:37 GitHub:37"
+   },
+   {
+    "mode": "light",
+    "ok": true,
+    "what": "exactly one aria-current=page",
+    "detail": "Design System"
+   },
+   {
+    "mode": "light",
+    "ok": true,
+    "what": "menu stays inside the viewport",
+    "detail": "x=8 w=220 / 375"
+   },
+   {
+    "mode": "light",
+    "ok": true,
+    "what": "no horizontal overflow while open",
+    "detail": "scrollWidth 375 / 375"
+   },
+   {
+    "mode": "light",
+    "ok": true,
+    "what": "the open menu is inside the captured area",
+    "detail": "menu top 56, crop height 271"
+   },
+   {
+    "mode": "light",
+    "ok": true,
+    "what": "a real click on the backdrop closes it",
+    "detail": "aria-expanded=false inert=true"
+   },
+   {
+    "mode": "light",
+    "ok": true,
+    "what": "at 1280 the menu is not painted",
+    "detail": "display=none w=0"
+   },
+   {
+    "mode": "light",
+    "ok": true,
+    "what": "at 1280 the pill has no box (hidden by its wrapper)",
+    "detail": "box 0x0, its own display=inline-flex, hidden by <div>"
+   },
+   {
+    "mode": "dark",
+    "ok": true,
+    "what": "header, pill and menu present",
+    "detail": "ok"
+   },
+   {
+    "mode": "dark",
+    "ok": true,
+    "what": "closed menu is inert",
+    "detail": "inert=true"
+   },
+   {
+    "mode": "dark",
+    "ok": true,
+    "what": "closed menu has aria-hidden=true",
+    "detail": "true"
+   },
+   {
+    "mode": "dark",
+    "ok": true,
+    "what": "pill says aria-expanded=false",
+    "detail": "false"
+   },
+   {
+    "mode": "dark",
+    "ok": true,
+    "what": "closed menu is not painted",
+    "detail": "display=none w=0"
+   },
+   {
+    "mode": "dark",
+    "ok": true,
+    "what": "no horizontal overflow",
+    "detail": "scrollWidth 375 / 375"
+   },
+   {
+    "mode": "dark",
+    "ok": true,
+    "what": "pill target is at least 44 px tall",
+    "detail": "pill 130x44"
+   },
+   {
+    "mode": "dark",
+    "ok": true,
+    "what": "10 Tabs never enter the closed menu",
+    "detail": "a:\"Skip to content\" | button[Open menu] | a:\"rwire\" | button[Design System, switch site]:\"Design System\" | button[Toggle theme]"
+   },
+   {
+    "mode": "dark",
+    "ok": true,
+    "what": "Enter opens the menu",
+    "detail": "aria-expanded=true"
+   },
+   {
+    "mode": "dark",
+    "ok": true,
+    "what": "open menu is not inert",
+    "detail": "inert=false"
+   },
+   {
+    "mode": "dark",
+    "ok": true,
+    "what": "focus lands on the first item",
+    "detail": "a:\"Home\""
+   },
+   {
+    "mode": "dark",
+    "ok": true,
+    "what": "ArrowDown moves to another item",
+    "detail": "a:\"Home\" -> a:\"Docs\""
+   },
+   {
+    "mode": "dark",
+    "ok": true,
+    "what": "Escape closes the menu",
+    "detail": "aria-expanded=false"
+   },
+   {
+    "mode": "dark",
+    "ok": true,
+    "what": "Escape puts inert back",
+    "detail": "inert=true"
+   },
+   {
+    "mode": "dark",
+    "ok": true,
+    "what": "Escape returns focus to the pill",
+    "detail": "button[Design System, switch site]:\"Design System\""
+   },
+   {
+    "mode": "dark",
+    "ok": true,
+    "what": "the page is back at the top before the pointer pass",
+    "detail": "{\"x\":0,\"y\":0}"
+   },
+   {
+    "mode": "dark",
+    "ok": true,
+    "what": "click opens the menu",
+    "detail": "aria-expanded=true"
+   },
+   {
+    "mode": "dark",
+    "ok": true,
+    "what": "open menu drops inert and aria-hidden",
+    "detail": "inert=false aria-hidden=null"
+   },
+   {
+    "mode": "dark",
+    "ok": false,
+    "what": "every item is at least 44 px tall",
+    "detail": "Home:37 Docs:37 Design System:37 Examples:37 GitHub:37"
+   },
+   {
+    "mode": "dark",
+    "ok": true,
+    "what": "exactly one aria-current=page",
+    "detail": "Design System"
+   },
+   {
+    "mode": "dark",
+    "ok": true,
+    "what": "menu stays inside the viewport",
+    "detail": "x=8 w=220 / 375"
+   },
+   {
+    "mode": "dark",
+    "ok": true,
+    "what": "no horizontal overflow while open",
+    "detail": "scrollWidth 375 / 375"
+   },
+   {
+    "mode": "dark",
+    "ok": true,
+    "what": "the open menu is inside the captured area",
+    "detail": "menu top 56, crop height 271"
+   },
+   {
+    "mode": "dark",
+    "ok": true,
+    "what": "a real click on the backdrop closes it",
+    "detail": "aria-expanded=false inert=true"
+   },
+   {
+    "mode": "dark",
+    "ok": true,
+    "what": "at 1280 the menu is not painted",
+    "detail": "display=none w=0"
+   },
+   {
+    "mode": "dark",
+    "ok": true,
+    "what": "at 1280 the pill has no box (hidden by its wrapper)",
+    "detail": "box 0x0, its own display=inline-flex, hidden by <div>"
+   }
+  ],
+  "shots": [
+   "before-design-system-open-light.png",
+   "before-design-system-open-dark.png"
+  ],
+  "closed": {
+   "btn": {
+    "expanded": "false",
+    "controls": "site-switch-menu",
+    "w": 130,
+    "h": 44,
+    "x": 120,
+    "y": 6
+   },
+   "menu": {
+    "inert": true,
+    "ariaHidden": "true",
+    "display": "none",
+    "visibility": "visible",
+    "opacity": "1",
+    "x": 0,
+    "y": 0,
+    "w": 0,
+    "h": 0
+   },
+   "items": [
+    {
+     "t": "Home",
+     "href": "http://127.0.0.1:9300",
+     "current": null,
+     "w": 0,
+     "h": 0,
+     "x": 0,
+     "y": 0,
+     "paddingBlock": "8px"
+    },
+    {
+     "t": "Docs",
+     "href": "http://127.0.0.1:9301",
+     "current": null,
+     "w": 0,
+     "h": 0,
+     "x": 0,
+     "y": 0,
+     "paddingBlock": "8px"
+    },
+    {
+     "t": "Design System",
+     "href": "/",
+     "current": "page",
+     "w": 0,
+     "h": 0,
+     "x": 0,
+     "y": 0,
+     "paddingBlock": "8px"
+    },
+    {
+     "t": "Examples",
+     "href": "http://127.0.0.1:9303",
+     "current": null,
+     "w": 0,
+     "h": 0,
+     "x": 0,
+     "y": 0,
+     "paddingBlock": "8px"
+    },
+    {
+     "t": "GitHub",
+     "href": "https://github.com/arte-fact/rwire",
+     "current": null,
+     "w": 0,
+     "h": 0,
+     "x": 0,
+     "y": 0,
+     "paddingBlock": "8px"
+    }
+   ],
+   "headerH": 56,
+   "pillDisplay": "flex",
+   "scrollW": 375,
+   "innerW": 375,
+   "active": "body:\"const RWV='820e176c'\""
+  },
+  "arrow-light": {
+   "before": "a:\"Home\"",
+   "after": "a:\"Docs\""
+  },
+  "opened": {
+   "btn": {
+    "expanded": "true",
+    "controls": "site-switch-menu",
+    "w": 130,
+    "h": 44,
+    "x": 120,
+    "y": 6
+   },
+   "menu": {
+    "inert": false,
+    "ariaHidden": null,
+    "display": "flex",
+    "visibility": "visible",
+    "opacity": "1",
+    "x": 8,
+    "y": 56,
+    "w": 220,
+    "h": 195
+   },
+   "items": [
+    {
+     "t": "Home",
+     "href": "http://127.0.0.1:9300",
+     "current": null,
+     "w": 218,
+     "h": 37,
+     "x": 9,
+     "y": 61,
+     "paddingBlock": "8px"
+    },
+    {
+     "t": "Docs",
+     "href": "http://127.0.0.1:9301",
+     "current": null,
+     "w": 218,
+     "h": 37,
+     "x": 9,
+     "y": 98,
+     "paddingBlock": "8px"
+    },
+    {
+     "t": "Design System",
+     "href": "/",
+     "current": "page",
+     "w": 218,
+     "h": 37,
+     "x": 9,
+     "y": 135,
+     "paddingBlock": "8px"
+    },
+    {
+     "t": "Examples",
+     "href": "http://127.0.0.1:9303",
+     "current": null,
+     "w": 218,
+     "h": 37,
+     "x": 9,
+     "y": 172,
+     "paddingBlock": "8px"
+    },
+    {
+     "t": "GitHub",
+     "href": "https://github.com/arte-fact/rwire",
+     "current": null,
+     "w": 218,
+     "h": 37,
+     "x": 9,
+     "y": 209,
+     "paddingBlock": "8px"
+    }
+   ],
+   "headerH": 56,
+   "pillDisplay": "flex",
+   "scrollW": 375,
+   "innerW": 375,
+   "active": "a:\"Home\""
+  },
+  "items-light": [
+   {
+    "t": "Home",
+    "h": 37,
+    "pb": "8px"
+   },
+   {
+    "t": "Docs",
+    "h": 37,
+    "pb": "8px"
+   },
+   {
+    "t": "Design System",
+    "h": 37,
+    "pb": "8px"
+   },
+   {
+    "t": "Examples",
+    "h": 37,
+    "pb": "8px"
+   },
+   {
+    "t": "GitHub",
+    "h": 37,
+    "pb": "8px"
+   }
+  ],
+  "menu-light": {
+   "inert": false,
+   "ariaHidden": null,
+   "display": "flex",
+   "visibility": "visible",
+   "opacity": "1",
+   "x": 8,
+   "y": 56,
+   "w": 220,
+   "h": 195
+  },
+  "wide": {
+   "btn": {
+    "expanded": "false",
+    "controls": "site-switch-menu",
+    "w": 0,
+    "h": 0,
+    "x": 0,
+    "y": 0
+   },
+   "menu": {
+    "inert": true,
+    "ariaHidden": "true",
+    "display": "none",
+    "visibility": "visible",
+    "opacity": "1",
+    "x": 0,
+    "y": 0,
+    "w": 0,
+    "h": 0
+   },
+   "items": [
+    {
+     "t": "Home",
+     "href": "http://127.0.0.1:9300",
+     "current": null,
+     "w": 0,
+     "h": 0,
+     "x": 0,
+     "y": 0,
+     "paddingBlock": "8px"
+    },
+    {
+     "t": "Docs",
+     "href": "http://127.0.0.1:9301",
+     "current": null,
+     "w": 0,
+     "h": 0,
+     "x": 0,
+     "y": 0,
+     "paddingBlock": "8px"
+    },
+    {
+     "t": "Design System",
+     "href": "/",
+     "current": "page",
+     "w": 0,
+     "h": 0,
+     "x": 0,
+     "y": 0,
+     "paddingBlock": "8px"
+    },
+    {
+     "t": "Examples",
+     "href": "http://127.0.0.1:9303",
+     "current": null,
+     "w": 0,
+     "h": 0,
+     "x": 0,
+     "y": 0,
+     "paddingBlock": "8px"
+    },
+    {
+     "t": "GitHub",
+     "href": "https://github.com/arte-fact/rwire",
+     "current": null,
+     "w": 0,
+     "h": 0,
+     "x": 0,
+     "y": 0,
+     "paddingBlock": "8px"
+    }
+   ],
+   "headerH": 56,
+   "pillDisplay": "inline-flex",
+   "scrollW": 1280,
+   "innerW": 1280,
+   "active": "body:\"const RWV='820e176c'\""
+  },
+  "arrow-dark": {
+   "before": "a:\"Home\"",
+   "after": "a:\"Docs\""
+  },
+  "items-dark": [
+   {
+    "t": "Home",
+    "h": 37,
+    "pb": "8px"
+   },
+   {
+    "t": "Docs",
+    "h": 37,
+    "pb": "8px"
+   },
+   {
+    "t": "Design System",
+    "h": 37,
+    "pb": "8px"
+   },
+   {
+    "t": "Examples",
+    "h": 37,
+    "pb": "8px"
+   },
+   {
+    "t": "GitHub",
+    "h": 37,
+    "pb": "8px"
+   }
+  ],
+  "menu-dark": {
+   "inert": false,
+   "ariaHidden": null,
+   "display": "flex",
+   "visibility": "visible",
+   "opacity": "1",
+   "x": 8,
+   "y": 56,
+   "w": 220,
+   "h": 195
+  }
+ },
+ {
+  "site": "examples",
+  "url": "http://127.0.0.1:9303/",
+  "label": "before",
+  "mode": "rgb(236, 239, 244)",
+  "checks": [
+   {
+    "mode": "light",
+    "ok": true,
+    "what": "header, pill and menu present",
+    "detail": "ok"
+   },
+   {
+    "mode": "light",
+    "ok": true,
+    "what": "closed menu is inert",
+    "detail": "inert=true"
+   },
+   {
+    "mode": "light",
+    "ok": true,
+    "what": "closed menu has aria-hidden=true",
+    "detail": "true"
+   },
+   {
+    "mode": "light",
+    "ok": true,
+    "what": "pill says aria-expanded=false",
+    "detail": "false"
+   },
+   {
+    "mode": "light",
+    "ok": true,
+    "what": "closed menu is not painted",
+    "detail": "display=none w=0"
+   },
+   {
+    "mode": "light",
+    "ok": true,
+    "what": "no horizontal overflow",
+    "detail": "scrollWidth 375 / 375"
+   },
+   {
+    "mode": "light",
+    "ok": true,
+    "what": "pill target is at least 44 px tall",
+    "detail": "pill 97x44"
+   },
+   {
+    "mode": "light",
+    "ok": true,
+    "what": "10 Tabs never enter the closed menu",
+    "detail": "a:\"Skip to content\" | a:\"rwire\" | button[Examples, switch site]:\"Examples\" | button[Toggle theme] | button:\"All\""
+   },
+   {
+    "mode": "light",
+    "ok": true,
+    "what": "Enter opens the menu",
+    "detail": "aria-expanded=true"
+   },
+   {
+    "mode": "light",
+    "ok": true,
+    "what": "open menu is not inert",
+    "detail": "inert=false"
+   },
+   {
+    "mode": "light",
+    "ok": true,
+    "what": "focus lands on the first item",
+    "detail": "a:\"Home\""
+   },
+   {
+    "mode": "light",
+    "ok": true,
+    "what": "ArrowDown moves to another item",
+    "detail": "a:\"Home\" -> a:\"Docs\""
+   },
+   {
+    "mode": "light",
+    "ok": true,
+    "what": "Escape closes the menu",
+    "detail": "aria-expanded=false"
+   },
+   {
+    "mode": "light",
+    "ok": true,
+    "what": "Escape puts inert back",
+    "detail": "inert=true"
+   },
+   {
+    "mode": "light",
+    "ok": true,
+    "what": "Escape returns focus to the pill",
+    "detail": "button[Examples, switch site]:\"Examples\""
+   },
+   {
+    "mode": "light",
+    "ok": true,
+    "what": "the page is back at the top before the pointer pass",
+    "detail": "{\"x\":0,\"y\":0}"
+   },
+   {
+    "mode": "light",
+    "ok": true,
+    "what": "click opens the menu",
+    "detail": "aria-expanded=true"
+   },
+   {
+    "mode": "light",
+    "ok": true,
+    "what": "open menu drops inert and aria-hidden",
+    "detail": "inert=false aria-hidden=null"
+   },
+   {
+    "mode": "light",
+    "ok": false,
+    "what": "every item is at least 44 px tall",
+    "detail": "Home:37 Docs:37 Design System:37 Examples:37 GitHub:37"
+   },
+   {
+    "mode": "light",
+    "ok": true,
+    "what": "exactly one aria-current=page",
+    "detail": "Examples"
+   },
+   {
+    "mode": "light",
+    "ok": true,
+    "what": "menu stays inside the viewport",
+    "detail": "x=8 w=220 / 375"
+   },
+   {
+    "mode": "light",
+    "ok": true,
+    "what": "no horizontal overflow while open",
+    "detail": "scrollWidth 375 / 375"
+   },
+   {
+    "mode": "light",
+    "ok": true,
+    "what": "the open menu is inside the captured area",
+    "detail": "menu top 56, crop height 271"
+   },
+   {
+    "mode": "light",
+    "ok": true,
+    "what": "a real click on the backdrop closes it",
+    "detail": "aria-expanded=false inert=true"
+   },
+   {
+    "mode": "light",
+    "ok": true,
+    "what": "at 1280 the menu is not painted",
+    "detail": "display=none w=0"
+   },
+   {
+    "mode": "light",
+    "ok": true,
+    "what": "at 1280 the pill has no box (hidden by its wrapper)",
+    "detail": "box 0x0, its own display=inline-flex, hidden by <div>"
+   },
+   {
+    "mode": "dark",
+    "ok": true,
+    "what": "header, pill and menu present",
+    "detail": "ok"
+   },
+   {
+    "mode": "dark",
+    "ok": true,
+    "what": "closed menu is inert",
+    "detail": "inert=true"
+   },
+   {
+    "mode": "dark",
+    "ok": true,
+    "what": "closed menu has aria-hidden=true",
+    "detail": "true"
+   },
+   {
+    "mode": "dark",
+    "ok": true,
+    "what": "pill says aria-expanded=false",
+    "detail": "false"
+   },
+   {
+    "mode": "dark",
+    "ok": true,
+    "what": "closed menu is not painted",
+    "detail": "display=none w=0"
+   },
+   {
+    "mode": "dark",
+    "ok": true,
+    "what": "no horizontal overflow",
+    "detail": "scrollWidth 375 / 375"
+   },
+   {
+    "mode": "dark",
+    "ok": true,
+    "what": "pill target is at least 44 px tall",
+    "detail": "pill 97x44"
+   },
+   {
+    "mode": "dark",
+    "ok": true,
+    "what": "10 Tabs never enter the closed menu",
+    "detail": "a:\"Skip to content\" | a:\"rwire\" | button[Examples, switch site]:\"Examples\" | button[Toggle theme] | button:\"All\""
+   },
+   {
+    "mode": "dark",
+    "ok": true,
+    "what": "Enter opens the menu",
+    "detail": "aria-expanded=true"
+   },
+   {
+    "mode": "dark",
+    "ok": true,
+    "what": "open menu is not inert",
+    "detail": "inert=false"
+   },
+   {
+    "mode": "dark",
+    "ok": true,
+    "what": "focus lands on the first item",
+    "detail": "a:\"Home\""
+   },
+   {
+    "mode": "dark",
+    "ok": true,
+    "what": "ArrowDown moves to another item",
+    "detail": "a:\"Home\" -> a:\"Docs\""
+   },
+   {
+    "mode": "dark",
+    "ok": true,
+    "what": "Escape closes the menu",
+    "detail": "aria-expanded=false"
+   },
+   {
+    "mode": "dark",
+    "ok": true,
+    "what": "Escape puts inert back",
+    "detail": "inert=true"
+   },
+   {
+    "mode": "dark",
+    "ok": true,
+    "what": "Escape returns focus to the pill",
+    "detail": "button[Examples, switch site]:\"Examples\""
+   },
+   {
+    "mode": "dark",
+    "ok": true,
+    "what": "the page is back at the top before the pointer pass",
+    "detail": "{\"x\":0,\"y\":0}"
+   },
+   {
+    "mode": "dark",
+    "ok": true,
+    "what": "click opens the menu",
+    "detail": "aria-expanded=true"
+   },
+   {
+    "mode": "dark",
+    "ok": true,
+    "what": "open menu drops inert and aria-hidden",
+    "detail": "inert=false aria-hidden=null"
+   },
+   {
+    "mode": "dark",
+    "ok": false,
+    "what": "every item is at least 44 px tall",
+    "detail": "Home:37 Docs:37 Design System:37 Examples:37 GitHub:37"
+   },
+   {
+    "mode": "dark",
+    "ok": true,
+    "what": "exactly one aria-current=page",
+    "detail": "Examples"
+   },
+   {
+    "mode": "dark",
+    "ok": true,
+    "what": "menu stays inside the viewport",
+    "detail": "x=8 w=220 / 375"
+   },
+   {
+    "mode": "dark",
+    "ok": true,
+    "what": "no horizontal overflow while open",
+    "detail": "scrollWidth 375 / 375"
+   },
+   {
+    "mode": "dark",
+    "ok": true,
+    "what": "the open menu is inside the captured area",
+    "detail": "menu top 56, crop height 271"
+   },
+   {
+    "mode": "dark",
+    "ok": true,
+    "what": "a real click on the backdrop closes it",
+    "detail": "aria-expanded=false inert=true"
+   },
+   {
+    "mode": "dark",
+    "ok": true,
+    "what": "at 1280 the menu is not painted",
+    "detail": "display=none w=0"
+   },
+   {
+    "mode": "dark",
+    "ok": true,
+    "what": "at 1280 the pill has no box (hidden by its wrapper)",
+    "detail": "box 0x0, its own display=inline-flex, hidden by <div>"
+   }
+  ],
+  "shots": [
+   "before-examples-open-light.png",
+   "before-examples-open-dark.png"
+  ],
+  "closed": {
+   "btn": {
+    "expanded": "false",
+    "controls": "site-switch-menu",
+    "w": 97,
+    "h": 44,
+    "x": 68,
+    "y": 6
+   },
+   "menu": {
+    "inert": true,
+    "ariaHidden": "true",
+    "display": "none",
+    "visibility": "visible",
+    "opacity": "1",
+    "x": 0,
+    "y": 0,
+    "w": 0,
+    "h": 0
+   },
+   "items": [
+    {
+     "t": "Home",
+     "href": "http://127.0.0.1:9300",
+     "current": null,
+     "w": 0,
+     "h": 0,
+     "x": 0,
+     "y": 0,
+     "paddingBlock": "8px"
+    },
+    {
+     "t": "Docs",
+     "href": "http://127.0.0.1:9301",
+     "current": null,
+     "w": 0,
+     "h": 0,
+     "x": 0,
+     "y": 0,
+     "paddingBlock": "8px"
+    },
+    {
+     "t": "Design System",
+     "href": "http://127.0.0.1:9302",
+     "current": null,
+     "w": 0,
+     "h": 0,
+     "x": 0,
+     "y": 0,
+     "paddingBlock": "8px"
+    },
+    {
+     "t": "Examples",
+     "href": "/",
+     "current": "page",
+     "w": 0,
+     "h": 0,
+     "x": 0,
+     "y": 0,
+     "paddingBlock": "8px"
+    },
+    {
+     "t": "GitHub",
+     "href": "https://github.com/arte-fact/rwire",
+     "current": null,
+     "w": 0,
+     "h": 0,
+     "x": 0,
+     "y": 0,
+     "paddingBlock": "8px"
+    }
+   ],
+   "headerH": 56,
+   "pillDisplay": "flex",
+   "scrollW": 375,
+   "innerW": 375,
+   "active": "body:\"const RWV='820e176c'\""
+  },
+  "arrow-light": {
+   "before": "a:\"Home\"",
+   "after": "a:\"Docs\""
+  },
+  "opened": {
+   "btn": {
+    "expanded": "true",
+    "controls": "site-switch-menu",
+    "w": 97,
+    "h": 44,
+    "x": 68,
+    "y": 6
+   },
+   "menu": {
+    "inert": false,
+    "ariaHidden": null,
+    "display": "flex",
+    "visibility": "visible",
+    "opacity": "1",
+    "x": 8,
+    "y": 56,
+    "w": 220,
+    "h": 195
+   },
+   "items": [
+    {
+     "t": "Home",
+     "href": "http://127.0.0.1:9300",
+     "current": null,
+     "w": 218,
+     "h": 37,
+     "x": 9,
+     "y": 61,
+     "paddingBlock": "8px"
+    },
+    {
+     "t": "Docs",
+     "href": "http://127.0.0.1:9301",
+     "current": null,
+     "w": 218,
+     "h": 37,
+     "x": 9,
+     "y": 98,
+     "paddingBlock": "8px"
+    },
+    {
+     "t": "Design System",
+     "href": "http://127.0.0.1:9302",
+     "current": null,
+     "w": 218,
+     "h": 37,
+     "x": 9,
+     "y": 135,
+     "paddingBlock": "8px"
+    },
+    {
+     "t": "Examples",
+     "href": "/",
+     "current": "page",
+     "w": 218,
+     "h": 37,
+     "x": 9,
+     "y": 172,
+     "paddingBlock": "8px"
+    },
+    {
+     "t": "GitHub",
+     "href": "https://github.com/arte-fact/rwire",
+     "current": null,
+     "w": 218,
+     "h": 37,
+     "x": 9,
+     "y": 209,
+     "paddingBlock": "8px"
+    }
+   ],
+   "headerH": 56,
+   "pillDisplay": "flex",
+   "scrollW": 375,
+   "innerW": 375,
+   "active": "a:\"Home\""
+  },
+  "items-light": [
+   {
+    "t": "Home",
+    "h": 37,
+    "pb": "8px"
+   },
+   {
+    "t": "Docs",
+    "h": 37,
+    "pb": "8px"
+   },
+   {
+    "t": "Design System",
+    "h": 37,
+    "pb": "8px"
+   },
+   {
+    "t": "Examples",
+    "h": 37,
+    "pb": "8px"
+   },
+   {
+    "t": "GitHub",
+    "h": 37,
+    "pb": "8px"
+   }
+  ],
+  "menu-light": {
+   "inert": false,
+   "ariaHidden": null,
+   "display": "flex",
+   "visibility": "visible",
+   "opacity": "1",
+   "x": 8,
+   "y": 56,
+   "w": 220,
+   "h": 195
+  },
+  "wide": {
+   "btn": {
+    "expanded": "false",
+    "controls": "site-switch-menu",
+    "w": 0,
+    "h": 0,
+    "x": 0,
+    "y": 0
+   },
+   "menu": {
+    "inert": true,
+    "ariaHidden": "true",
+    "display": "none",
+    "visibility": "visible",
+    "opacity": "1",
+    "x": 0,
+    "y": 0,
+    "w": 0,
+    "h": 0
+   },
+   "items": [
+    {
+     "t": "Home",
+     "href": "http://127.0.0.1:9300",
+     "current": null,
+     "w": 0,
+     "h": 0,
+     "x": 0,
+     "y": 0,
+     "paddingBlock": "8px"
+    },
+    {
+     "t": "Docs",
+     "href": "http://127.0.0.1:9301",
+     "current": null,
+     "w": 0,
+     "h": 0,
+     "x": 0,
+     "y": 0,
+     "paddingBlock": "8px"
+    },
+    {
+     "t": "Design System",
+     "href": "http://127.0.0.1:9302",
+     "current": null,
+     "w": 0,
+     "h": 0,
+     "x": 0,
+     "y": 0,
+     "paddingBlock": "8px"
+    },
+    {
+     "t": "Examples",
+     "href": "/",
+     "current": "page",
+     "w": 0,
+     "h": 0,
+     "x": 0,
+     "y": 0,
+     "paddingBlock": "8px"
+    },
+    {
+     "t": "GitHub",
+     "href": "https://github.com/arte-fact/rwire",
+     "current": null,
+     "w": 0,
+     "h": 0,
+     "x": 0,
+     "y": 0,
+     "paddingBlock": "8px"
+    }
+   ],
+   "headerH": 56,
+   "pillDisplay": "inline-flex",
+   "scrollW": 1280,
+   "innerW": 1280,
+   "active": "body:\"const RWV='820e176c'\""
+  },
+  "arrow-dark": {
+   "before": "a:\"Home\"",
+   "after": "a:\"Docs\""
+  },
+  "items-dark": [
+   {
+    "t": "Home",
+    "h": 37,
+    "pb": "8px"
+   },
+   {
+    "t": "Docs",
+    "h": 37,
+    "pb": "8px"
+   },
+   {
+    "t": "Design System",
+    "h": 37,
+    "pb": "8px"
+   },
+   {
+    "t": "Examples",
+    "h": 37,
+    "pb": "8px"
+   },
+   {
+    "t": "GitHub",
+    "h": 37,
+    "pb": "8px"
+   }
+  ],
+  "menu-dark": {
+   "inert": false,
+   "ariaHidden": null,
+   "display": "flex",
+   "visibility": "visible",
+   "opacity": "1",
+   "x": 8,
+   "y": 56,
+   "w": 220,
+   "h": 195
+  }
+ }
+]
