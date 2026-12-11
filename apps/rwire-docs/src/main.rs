@@ -274,6 +274,11 @@ fn build_header() -> ElementBuilder {
 
 #[renderer]
 fn render_search_input(state: &DocsState) -> ElementBuilder {
+    search_box(state)
+}
+
+/// The header's search field and, while searching, its results panel.
+fn search_box(state: &DocsState) -> ElementBuilder {
     let input = Input::search()
         .placeholder("Search docs...")
         .size(InputSize::Sm)
@@ -645,4 +650,34 @@ fn on_search_input(state: &mut DocsState, ctx: &rwire::EventContext) {
 fn close_search(state: &mut DocsState) {
     state.searching = false;
     state.search_query.clear();
+}
+
+#[cfg(test)]
+mod search_a11y_tests {
+    use super::*;
+
+    /// #63 item 10: the search field has an accessible name.
+    #[test]
+    fn the_search_input_is_labelled() {
+        let html = search_box(&DocsState::default()).to_static_html();
+        let input = html
+            .find("<input")
+            .map(|at| &html[at..at + html[at..].find('>').unwrap_or(0)])
+            .unwrap_or("");
+        assert!(input.contains(" aria-label=\""), "{input}");
+    }
+
+    /// #63 item 2: while results show, Escape closes them. The runtime clicks
+    /// the `[data-kbd="escape"]` element on Escape, even from inside the field
+    /// (`runtime/src/router.ts`); the backdrop's click closes the search.
+    #[test]
+    fn escape_closes_the_results() {
+        let state = DocsState {
+            search_query: "state".to_string(),
+            searching: true,
+            ..DocsState::default()
+        };
+        let html = search_box(&state).to_static_html();
+        assert!(html.contains(" data-kbd=\"escape\""), "{html}");
+    }
 }
