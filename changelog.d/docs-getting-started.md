@@ -10,4 +10,4 @@
   tree-shaking), the pseudo-class rule example is `.h0u774:hover`.
 - Docs site: the header's logo link has its text, the breadcrumb section is title-cased, the
   footer's GitHub link is the repository and the placeholder Discord link is gone.
-- README: "70 components & patterns" instead of "90+ components".
+- README: "65 components + 5 guides" (the catalogue's `EntryKind`) instead of "90+ components".
