@@ -40,7 +40,7 @@ Mockup of the only visible change: [sheet-80](sheets/sheet-80.png).
 
 ## P12 · #71: llama-modnitor's inline styles
 
-This is from my own reading of `apps/llama-modnitor/src/ui/`. The implementer's assessment is not on the ticket; to be merged with it.
+Merged with the implementer's assessment (25 inline styles inventoried). Both recommend **(a): the nearest existing tokens, no app-specific tokens**, with before/after screenshots for the owner, since the look shifts slightly in many places. Where the two differ, this table goes one rung higher on the ladder for two families: the flex-basis tiles become a `Grid::auto()` (a component) rather than flex utilities, and the hand-styled fields become the `Input`/`Select` components. Font sizes 0.75–0.85rem go to `TextXs`, or `TextSm` for the fields. `opacity:.4` becomes `Opacity50`. The dynamic values (bar widths, the computed basis, the per-class border colour) stay inline.
 
 | Where | Today | Decision |
 |---|---|---|
@@ -54,6 +54,7 @@ This is from my own reading of `apps/llama-modnitor/src/ui/`. The implementer's 
 | `form.rs:189` | `border-top` + `padding-top` | existing `BorderTSubtle` + `PtMd` |
 | `form.rs:484` | `max-width:18rem` | existing `MaxW280px` (17.5rem) |
 | `mod.rs:217,222` (selected or dimmed card) | ring 3px `--n9`, radius, `opacity:.4` | `RingAccent` + `RoundedLg`; `Opacity50` (0.5, nearest existing) |
+| `mod.rs:279` padding `0.45rem 0.6rem` (in `field_style`) | | gone with the `Input`/`Select` components (their own `InputSize::Sm` padding) |
 | `form.rs:526-555` (VRAM bar) | dynamic segment widths (allowed) + constant height and colours | the widths stay inline; the constants become tokens (`BgMuted`, `BgEmphasis`, height via a new `H2_5`/`H10px` or a `Meter` component later) |
 
 Screenshots come with the PR: the app needs its probes running to render.
