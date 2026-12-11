@@ -8,7 +8,7 @@ Step 1 (empty the PR queue) is done. rwire is feature-frozen: it only takes chan
 
 ## Main
 
-Upstream (GitHub) main is **c541b88**; CI green on that commit (`rust` and `runtime`
+Upstream (GitHub) main is **6756048**; CI green on that commit (`rust` and `runtime`
 check runs: success). Merged since 107d9cd:
 
 - #49 — this status at 107d9cd, the owner's standing directives.
@@ -33,6 +33,17 @@ check runs: success). Merged since 107d9cd:
 - #111 — `Router` + `outlet()` recommended, `on_route` the exception (#100).
 - #112 — a size budget for the default capsule (#101).
 - #113 — rwire.dev in Nord; the public headers keep only the mode toggle (part of #83).
+- #114 — the skill names both `no_free_css` guards and the current counts (#74).
+- #115 — the API/DX/UX audit doc (#76); its tickets are #92–#101.
+- #116 — this status at c541b88.
+- #117 — website content: measured figures, a compiled sample, working install (part of #82).
+- #118 — design-system home: 65 components and 5 guides, a guide marker (part of #82).
+- #119, #120 — docs 03, 04 and 05 match the code (part of #82).
+- #121 — destructive text, the focus ring and links reach AA everywhere.
+- #122 — docs 01–02 and the docs shell match the code (part of #82).
+- #123 — the component pages match the components (part of #82).
+- #124 — the examples gallery lists all 11 examples (part of #82).
+- #125 — form fields have a 3:1 border; toggles show the invalid state.
 
 Merged before 107d9cd:
 
@@ -54,24 +65,24 @@ Up to four at a time. Each description carries a "Merge order" line.
 
 | PR | Ticket | Subject | Merge order |
 |---|---|---|---|
-| #114 | #74 | where the `no_free_css` guard runs, and the current counts in the skill | independent |
-| #115 | #76 | the API/DX/UX audit doc | independent |
-| #116 | — | this status update | independent |
-| (being opened) | #82 | website content fixes (design) | see its description |
+| #126 | #83 (part) | page title, lang and meta description on the four sites (design) | independent |
+| #127 | #82, #90 (part) | every design-system snippet compiles; `TextareaSize` exported (design) | independent |
+| this one | — | this status update | independent |
 
 ## Queue (branches ready, PR opened as a slot frees)
 
 In this order:
 
-1. #82 docs copy fixes, one PR each: docs 03 (components pages), docs 04–05 (theming and
-   advanced), the component pages (`libs/rwire-components/docs`), and the examples gallery.
-   Docs 01–02 + docs shell + README, the website and the design-system counts are the design
-   teammate's.
+1. `multi_state_pattern` takes a free port instead of the fixed 19201 (test only).
+2. #79 — the `sites` deploy becomes automatic, plus the DNS-before-router rule in
+   `deploy/README.md` (read by the infra team before merge).
+
+The #82 docs copy fixes are all merged (#117–#124); #127 is the last #82 PR.
 
 ## Deploy
 
 rwire.dev is live. The four sites deploy from the newest main commit whose pipeline is green
-(#53, #56).
+(#53, #56); `sites` is still a manual job until #79 lands.
 
 ## Waiting for the owner
 
