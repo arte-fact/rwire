@@ -34,9 +34,10 @@ freeze granted by the owner on 2026-12-10; the fix is ready and cross-reviewed o
 
 ## Waiting branches (no PR; 1 to 5 unique commits each, 152 commits behind main)
 
-Triaged against 84e2256 (#41 and #42 since then touch only the theme): none of their content is on main; none is deleted. Verdicts are
-measured against the feature freeze (provisional, set by the coordinator). Merge results
-come from `git merge-tree` and throwaway merges, not real rebases.
+Triaged against 84e2256 (#41 and #42 since then touch only the theme): none of their
+content is on main; none is deleted. Verdicts are measured against the feature freeze
+(provisional, set by the coordinator). Merge results come from `git merge-tree` and
+throwaway merges, not real rebases.
 
 Keep; rebase when the front needs it:
 
