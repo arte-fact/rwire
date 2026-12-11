@@ -205,6 +205,15 @@ fn render_room(room: &Room) -> ElementBuilder {
         .build()
 }
 
+/// The nickname field of the join bar.
+fn nickname_input() -> ElementBuilder {
+    Input::text()
+        .name("name")
+        .placeholder("Pick a nickname…")
+        .build()
+        .st([St::Flex1])
+}
+
 #[renderer]
 fn render_me(me: &Me) -> ElementBuilder {
     if me.name.is_empty() {
@@ -212,14 +221,7 @@ fn render_me(me: &Me) -> ElementBuilder {
         el(El::Form)
             .on(Ev::Submit, join_spec())
             .st([St::DisplayFlex, St::GapSm, St::ItemsCenter])
-            .append([
-                Input::text()
-                    .name("name")
-                    .placeholder("Pick a nickname…")
-                    .build()
-                    .st([St::Flex1]),
-                Button::primary("Join").build(),
-            ])
+            .append([nickname_input(), Button::primary("Join").build()])
     } else {
         Composer::new()
             .id(format!("composer-{}", me.name))
@@ -229,5 +231,16 @@ fn render_me(me: &Me) -> ElementBuilder {
             .on_submit(send_spec())
             .on_draft(drafting_spec())
             .build()
+    }
+}
+
+#[cfg(test)]
+mod input_id_tests {
+    use super::*;
+
+    #[test]
+    fn the_nickname_input_has_a_stable_id() {
+        let html = nickname_input().to_static_html();
+        assert!(html.contains(" id=\""), "{html}");
     }
 }

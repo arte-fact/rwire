@@ -241,3 +241,30 @@ fn action_row(
         .build()
         .st([St::PMd, St::BorderB])
 }
+
+#[cfg(test)]
+mod input_id_tests {
+    use super::*;
+
+    /// Every text or number `<input>` in `html` carries an `id`.
+    fn inputs_without_id(html: &str) -> Vec<String> {
+        html.match_indices("<input")
+            .map(|(at, _)| {
+                let end = html[at..].find('>').map_or(html.len(), |e| at + e + 1);
+                html[at..end].to_string()
+            })
+            .filter(|tag| {
+                let typed = |t: &str| tag.contains(&format!("type=\"{t}\""));
+                (typed("text") || typed("number") || !tag.contains("type="))
+                    && !tag.contains(" id=\"")
+            })
+            .collect()
+    }
+
+    #[test]
+    fn the_form_input_has_a_stable_id() {
+        let html = form_section().to_static_html();
+        let missing = inputs_without_id(&html);
+        assert!(missing.is_empty(), "{missing:?}");
+    }
+}
