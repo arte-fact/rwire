@@ -14,15 +14,17 @@ compose() {
     docker compose -p rwire-sites -f deploy/compose.prod.yml --env-file "$ENV_FILE" "$@"
 }
 
-# 0. Only the tip of `main` deploys. A pipeline whose `sites` job runs late
-#    (after a newer one's) skips, so it never puts an older image back. If the
-#    tip cannot be read, deploy anyway and say so (coordinator's call, provisional).
-tip=$(git ls-remote "$CI_REPOSITORY_URL" refs/heads/main | cut -f1)
+# 0. A late pipeline never puts an older image back. When the tip of `main` is
+#    another commit that already has an image, the tip's own pipeline deploys
+#    it, so this one stops. A tip with no image (a docs-only merge builds none)
+#    lets this one deploy: the latest site change still goes out. If the tip
+#    cannot be read, deploy anyway and say so (provisional policy).
+tip=$(git ls-remote "$CI_REPOSITORY_URL" refs/heads/main 2>/dev/null | cut -f1)
 if [ -z "$tip" ]; then
-  echo "tip of main unreadable; deploying ${CI_COMMIT_SHA} anyway"
-elif [ "$tip" != "$CI_COMMIT_SHA" ]; then
-  echo "skip: main is at ${tip} and this pipeline built ${CI_COMMIT_SHA}; not deploying an older image"
-  exit 0
+    echo "tip unreadable; deploying ${IMAGE_TAG} anyway (tip not checked)" >&2
+elif [ "$tip" != "$CI_COMMIT_SHA" ] && docker image inspect "${image}:${tip}" >/dev/null 2>&1; then
+    echo "tip ${tip} is newer and has an image; its pipeline deploys it; ${IMAGE_TAG} not deployed" >&2
+    exit 0
 fi
 
 # 1. Gate: each binary of the new image must answer /ready on its own, with no

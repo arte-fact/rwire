@@ -12,10 +12,10 @@ minutes after each push:
 1. `rust` and `runtime`: the checks of `.github/workflows/ci.yml`.
 2. `sites-image`: `docker build -t rwire-sites:$CI_COMMIT_SHA .` on the deploy host.
 3. `sites`, automatic: `deploy/deploy.sh`:
-   - only the tip of `main` deploys: the job reads the tip (`git ls-remote`) and,
-     when this pipeline built an older commit, logs `skip: …` and ends green without
-     deploying, so a late pipeline never puts an older image back. If the tip cannot
-     be read, it deploys anyway and logs it;
+   - a late pipeline never puts an older image back: the job reads the tip of `main`
+     (`git ls-remote`) and, when the tip is another commit that already has an image,
+     logs `tip … is newer and has an image; … not deployed` and ends green (the tip's
+     own pipeline deploys it). If the tip cannot be read, it deploys anyway and logs it;
    - each binary of the new image must answer `/ready` in a throw-away container,
      or the running sites are left untouched (the containers' own health check is
      `/health`: `/ready` answers 503 at capacity);
@@ -46,16 +46,21 @@ the next pipeline builds and deploys the tip, which contains them.
 
 So a deploy by hand is always **the newest green pipeline on `main`**: re-run its
 `sites` job, or run a new pipeline on `main` from the web UI. Re-running an older
-pipeline's `sites` job is a harmless no-op: the tip check skips it.
+pipeline's `sites` job is a harmless no-op once a newer site change has its image.
 
-After a burst of merges, some green `sites` jobs deploy nothing: each one whose
-commit was no longer the tip when it ran was skipped (its log says `skip: main is
-at …`). Only the newest one deploys.
+**The rule.** A pipeline deploys its image unless the tip of `main` is another commit
+that already has an image (`rwire-sites:<tip>`): then the tip's own pipeline deploys
+that one. A merge that touches no site path (`ETAT.md`, `docs/`, `changelog.d/`) runs no
+job and builds no image, so it never stops the previous site change from deploying.
 
-A merge that touches no site path (`ETAT.md`, `docs/`, `changelog.d/`) runs no job,
-yet it moves the tip. If it lands while the previous site change's pipeline is still
-building, that pipeline's `sites` job is skipped and nothing deploys the change: run
-a pipeline on `main` from the web UI, which ignores the path rules.
+So a green `sites` job may have deployed nothing: after a burst of merges, every
+pipeline whose tip already had an image stops at the check (its log says `tip … is
+newer and has an image`). The newest site change deploys.
+
+**Known failure mode.** If the tip's pipeline is cancelled after building its image
+(before its `sites` job runs), the older pipelines stop because the tip has an image,
+and nothing deploys it: the sites stay one merge behind until the next site merge, or
+a web pipeline on `main`.
 
 ## First switch to production
 
@@ -120,8 +125,8 @@ Set by the infra team, never in this repository:
 - **The resource group's process mode, `newest_first`** (a latency optimisation: when
   several `sites` jobs wait, the newest runs next). GitLab sets it through its API
   (`PUT /projects/:id/resource_groups/rwire-sites` with `process_mode=newest_first`);
-  `.gitlab-ci.yml` has no key for it. The tip check in `deploy.sh` keeps the order
-  without it.
+  `.gitlab-ci.yml` has no key for it (set on the project). The tip check in
+  `deploy.sh` keeps the order without it.
 
 ## Traefik and certificates
 
