@@ -5,8 +5,8 @@
 //!
 //! The runtime's own budget lives in `runtime/test/size.test.ts`; this one covers
 //! the whole capsule (runtime + global CSS + page shell) and runs in the
-//! existing `cargo test` CI job. Measured on 2026-12-11: 30,568 bytes raw,
-//! 10,944 gzipped. Raising a budget is a deliberate, justified act, in the
+//! existing `cargo test` CI job. Measured at main cb47454 (after the #103
+//! theme change): 30,580 bytes raw, 10,952 gzipped. Raising a budget is a deliberate, justified act, in the
 //! commit that needs it; the README's figures follow.
 
 use std::io::Write;
