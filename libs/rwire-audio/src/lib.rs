@@ -362,22 +362,47 @@ async fn drive_link<S, Fut>(
     let (tx, rx) = mpsc::unbounded_channel::<Message>();
     let output = AudioOutput::new(tx.clone());
     let pending = Arc::clone(&output.pending);
-    let mut task = tokio::spawn(app(
-        AudioInput {
-            queue: Arc::clone(&queue),
-        },
-        output,
-    ));
+    let mut link = LinkTask {
+        queue: Arc::clone(&queue),
+        task: Some(tokio::spawn(app(
+            AudioInput {
+                queue: Arc::clone(&queue),
+            },
+            output,
+        ))),
+    };
     tokio::select! {
         _ = read_loop(stream, &queue, tx, KEEPALIVE) => {}
         _ = write_loop(sink, rx, &pending, SEND_TIMEOUT) => {}
-        _ = &mut task => {}
+        _ = link.finished() => {}
     }
-    // The socket is gone (the writer and its receiver are dropped: the
-    // output is closed), and so is the input once it is read.
-    queue.close();
-    if !task.is_finished() {
-        tokio::spawn(abort_after(task, ABORT_GRACE));
+}
+
+/// The application's task and the input queue it reads. Dropping it ends
+/// the link whatever the exit path (the socket ends, the task returns, or
+/// the whole future is dropped when the page connection closes): the input
+/// is closed once read, and a task still running is aborted after
+/// [`ABORT_GRACE`]. (By then the writer and its receiver are dropped too:
+/// the output is closed.)
+struct LinkTask {
+    queue: Arc<link::InputQueue>,
+    task: Option<tokio::task::JoinHandle<()>>,
+}
+
+impl LinkTask {
+    async fn finished(&mut self) {
+        if let Some(task) = &mut self.task {
+            let _ = task.await;
+        }
+    }
+}
+
+impl Drop for LinkTask {
+    fn drop(&mut self) {
+        self.queue.close();
+        if let Some(task) = self.task.take().filter(|task| !task.is_finished()) {
+            tokio::spawn(abort_after(task, ABORT_GRACE));
+        }
     }
 }
 
@@ -677,6 +702,65 @@ mod link_tests {
         let closed_at = Instant::now();
         browser.abort();
         server.await.unwrap();
+        let aborted_at = tokio::time::timeout(Duration::from_secs(3600), dropped.recv())
+            .await
+            .expect("never aborted")
+            .expect("aborted");
+        assert_eq!(aborted_at - closed_at, ABORT_GRACE);
+    }
+
+    /// `drive_link` over an in-memory socket, abandoned the way `run_link`
+    /// abandons it when the page connection closes: the future is dropped
+    /// while the socket is still up. Returns when the page closed, once the
+    /// abandon has happened.
+    async fn abandoned_link(
+        app: impl FnOnce(AudioInput, AudioOutput) -> futures::future::BoxFuture<'static, ()>
+            + Send
+            + 'static,
+    ) -> Instant {
+        let (server_io, client_io) = tokio::io::duplex(1 << 16);
+        let (page_closed, page_closes) = tokio::sync::oneshot::channel::<()>();
+        tokio::spawn(async move {
+            let ws = accept_async(server_io).await.unwrap();
+            tokio::select! {
+                _ = drive_link(ws, "rwt_next".into(), app) => {}
+                _ = page_closes => {}
+            }
+        });
+        let (mut ws, _) = client_async("ws://test/", client_io).await.unwrap();
+        tokio::spawn(async move { while let Some(Ok(_)) = ws.next().await {} });
+        tokio::time::sleep(Duration::from_secs(1)).await;
+        let closed_at = Instant::now();
+        let _ = page_closed.send(());
+        tokio::time::sleep(Duration::from_millis(1)).await;
+        closed_at
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn a_link_abandoned_on_page_close_ends_the_input_of_its_task() {
+        let (tx, mut seen) = mpsc::unbounded_channel();
+        abandoned_link(move |mut input, _output| {
+            Box::pin(async move {
+                while input.recv().await.is_some() {}
+                let _ = tx.send("recv: None");
+            })
+        })
+        .await;
+        assert_eq!(seen.try_recv(), Ok("recv: None"));
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn a_link_abandoned_on_page_close_aborts_a_lingering_task_after_the_grace() {
+        let (tx, mut dropped) = mpsc::unbounded_channel();
+        let closed_at = abandoned_link(move |_input, _output| {
+            Box::pin(async move {
+                let _alive = Alive(tx);
+                loop {
+                    tokio::time::sleep(Duration::from_secs(1)).await;
+                }
+            })
+        })
+        .await;
         let aborted_at = tokio::time::timeout(Duration::from_secs(3600), dropped.recv())
             .await
             .expect("never aborted")
