@@ -3,6 +3,17 @@
 // slate; name maps intentionally survive — MAP_DEF re-delivery is per
 // connection), and the stale-capsule escape hatch (after 2 failed retries,
 // reload once /ready answers — a deploy may have shipped a new capsule).
+//
+// Two counters, on purpose. `rc` counts closes since the last applied batch and
+// escalates the reload hatch: a capsule that cannot parse the server's frames
+// never applies a batch, so `rc` reaches 2 and the hatch fires — and the hatch
+// re-arms on any applied batch, and on a failed probe, so a deploy that lands
+// while the server is still down does not cost the page its escape.
+// `fl` is the flap counter: it grows on every close and an applied batch leaves
+// at most one step of it, so a flapping link (weak wifi) settles instead of
+// pinning the backoff at 1 s, the overlay waits for a sustained outage instead
+// of flashing at every close, and a page recovered from one outage does not
+// flash it again at the next single blip.
 
 import { st, resetSession } from "./state.ts";
 import { resetActions } from "./actions.ts";
@@ -11,16 +22,23 @@ import { ov } from "./overlay.ts";
 import { sh } from "./hash.ts";
 import { resetLive } from "./live.ts";
 
-let rc = 0; // retry count
+let rc = 0; // closes since the last applied batch (drives the reload hatch)
+let fl = 0; // flap counter: closes, left at one step by a recovery
 let rn = false; // reconnecting (a previous socket existed)
 let op = false; // a connection has opened at least once
-let ot: ReturnType<typeof setTimeout>; // overlay delay timer
+let rl = false; // a /ready probe is in flight: one probe at a time
+let bt: ReturnType<typeof setTimeout> | undefined; // the pending backoff timer
 
 // The backoff is reset only when a batch is applied end to end (BATCH_END),
 // never on open: a connection that opens, receives the page and dies on a
 // parse error escalates to the reload below instead of looping forever.
 st.onBatch = () => {
   rc = 0;
+  rl = false; // this capsule parses: a later deploy can still make it stale
+  // A batch means the link works end to end. A single blip is forgotten; a
+  // longer outage leaves one step of memory, so the next blip neither shows the
+  // overlay nor retries after the 30 s cap it was heading for.
+  fl = fl > 1 ? 1 : 0;
   km((document.querySelector("[data-rw-mode]") as HTMLElement | null)?.dataset.rwMode);
 };
 
@@ -55,7 +73,6 @@ export function connect(): void {
   st.w = w;
   w.binaryType = "arraybuffer";
   w.onopen = () => {
-    clearTimeout(ot);
     ov(false);
     if (rn) {
       // Full re-render incoming: clear everything the server owns.
@@ -84,29 +101,41 @@ export function connect(): void {
   };
   w.onclose = () => {
     rn = true;
-    clearTimeout(ot);
-    ot = setTimeout(() => ov(true, !navigator.onLine), 600);
-    if (op && rc >= 2)
+    fl++;
+    // A flap is not an outage: the overlay waits for 3 closes with no batch in
+    // between (a literal, not a constant — this file is on a byte budget).
+    if (fl >= 3) ov(true, !navigator.onLine);
+    if (op && rc >= 2 && !rl) {
+      rl = true; // no second probe while this one is in flight
       fetch("/ready", { cache: "no-store" })
         .then(() => location.reload())
-        .catch(() => {});
-    setTimeout(connect, Math.min(1000 * Math.pow(2, rc++), 30000));
+        .catch(() => (rl = false)); // not back yet: the next close probes again
+    }
+    const e = Math.max(rc, fl);
+    rc++;
+    // 1000 = 2^0: the first retry stays at a second, then doubles, capped at 30 s.
+    bt = setTimeout(connect, Math.min(1000 * 2 ** (e - 1), 30000));
   };
   w.onerror = () => {};
+}
+
+/** Reconnect now, dropping the backoff a close has already scheduled: a second
+ *  socket would overwrite `st.w` and the first one would keep running unsent. */
+function reconnectNow(): void {
+  clearTimeout(bt);
+  connect();
 }
 
 /** Overlay Retry button: reset backoff and reconnect now. */
 export function retryConnect(): void {
   rc = 0;
-  connect();
+  fl = 0;
+  reconnectNow();
 }
 
 /** `online` event: reconnect immediately if the socket is dead. */
 export function reconnectIfDead(): void {
-  if (st.w!.readyState > 1) {
-    rc = 0;
-    connect();
-  }
+  if (st.w!.readyState > 1) reconnectNow();
 }
 
 /** `offline` event: show the offline overlay if we were reconnecting. */
@@ -116,8 +145,5 @@ export function offlineNotice(): void {
 
 /** Tab became visible with a dead socket: reconnect without waiting out the backoff. */
 export function onVisibilityChange(): void {
-  if (!document.hidden && st.w!.readyState > 1) {
-    rc = 0;
-    connect();
-  }
+  if (!document.hidden && st.w!.readyState > 1) reconnectNow();
 }
