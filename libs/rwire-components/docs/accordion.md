@@ -48,5 +48,5 @@ AccordionItem::new("Section Title")
 
 - Each section has a clickable trigger that toggles content visibility
 - Open/closed state is server-controlled
-- Collapsed content is hidden visually (max-height 0), not removed: it stays in the accessibility tree
-- The trigger carries `aria-expanded`
+- Collapsed content is `inert` and `aria-hidden`: out of the accessibility tree and the tab order
+- The trigger carries `aria-expanded` and `aria-controls`; give each accordion of a page its own `.id("faq")` (content ids `faq-0`, `faq-1`…)

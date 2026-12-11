@@ -77,6 +77,7 @@ impl AccordionItem {
 #[derive(Clone, Default)]
 pub struct Accordion {
     items: Vec<AccordionItem>,
+    id: Option<Cow<'static, str>>,
     extra_class: Option<Cow<'static, str>>,
 }
 
@@ -90,6 +91,14 @@ impl Accordion {
     /// Add an item to the accordion.
     pub fn item(mut self, item: AccordionItem) -> Self {
         self.items.push(item);
+        self
+    }
+
+    /// The prefix of the content ids (`<id>-0`, `<id>-1`…) the triggers'
+    /// `aria-controls` point at. Default `"accordion"`: give each accordion of
+    /// a page its own.
+    pub fn id(mut self, id: impl Into<Cow<'static, str>>) -> Self {
+        self.id = Some(id.into());
         self
     }
 
@@ -160,12 +169,15 @@ impl Accordion {
         }
 
         let item_count = self.items.len();
+        let prefix = self.id.as_deref().unwrap_or("accordion");
         for (i, item) in self.items.into_iter().enumerate() {
+            let content_id = format!("{prefix}-{i}");
             let mut trigger = el(El::Button)
                 .st(Self::compute_trigger_tokens())
                 .hover([St::BgHover])
                 .at(At::Type, Av::Button)
                 .at_str(At::AriaExpanded, if item.open { "true" } else { "false" })
+                .at_str(At::AriaControls, &content_id)
                 .text(&item.title);
 
             if let Some(handler) = item.on_toggle {
@@ -178,7 +190,12 @@ impl Accordion {
                 Self::compute_content_closed_tokens()
             };
 
-            let mut content_el = el(El::Div).st(content_tokens);
+            let mut content_el = el(El::Div).st(content_tokens).at_str(At::Id, &content_id);
+            if !item.open {
+                // Collapsed only visually (max-height 0, kept for the transition):
+                // take it out of the accessibility tree and the tab order too.
+                content_el = content_el.attr("inert", "").at(At::AriaHidden, Av::True);
+            }
 
             if let Some(content) = item.content {
                 content_el = content_el.append([content]);

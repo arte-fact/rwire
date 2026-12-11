@@ -14,6 +14,7 @@
 //!     .build()
 //! ```
 
+use rwire::attr_tokens::{At, Av};
 use rwire::style_tokens::St;
 use rwire::{el, El, ElementBuilder, Ev, HandlerSpec};
 use std::borrow::Cow;
@@ -138,6 +139,8 @@ impl Tag {
                     St::Opacity75,
                 ])
                 .hover([St::Opacity100])
+                .at(At::Type, Av::Button)
+                .at_str(At::AriaLabel, &format!("Remove {}", self.text))
                 .text("\u{00d7}"); // × character
 
             if let Some(handler) = self.on_remove {

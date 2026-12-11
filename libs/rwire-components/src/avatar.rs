@@ -20,7 +20,7 @@
 //!     .build()
 //! ```
 
-use rwire::attr_tokens::At;
+use rwire::attr_tokens::{At, Av};
 use rwire::style_tokens::St;
 use rwire::{el, El, ElementBuilder};
 use std::borrow::Cow;
@@ -140,9 +140,14 @@ impl Avatar {
                 .st([St::WFull, St::HFull, St::BgSizeCover, St::BgPosCenter])
                 .attr("style", &format!("background-image:url({})", src));
 
-            if let Some(alt) = self.alt {
-                img_div = img_div.at_str(At::AriaLabel, &alt);
-            }
+            // An image div is no <img>: give it the img role and its name, or hide
+            // it when there is no alt (decorative).
+            img_div = match self.alt {
+                Some(alt) => img_div
+                    .at(At::Role, Av::RoleImg)
+                    .at_str(At::AriaLabel, &alt),
+                None => img_div.at(At::AriaHidden, Av::True),
+            };
 
             container.append([img_div])
         } else if let Some(fallback_text) = self.fallback {
