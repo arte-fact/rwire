@@ -442,7 +442,6 @@ fn section_surfaces() -> ElementBuilder {
             St::DisplayFlex,
             St::FlexCol,
         ])
-        .style(rwire::style::Style::new().set("max-height", "14rem"))
         .append([CodeEditor::new(
             "www-editor",
             "fn main() {\n    let ui = el(El::Div);\n    println!(\"no build step\");\n}",

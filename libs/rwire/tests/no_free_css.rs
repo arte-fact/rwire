@@ -30,11 +30,10 @@ const BUDGET: &[(&str, &str, usize)] = &[
     ("apps/llama-modnitor/src/ui/mod.rs", "style_new", 7),
     // Not CSS: `GpuCard::class()` (the material class of a GPU card).
     ("apps/llama-modnitor/src/ui/mod.rs", "class", 1),
-    // The four sites' constant inline styles (#80).
-    ("apps/rwire-design-system/src/main.rs", "attr_style", 7),
-    ("apps/rwire-docs/src/main.rs", "attr_style", 2),
-    ("apps/rwire-website/src/main.rs", "style", 1),
-    ("apps/rwire-website/src/main.rs", "style_new", 1),
+    // The sticky sidebar of the docs and the design system: `calc(100vh - 56px)`,
+    // the documented `calc()`/`vh` exception (#80).
+    ("apps/rwire-design-system/src/main.rs", "attr_style", 1),
+    ("apps/rwire-docs/src/main.rs", "attr_style", 1),
 ];
 
 /// The bypass counts of one source file. Lines that start with `//` are

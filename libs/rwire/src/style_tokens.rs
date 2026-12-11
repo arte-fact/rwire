@@ -1312,6 +1312,16 @@ define_token_enum! {
         BorderFieldInvalid = 0x40A => "border-color:var(--qb)",
         /// A light weight, for a display face set large (a wordmark).
         FontLight = 0x40B => "font-weight:300",
+        /// The label column of a form-like row (the design system's playground controls).
+        MinW6rem = 0x40C => "min-width:6rem",
+        /// A narrow field: a number input of a few digits.
+        W6rem = 0x40D => "width:6rem",
+        /// Just under the positioned parent: a dropdown panel, a results list.
+        TopFull = 0x40E => "top:100%",
+        /// Centred on the vertical axis of the positioned parent (a slider's track).
+        CenterY = 0x40F => "top:50%;transform:translateY(-50%)",
+        /// A menu panel's narrowest width.
+        MinW10rem = 0x410 => "min-width:10rem",
     }
 }
 

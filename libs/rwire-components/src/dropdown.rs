@@ -207,7 +207,7 @@ impl DropdownMenu {
 
         let mut menu = el(El::Div)
             .st(menu_tokens)
-            .attr("style", "top:100%;margin-top:4px;min-width:160px")
+            .st([St::TopFull, St::MtXs, St::MinW10rem])
             .at(At::Role, Av::RoleMenu);
         menu = if self.open {
             // The a11y extension focuses the first item; Up/Down move between items.

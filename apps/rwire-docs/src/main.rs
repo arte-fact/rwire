@@ -278,8 +278,10 @@ fn search_box(state: &DocsState) -> ElementBuilder {
                 St::OverflowYAuto,
                 St::PySm,
                 St::MaxW360px,
+                St::TopFull,
+                St::MtXs,
+                St::MaxH96,
             ])
-            .attr("style", "top:100%;margin-top:4px;max-height:400px")
             .append(if results.is_empty() {
                 vec![el(El::Div)
                     .st([St::PxMd, St::PySm, St::TextMuted, St::TextSm])

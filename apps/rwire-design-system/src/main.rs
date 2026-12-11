@@ -602,8 +602,7 @@ fn build_playground(entry: &ComponentEntry, state: &DesignSystemState) -> Elemen
             .align(StackAlign::Center)
             .children([
                 el(El::Span)
-                    .st([St::TextXs, St::TextMuted, St::FontMedium])
-                    .attr("style", "min-width:64px")
+                    .st([St::TextXs, St::TextMuted, St::FontMedium, St::MinW6rem])
                     .text(axis.display_name),
                 Stack::row()
                     .gap(Gap::Xs)
@@ -661,8 +660,7 @@ fn build_playground(entry: &ComponentEntry, state: &DesignSystemState) -> Elemen
             _ => set_num_3_spec(),
         };
         let mut row_children: Vec<ElementBuilder> = vec![el(El::Span)
-            .st([St::TextXs, St::TextMuted, St::FontMedium])
-            .attr("style", "min-width:88px")
+            .st([St::TextXs, St::TextMuted, St::FontMedium, St::MinW6rem])
             .text(np.name)];
         if np.slider {
             // Range slider (best for visual magnitudes) + live value.
@@ -677,23 +675,26 @@ fn build_playground(entry: &ComponentEntry, state: &DesignSystemState) -> Elemen
             );
             row_children.push(
                 el(El::Span)
-                    .st([St::TextXs, St::FontMono, St::TextDefault])
-                    .attr("style", "min-width:36px;text-align:right")
+                    .st([
+                        St::TextXs,
+                        St::FontMono,
+                        St::TextDefault,
+                        St::W2_5rem,
+                        St::TextRight,
+                    ])
                     .text(&cur.to_string()),
             );
         } else {
             // Number input (best for discrete counts) — native steppers, min/max clamp.
             row_children.push(
-                el(El::Div)
-                    .attr("style", "width:96px")
-                    .append([Input::number()
-                        .id(format!("prop-{}-num-{i}", entry.slug))
-                        .value(cur.to_string())
-                        .size(InputSize::Sm)
-                        .on_input_debounced(h, 400)
-                        .attr("min", &np.min.to_string())
-                        .attr("max", &np.max.to_string())
-                        .attr("step", &np.step.to_string())]),
+                el(El::Div).st([St::W6rem]).append([Input::number()
+                    .id(format!("prop-{}-num-{i}", entry.slug))
+                    .value(cur.to_string())
+                    .size(InputSize::Sm)
+                    .on_input_debounced(h, 400)
+                    .attr("min", &np.min.to_string())
+                    .attr("max", &np.max.to_string())
+                    .attr("step", &np.step.to_string())]),
             );
         }
         controls.push(
@@ -736,8 +737,7 @@ fn build_playground(entry: &ComponentEntry, state: &DesignSystemState) -> Elemen
                 .align(StackAlign::Center)
                 .children([
                     el(El::Span)
-                        .st([St::TextXs, St::TextMuted, St::FontMedium])
-                        .attr("style", "min-width:64px")
+                        .st([St::TextXs, St::TextMuted, St::FontMedium, St::MinW6rem])
                         .text(tp.name),
                     el(El::Div).st([St::Flex1]).append([input]),
                 ])
@@ -831,7 +831,7 @@ fn build_playground(entry: &ComponentEntry, state: &DesignSystemState) -> Elemen
                         St::FontMedium,
                         St::ShadowLg,
                     ])
-                    .attr("style", "position:fixed;top:1rem;right:1rem;z-index:9999")
+                    .st([St::PositionFixed, St::TopSm, St::RightSm, St::Z9999])
                     .data("idx", &open_idx.to_string())
                     .on(Ev::Click, toggle_bool_prop_spec()),
             );
