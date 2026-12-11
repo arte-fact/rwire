@@ -4,7 +4,9 @@
 //! button, the mode toggle).
 
 use rwire::icons::{icon, icon_sized, Icon};
-use rwire::{el, handler, At, Av, El, ElementBuilder, Ev, RendererDeps, St, State};
+use rwire::{
+    el, handler, At, Av, CapsuleConfig, El, ElementBuilder, Ev, Fonts, RendererDeps, St, State,
+};
 use rwire_components::{Footer, FooterColumn, Gap, Stack, StackAlign};
 
 /// The repository, linked from every header and footer.
@@ -39,14 +41,30 @@ pub struct SiteLinks<'a> {
     pub examples: &'a str,
 }
 
+/// Where the sites serve the wordmark's face (Quicksand, latin, weights 300 to 700;
+/// SIL Open Font License, `assets/OFL-quicksand.txt`). Self-hosted: a page view makes
+/// no request to another domain.
+pub const WORDMARK_FONT_PATH: &str = "/fonts/quicksand-latin.woff2";
+
+/// The wordmark's face, served at [`WORDMARK_FONT_PATH`].
+pub const WORDMARK_FONT: &[u8] = include_bytes!("../assets/quicksand-latin.woff2");
+
+/// The sites' font stacks: the wordmark's face is the theme's display face
+/// (`--Qfd`, read by `St::FontDisplay`).
+pub fn fonts() -> Fonts {
+    Fonts::new().display("Quicksand, sans-serif")
+}
+
+/// The capsule's `@font-face` for the wordmark's face.
+pub fn wordmark_font_face(capsule: CapsuleConfig) -> CapsuleConfig {
+    capsule.font_face("Quicksand", 300..=700, WORDMARK_FONT_PATH)
+}
+
 /// The wordmark, linking to rwire.dev.
 fn wordmark(href: &str) -> ElementBuilder {
     el(El::A)
         .attr("href", href)
-        .attr(
-            "style",
-            "font-family:'Quicksand',sans-serif;font-weight:300;letter-spacing:0.02em",
-        )
+        .st([St::FontDisplay, St::FontLight, St::TrackingWide])
         .st([St::TextLg, St::TextDefault, St::NoDecoration])
         .focus_visible([St::RingFocus])
         .text("rwire")
@@ -309,10 +327,7 @@ pub fn hero(title: &str, lead: &str) -> ElementBuilder {
         ])
         .append([
             el(El::H1)
-                .attr(
-                    "style",
-                    "font-family:'Quicksand',sans-serif;font-weight:300;letter-spacing:0.02em",
-                )
+                .st([St::FontDisplay, St::FontLight, St::TrackingWide])
                 .st([St::Text3xl, St::LeadingTight, St::TextHigh, St::MbSm])
                 .md([St::Text4xl])
                 .text(title),

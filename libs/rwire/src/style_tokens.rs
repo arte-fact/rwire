@@ -1316,6 +1316,18 @@ define_token_enum! {
         /// step `--n11` cannot read; the theme declares `--n11a` for them there. Dark mode
         /// declares no `--n11a` and falls back to `--n11`, which it checks on those grounds.
         TextAccentOnFill = 0x40B => "color:var(--n11a,var(--n11))",
+        /// A light weight, for a display face set large (a wordmark).
+        FontLight = 0x411 => "font-weight:300",
+        /// The label column of a form-like row (the design system's playground controls).
+        MinW6rem = 0x412 => "min-width:6rem",
+        /// A narrow field: a number input of a few digits.
+        W6rem = 0x413 => "width:6rem",
+        /// Just under the positioned parent: a dropdown panel, a results list.
+        TopFull = 0x414 => "top:100%",
+        /// Centred on the vertical axis of the positioned parent (a slider's track).
+        CenterY = 0x415 => "top:50%;transform:translateY(-50%)",
+        /// A menu panel's narrowest width.
+        MinW10rem = 0x416 => "min-width:10rem",
     }
 }
 

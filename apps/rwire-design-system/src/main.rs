@@ -2,7 +2,7 @@
 //!
 //! Auto-generated component documentation site driven by the component catalog.
 
-use rwire::capsule_gen::{CapsuleConfig, FontFace};
+use rwire::capsule_gen::CapsuleConfig;
 use rwire::icons::{icon, Icon};
 use rwire::router::Link;
 use rwire::style_tokens::St;
@@ -81,7 +81,9 @@ struct DesignSystemState {
 #[theme]
 fn app_theme() -> Theme {
     // The same theme as the other sites; the "Preview theme" panel switches it.
-    Theme::default().palette(palettes::nord())
+    Theme::default()
+        .palette(palettes::nord())
+        .fonts(site_chrome::fonts())
 }
 
 #[tokio::main]
@@ -115,14 +117,18 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     // freezing the page. Element/event maps ship whole and St-token CSS is delivered
     // lazily over the wire, so component-page demos need no startup tree-shaking.)
     let capsule_config =
-        CapsuleConfig::new()
-        .font(FontFace::google("Quicksand", &[300, 400, 600, 700]))
+        site_chrome::wordmark_font_face(CapsuleConfig::new())
         .title("rwire design system")
         .lang("en")
         .description("The rwire component catalogue: live components and guides, with their variants, props and theme support.");
 
     Server::bind(&config.bind_addr)?
         .root(root)
+        .asset(
+            site_chrome::WORDMARK_FONT_PATH,
+            "font/woff2",
+            site_chrome::WORDMARK_FONT,
+        )
         .on_route(on_route_change_spec())
         .capsule_config(capsule_config)
         .theme(app_theme())
@@ -174,10 +180,10 @@ fn root(state: &DesignSystemState) -> ElementBuilder {
                 St::PyMd,
             ])
             .md([St::DisplayBlock])
-            .attr(
-                "style",
-                "position:sticky;top:56px;height:calc(100vh - 56px);width:260px;flex-shrink:0",
-            )
+            .st([St::PositionSticky, St::TopHeader, St::FlexShrink0])
+            // Left inline: the height is the documented `calc()`/`vh` exception (#80), and
+            // 260 px has no token.
+            .attr("style", "height:calc(100vh - 56px);width:260px")
             .append([build_sidebar(slug_str)]);
 
         // Main content
@@ -596,8 +602,7 @@ fn build_playground(entry: &ComponentEntry, state: &DesignSystemState) -> Elemen
             .align(StackAlign::Center)
             .children([
                 el(El::Span)
-                    .st([St::TextXs, St::TextMuted, St::FontMedium])
-                    .attr("style", "min-width:64px")
+                    .st([St::TextXs, St::TextMuted, St::FontMedium, St::MinW6rem])
                     .text(axis.display_name),
                 Stack::row()
                     .gap(Gap::Xs)
@@ -655,8 +660,7 @@ fn build_playground(entry: &ComponentEntry, state: &DesignSystemState) -> Elemen
             _ => set_num_3_spec(),
         };
         let mut row_children: Vec<ElementBuilder> = vec![el(El::Span)
-            .st([St::TextXs, St::TextMuted, St::FontMedium])
-            .attr("style", "min-width:88px")
+            .st([St::TextXs, St::TextMuted, St::FontMedium, St::MinW6rem])
             .text(np.name)];
         if np.slider {
             // Range slider (best for visual magnitudes) + live value.
@@ -671,23 +675,26 @@ fn build_playground(entry: &ComponentEntry, state: &DesignSystemState) -> Elemen
             );
             row_children.push(
                 el(El::Span)
-                    .st([St::TextXs, St::FontMono, St::TextDefault])
-                    .attr("style", "min-width:36px;text-align:right")
+                    .st([
+                        St::TextXs,
+                        St::FontMono,
+                        St::TextDefault,
+                        St::W2_5rem,
+                        St::TextRight,
+                    ])
                     .text(&cur.to_string()),
             );
         } else {
             // Number input (best for discrete counts) — native steppers, min/max clamp.
             row_children.push(
-                el(El::Div)
-                    .attr("style", "width:96px")
-                    .append([Input::number()
-                        .id(format!("prop-{}-num-{i}", entry.slug))
-                        .value(cur.to_string())
-                        .size(InputSize::Sm)
-                        .on_input_debounced(h, 400)
-                        .attr("min", &np.min.to_string())
-                        .attr("max", &np.max.to_string())
-                        .attr("step", &np.step.to_string())]),
+                el(El::Div).st([St::W6rem]).append([Input::number()
+                    .id(format!("prop-{}-num-{i}", entry.slug))
+                    .value(cur.to_string())
+                    .size(InputSize::Sm)
+                    .on_input_debounced(h, 400)
+                    .attr("min", &np.min.to_string())
+                    .attr("max", &np.max.to_string())
+                    .attr("step", &np.step.to_string())]),
             );
         }
         controls.push(
@@ -730,8 +737,7 @@ fn build_playground(entry: &ComponentEntry, state: &DesignSystemState) -> Elemen
                 .align(StackAlign::Center)
                 .children([
                     el(El::Span)
-                        .st([St::TextXs, St::TextMuted, St::FontMedium])
-                        .attr("style", "min-width:64px")
+                        .st([St::TextXs, St::TextMuted, St::FontMedium, St::MinW6rem])
                         .text(tp.name),
                     el(El::Div).st([St::Flex1]).append([input]),
                 ])
@@ -825,7 +831,7 @@ fn build_playground(entry: &ComponentEntry, state: &DesignSystemState) -> Elemen
                         St::FontMedium,
                         St::ShadowLg,
                     ])
-                    .attr("style", "position:fixed;top:1rem;right:1rem;z-index:9999")
+                    .st([St::PositionFixed, St::TopSm, St::RightSm, St::Z9999])
                     .data("idx", &open_idx.to_string())
                     .on(Ev::Click, toggle_bool_prop_spec()),
             );
