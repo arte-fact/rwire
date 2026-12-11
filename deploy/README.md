@@ -11,7 +11,7 @@ minutes after each push:
 
 1. `rust` and `runtime`: the checks of `.github/workflows/ci.yml`.
 2. `sites-image`: `docker build -t rwire-sites:$CI_COMMIT_SHA .` on the deploy host.
-3. `sites` (**manual for now**, see below): `deploy/deploy.sh`:
+3. `sites`, automatic: `deploy/deploy.sh`:
    - each binary of the new image must answer `/ready` in a throw-away container,
      or the running sites are left untouched (the containers' own health check is
      `/health`: `/ready` answers 503 at capacity);
@@ -33,12 +33,16 @@ The infra team runs a scheduled BuildKit prune that bounds the build cache.
 Jobs that build or deploy carry `tags: [raptors]`: an untagged job may land on
 another runner, which has no env file and cannot reach the deploy host.
 
-## The first deploy is manual
+## The newest green pipeline deploys
 
-`sites` is `when: manual` until the host names are settled and a first deploy has
-been checked by hand: the image is built on every site change, and someone starts
-`sites` from the pipeline. After the first validated deploy, a follow-up PR
-removes `when: manual` so a push to `main` deploys on its own.
+`sites` runs on its own after `sites-image` (#79; it was manual until the first
+deploys were validated). The mirror polls GitHub every 5 minutes and jumps to the
+tip of `main`, so merges that land between two polls get no pipeline of their own:
+the next pipeline builds and deploys the tip, which contains them.
+
+So a deploy by hand is always **the newest green pipeline on `main`**: re-run its
+`sites` job, or run a new pipeline on `main` from the web UI. Never re-run the
+`sites` job of an older pipeline, which would put an older image back.
 
 ## First switch to production
 
@@ -52,7 +56,7 @@ these two points:
 - Between the DNS switch (step 2) and the end of the `sites` run (step 3), the names
   reach the new host before the sites run there: they answer Traefik's 404.
 
-1. **Merge** the implementation PR. `sites` stays manual, so nothing is deployed.
+1. **Merge** the implementation PR. (`sites` was manual then, so nothing was deployed.)
 2. **DNS switch, by the owner:** the four records point at the new host. The current
    host keeps serving until then, and stays up as the fallback.
 3. **Wait** until the four names resolve to the new host (ACME HTTP-01 needs that),
@@ -74,7 +78,7 @@ these two points:
 
 - **A deploy failed and later pushes did not touch a site path:** run a pipeline on
   `main` from the GitLab web UI ("Run pipeline"; path rules are ignored), or re-run
-  the `sites` job of the last pipeline that built an image.
+  the `sites` job of the newest pipeline on `main` that built an image.
 - **Roll back by hand** (the manual `rollback` job does the same):
 
   ```bash
@@ -112,3 +116,10 @@ Certificates come from ACME with the HTTP-01 challenge, one per host name (no
 wildcard). A host name must already resolve to the deploy host when its first
 request arrives, or the certificate is not issued: set the DNS record before
 adding the name to the env file and deploying.
+
+**DNS before the router.** A host name's DNS record must point at the deploy host
+*before* its Traefik router exists (that is, before the name is in the env file and
+a deploy runs). Otherwise every ACME HTTP-01 attempt fails, and Let's Encrypt allows
+only 5 failed validations per host name per hour. Traefik also keeps the failure
+until that site's container restarts. The lever is restarting that one container,
+once the name resolves to the deploy host — not Traefik.
