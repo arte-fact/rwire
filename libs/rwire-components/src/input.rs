@@ -325,7 +325,11 @@ impl Input {
             } else {
                 St::TextMuted
             }])
-            .hover([St::BorderEmphasis])
+            .hover(if self.invalid {
+                vec![]
+            } else {
+                vec![St::BorderEmphasis]
+            })
             .focus([St::BorderPrimary, St::OutlineTheme])
             .at(At::Type, self.input_type.av());
 
@@ -527,5 +531,19 @@ mod tests {
         let input = Input::new().build();
         let groups = input.get_pseudo_groups();
         assert!(!groups.is_empty());
+    }
+
+    #[test]
+    fn an_invalid_field_keeps_its_invalid_border_on_hover() {
+        let hover_borders = |built: &ElementBuilder| {
+            built
+                .get_pseudo_groups()
+                .iter()
+                .filter(|(pc, _)| *pc == 0x00) // Pc::Hover
+                .flat_map(|(_, sts)| sts.iter().copied())
+                .any(|st| st == St::BorderEmphasis.as_u16())
+        };
+        assert!(hover_borders(&Input::text().build()));
+        assert!(!hover_borders(&Input::text().invalid(true).build()));
     }
 }

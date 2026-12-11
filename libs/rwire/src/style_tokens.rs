@@ -1305,9 +1305,10 @@ define_token_enum! {
         /// sit on (WCAG non-text contrast), unlike the decorative `BorderDefault`. Style and
         /// colour only: the width comes from `BorderWTheme` or `Border2`.
         BorderField = 0x409 => "border-style:solid;border-color:var(--hf)",
-        /// The border colour of an invalid field. After `BorderField` in code order, so it
-        /// wins over it (`BorderRed8` comes before both border tokens fields use).
-        BorderFieldInvalid = 0x40A => "border-color:var(--O8)",
+        /// The border colour of an invalid field: the theme's error ink (`--q3`, computed to
+        /// read on the plain grounds), so it follows the palette. After `BorderField` in code
+        /// order, so it wins over it (`BorderRed8` comes before both border tokens fields use).
+        BorderFieldInvalid = 0x40A => "border-color:var(--q3)",
     }
 }
 

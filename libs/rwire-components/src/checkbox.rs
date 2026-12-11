@@ -130,7 +130,11 @@ impl Checkbox {
         tokens.extend([St::AppearanceNone, St::W1rem, St::H1rem]);
         let mut input = el(El::Input)
             .st(tokens)
-            .hover([St::BorderEmphasis])
+            .hover(if self.invalid {
+                vec![]
+            } else {
+                vec![St::BorderEmphasis]
+            })
             .checked([St::BgPrimary])
             .focus_visible([St::RingFocus])
             .at(At::Type, Av::Checkbox);

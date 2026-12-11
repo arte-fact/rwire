@@ -235,7 +235,11 @@ impl Textarea {
         let mut builder = el(El::Textarea)
             .st(tokens)
             .placeholder_style([St::TextMuted])
-            .hover([St::BorderEmphasis])
+            .hover(if self.invalid {
+                vec![]
+            } else {
+                vec![St::BorderEmphasis]
+            })
             .focus([St::BorderPrimary, St::OutlineNone]);
         if self.disabled {
             builder = builder.disabled_style([

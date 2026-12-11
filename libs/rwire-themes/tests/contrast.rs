@@ -707,8 +707,9 @@ fn the_focus_ring_is_visible_in_every_builtin_theme() {
     );
 }
 
-/// A form field's resting border (`--hf`, `BorderField`) is visible at 3:1 on the
-/// grounds fields sit on, in every built-in theme.
+/// A form field's resting border (`--hf`, `BorderField`) and its invalid border
+/// (`BorderFieldInvalid`) are visible at 3:1 on the grounds fields sit on, in every
+/// built-in theme.
 #[test]
 fn field_borders_are_visible_in_every_builtin_theme() {
     let mut out = Vec::new();
@@ -720,15 +721,16 @@ fn field_borders_are_visible_in_every_builtin_theme() {
                     theme = theme.palette(p);
                 }
                 let v = vars(&generate_theme_css(&theme));
-                for ground in [St::BgApp, St::BgSubtle, St::BgSurface, St::BgSurfaceRaised] {
-                    let (b, g) = (
-                        resolve(&v, var_of(St::BorderField)),
-                        resolve(&v, var_of(ground)),
-                    );
+                let grounds = [St::BgApp, St::BgSubtle, St::BgSurface, St::BgSurfaceRaised];
+                for (border, ground) in [St::BorderField, St::BorderFieldInvalid]
+                    .into_iter()
+                    .flat_map(|b| grounds.map(|g| (b, g)))
+                {
+                    let (b, g) = (resolve(&v, var_of(border)), resolve(&v, var_of(ground)));
                     let ratio = contrast_ratio(&b, &g);
                     if ratio < MIN_UI_CONTRAST {
                         out.push(format!(
-                            "{palette_name}/{style_name}/{}: BorderField on {ground:?} = {ratio:.2} ({b} on {g})",
+                            "{palette_name}/{style_name}/{}: {border:?} on {ground:?} = {ratio:.2} ({b} on {g})",
                             if dark { "dark" } else { "light" }
                         ));
                     }

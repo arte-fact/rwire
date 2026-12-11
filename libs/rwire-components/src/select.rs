@@ -159,7 +159,11 @@ impl Select {
         tokens.extend([St::HControl, St::Py0, St::PxSp3]);
         let mut select = el(El::Select)
             .st(tokens)
-            .hover([St::BorderEmphasis])
+            .hover(if self.invalid {
+                vec![]
+            } else {
+                vec![St::BorderEmphasis]
+            })
             .focus_visible([St::RingFocus]);
         if self.disabled {
             select =
