@@ -1,7 +1,7 @@
 //! Standalone code rendering — a styled `<pre><code>` block with optional syntax highlighting.
 //!
-//! This is the single code-rendering path: the markdown parser uses it for fenced blocks, and it
-//! is public so an app can render a **plain code file** (e.g. a file viewer) the same way, without
+//! This is the single code-rendering path: [`crate::Code::block`] and rwire-markdown's fenced
+//! blocks use it, and it is public so an app can render a **plain code file** (e.g. a file viewer) the same way, without
 //! routing through markdown. Highlighting is best-effort over a handful of languages (see
 //! [`crate::highlight`]); an unknown or absent language renders as flat text.
 //!

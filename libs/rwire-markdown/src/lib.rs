@@ -14,9 +14,7 @@
 //! Markdown::new("# Hello\n\nSome **bold** text.").build()
 //! ```
 
-mod code;
 mod frontmatter;
-mod highlight;
 mod markdown;
 mod parser;
 mod prose;
@@ -25,7 +23,6 @@ mod sidebar;
 mod site;
 mod toc;
 
-pub use code::{highlight_code, highlight_code_with, highlight_lines, CodeLabels};
 pub use frontmatter::Frontmatter;
 pub use markdown::Markdown;
 pub use parser::{
@@ -33,6 +30,7 @@ pub use parser::{
     TocEntry,
 };
 pub use prose::{Prose, ProseSize};
+pub use rwire_components::{highlight_code, highlight_code_with, highlight_lines, CodeLabels};
 pub use search::{SearchIndex, SearchResult};
 pub use sidebar::{DocsSidebar, SidebarSection};
 pub use site::{DocPage, DocSite};

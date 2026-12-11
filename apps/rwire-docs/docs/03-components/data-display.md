@@ -93,7 +93,7 @@ Code::block("fn main() {\n    println!(\"Hello\");\n}")
     .build()
 ```
 
-Inline code gets a subtle background, monospace font, and rounded corners. Code blocks add horizontal scroll overflow and an optional language label above the block.
+Inline code gets a subtle background, monospace font, and rounded corners. A code block is the same card as a Markdown fenced block: the language and a copy button above the code, syntax highlighting for the common languages, and horizontal scrolling.
 
 ---
 
