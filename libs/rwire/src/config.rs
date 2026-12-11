@@ -58,7 +58,12 @@ pub struct ServerConfig {
     /// Maximum connections from a single IP address. Default: 100
     pub max_connections_per_ip: usize,
 
-    /// Disconnect clients after this duration of inactivity. Default: 5 minutes
+    /// How long an unresponsive peer is kept. After half of it without a
+    /// message the server sends a WebSocket Ping; a peer that has still sent
+    /// nothing (not even the Pong) when it runs out is disconnected. This
+    /// detects dead peers (a laptop asleep, a dropped network); it does not
+    /// close a tab whose user is idle, since browsers answer Pings on their own.
+    /// Default: 60 seconds (ping after 30 s of silence).
     pub idle_timeout: Duration,
 
     /// Maximum memory per connection state in bytes. Default: 1MB
@@ -98,7 +103,7 @@ impl Default for ServerConfig {
         Self {
             max_connections: 10_000,
             max_connections_per_ip: 100,
-            idle_timeout: Duration::from_secs(300),
+            idle_timeout: Duration::from_secs(60),
             state_memory_limit: 1024 * 1024, // 1MB
             allowed_origins: Vec::new(),
             secure_cookies: false,
@@ -178,7 +183,7 @@ mod tests {
         let config = ServerConfig::default();
         assert_eq!(config.max_connections, 10_000);
         assert_eq!(config.max_connections_per_ip, 100);
-        assert_eq!(config.idle_timeout, Duration::from_secs(300));
+        assert_eq!(config.idle_timeout, Duration::from_secs(60));
         assert_eq!(config.state_memory_limit, 1024 * 1024);
     }
 
