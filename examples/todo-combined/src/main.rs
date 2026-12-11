@@ -336,7 +336,7 @@ fn item_row<T: 'static>(
         .build()
         .on_ref(Ev::Change, toggle, item_ref);
     if done {
-        checkbox = checkbox.st([St::LineThrough, St::TextMuted]);
+        checkbox = checkbox.st([St::LineThrough]);
     }
     Stack::row()
         .gap(Gap::Sm)
