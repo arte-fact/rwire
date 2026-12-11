@@ -19,6 +19,18 @@ pub enum Site {
     Examples,
 }
 
+impl Site {
+    /// The site's name, the same in the site switch's pill and in its menu.
+    pub fn name(self) -> &'static str {
+        match self {
+            Site::Website => "Home",
+            Site::Docs => "Docs",
+            Site::DesignSystem => "Design System",
+            Site::Examples => "Examples",
+        }
+    }
+}
+
 /// Where the four sites live (each app reads them from its environment).
 pub struct SiteLinks<'a> {
     pub website: &'a str,
@@ -56,7 +68,11 @@ fn nav_link(label: &str, href: &str, current: bool) -> ElementBuilder {
     a.text(label)
 }
 
-/// Whether this connection's site switch menu is open.
+/// The id of the switch's menu, which the pill controls.
+const MENU_ID: &str = "site-switch-menu";
+
+/// Whether this connection's site switch menu is open. The switch is hidden
+/// from 640 px up, its menu with it, so a resize never leaves it shown.
 #[derive(State, Default)]
 #[storage(memory)]
 struct SiteSwitch {
@@ -96,35 +112,26 @@ fn site_items(site: Site, links: &SiteLinks) -> Vec<ElementBuilder> {
         }
         a.append([icon_sized(leading, 16), el(El::Span).text(label)])
     };
-    vec![
-        item(
-            "rwire.dev",
-            links.website,
-            site == Site::Website,
-            Icon::Home,
-        ),
-        item("Docs", links.docs, site == Site::Docs, Icon::FileText),
-        item(
-            "Components",
-            links.design_system,
-            site == Site::DesignSystem,
-            Icon::Palette,
-        ),
-        item(
-            "Examples",
-            links.examples,
-            site == Site::Examples,
-            Icon::Play,
-        ),
-        item("GitHub", REPOSITORY, false, Icon::GitHub),
-    ]
+    let sites = [
+        (Site::Website, links.website, Icon::Home),
+        (Site::Docs, links.docs, Icon::FileText),
+        (Site::DesignSystem, links.design_system, Icon::Palette),
+        (Site::Examples, links.examples, Icon::Play),
+    ];
+    let mut items: Vec<ElementBuilder> = sites
+        .into_iter()
+        .map(|(each, href, leading)| item(each.name(), href, each == site, leading))
+        .collect();
+    items.push(item("GitHub", REPOSITORY, false, Icon::GitHub));
+    items
 }
 
 /// The site switch as it renders, closed or open: a pill with the current
-/// site's name and, while open, the menu of the sites over a backdrop. The
+/// site's name and the menu of the sites, shown over a backdrop while open. The
 /// keyboard is the DropdownMenu's: the a11y extension focuses the first item,
 /// Up/Down move, Escape clicks the backdrop, and the focus goes back to the pill.
-fn site_switch_view(site: Site, name: &str, links: &SiteLinks, open: bool) -> ElementBuilder {
+fn site_switch_view(site: Site, links: &SiteLinks, open: bool) -> ElementBuilder {
+    let name = site.name();
     let pill = el(El::Button)
         .at(At::Type, Av::Button)
         .at_str(At::AriaLabel, &format!("{name}, switch site"))
@@ -148,45 +155,52 @@ fn site_switch_view(site: Site, name: &str, links: &SiteLinks, open: bool) -> El
         .focus_visible([St::RingFocus])
         .on(Ev::Click, toggle_site_switch_spec())
         .append([el(El::Span).text(name), icon_sized(Icon::ChevronDown, 14)]);
+    let pill = pill.at_str(At::AriaControls, MENU_ID);
+    let mut menu = el(El::Div)
+        .id(MENU_ID)
+        .at(At::Role, Av::RoleMenu)
+        .at_str(At::AriaLabel, "rwire sites")
+        .st([
+            St::PositionFixed,
+            St::TopHeader,
+            St::LeftSm,
+            St::BgApp,
+            St::BorderSubtle,
+            St::RoundedMd,
+            St::ShadowLg,
+            St::PyXs,
+            St::Z50,
+            St::W220px,
+            St::FlexCol,
+            St::OverflowHidden,
+        ])
+        .append(site_items(site, links));
     let mut switch = el(El::Div)
         .st([St::DisplayFlex, St::ItemsCenter])
         .sm([St::DisplayNone])
         .ext("a11y")
         .append([pill]);
     if open {
+        // Escape clicks the backdrop only while it is there: closed, Escape
+        // stays the page's (the docs' search has its own).
         let backdrop = el(El::Div)
             .st([St::PositionFixed, St::Inset0, St::Z40])
             .on(Ev::Click, toggle_site_switch_spec())
             .data("kbd", "escape");
-        let menu = el(El::Div)
-            .at(At::Role, Av::RoleMenu)
-            .at_str(At::AriaLabel, "rwire sites")
-            .data("focus-first", "")
-            .st([
-                St::PositionFixed,
-                St::TopHeader,
-                St::LeftSm,
-                St::BgApp,
-                St::BorderSubtle,
-                St::RoundedMd,
-                St::ShadowLg,
-                St::PyXs,
-                St::Z50,
-                St::W220px,
-                St::DisplayFlex,
-                St::FlexCol,
-                St::OverflowHidden,
-            ])
-            .append(site_items(site, links));
-        switch = switch.append([backdrop, menu]);
+        menu = menu.st([St::DisplayFlex]).data("focus-first", "");
+        switch = switch.append([backdrop]);
+    } else {
+        menu = menu
+            .st([St::DisplayNone])
+            .bool_attr(At::Inert)
+            .at(At::AriaHidden, Av::True);
     }
-    switch
+    switch.append([menu])
 }
 
 /// Below 640 px the header's links give way to the site switch, a region of
 /// its own: opening it re-renders only the switch.
-fn site_switch(site: Site, name: &str, links: &SiteLinks) -> ElementBuilder {
-    let name = name.to_string();
+fn site_switch(site: Site, links: &SiteLinks) -> ElementBuilder {
     let hrefs = [
         links.website,
         links.docs,
@@ -202,7 +216,7 @@ fn site_switch(site: Site, name: &str, links: &SiteLinks) -> ElementBuilder {
                 design_system: &hrefs[2],
                 examples: &hrefs[3],
             };
-            site_switch_view(site, &name, &links, switch.open)
+            site_switch_view(site, &links, switch.open)
         },
         RendererDeps::always(),
     )
@@ -218,16 +232,12 @@ pub fn header(
     extras: Vec<ElementBuilder>,
     toggle: ElementBuilder,
 ) -> ElementBuilder {
-    let label = match site {
-        Site::Website => None,
-        Site::Docs => Some("Docs"),
-        Site::DesignSystem => Some("Design System"),
-        Site::Examples => Some("Examples"),
-    };
     let mut left: Vec<ElementBuilder> = leading.into_iter().collect();
     left.push(wordmark(links.website));
-    left.push(site_switch(site, label.unwrap_or("Home"), links));
-    if let Some(label) = label {
+    left.push(site_switch(site, links));
+    // rwire.dev is the wordmark itself; the other sites name themselves after it.
+    if site != Site::Website {
+        let label = site.name();
         left.push(
             el(El::Span)
                 .st([St::TextSm, St::TextMuted, St::DisplayNone])
@@ -374,7 +384,7 @@ mod tests {
     }
 
     fn switch_of(site: Site, open: bool) -> String {
-        site_switch_view(site, "Docs", &LINKS, open).to_static_html()
+        site_switch_view(site, &LINKS, open).to_static_html()
     }
 
     #[test]
@@ -384,10 +394,11 @@ mod tests {
             (Site::DesignSystem, "https://c.test/"),
             (Site::Examples, "https://e.test/"),
         ] {
-            assert_eq!(current_hrefs(&html_of(site)), [current]);
+            // The desktop link and the switch menu's item.
+            assert_eq!(current_hrefs(&html_of(site)), [current, current]);
         }
-        // rwire.dev has no link of its own in the header (the wordmark is it).
-        assert!(current_hrefs(&html_of(Site::Website)).is_empty());
+        // rwire.dev has no desktop link of its own (the wordmark is it).
+        assert_eq!(current_hrefs(&html_of(Site::Website)), ["https://w.test/"]);
     }
 
     #[test]
@@ -406,7 +417,10 @@ mod tests {
                 .unwrap_or_else(|| panic!("no switch named {name}: {html}"));
             assert!(pill.contains("aria-expanded=\"false\""), "{pill}");
             assert!(pill.contains(&format!("<span>{name}</span>")), "{pill}");
-            assert!(!html.contains("role=\"menu\""), "{html}");
+            assert!(
+                pill.contains("aria-controls=\"site-switch-menu\""),
+                "{pill}"
+            );
         }
     }
 
@@ -440,7 +454,7 @@ mod tests {
             ]
         );
         assert_eq!(menu.matches("role=\"menuitem\"").count(), 5, "{menu}");
-        for label in ["rwire.dev", "Docs", "Components", "Examples", "GitHub"] {
+        for label in ["Home", "Docs", "Design System", "Examples", "GitHub"] {
             assert!(
                 menu.contains(&format!("<span>{label}</span>")),
                 "{label}: {menu}"
@@ -464,14 +478,25 @@ mod tests {
             .find(|tag| tag.contains("data-kbd=\"escape\""))
             .expect("a backdrop Escape clicks");
         assert!(backdrop.starts_with("div"), "{backdrop}");
-        // Closed, nothing takes Escape: it stays free for the page.
-        assert!(!switch_of(Site::Docs, false).contains("data-kbd"));
+        // Closed, nothing takes Escape (it stays the page's), and the menu is
+        // out of reach: hidden, inert, no focus target.
+        let closed = switch_of(Site::Docs, false);
+        assert!(!closed.contains("data-kbd"), "{closed}");
+        assert!(!closed.contains("data-focus-first"), "{closed}");
+        let menu = closed
+            .split('<')
+            .find(|tag| tag.contains("id=\"site-switch-menu\""))
+            .expect("the menu, rendered closed");
+        assert!(menu.contains(" inert"), "{menu}");
+        assert!(menu.contains("aria-hidden=\"true\""), "{menu}");
     }
 
     #[test]
     fn the_header_links_the_repository_with_a_label() {
+        // The desktop icon link has no text: its label names it.
         let html = html_of(Site::Website);
-        let tag = html
+        let nav = html.split("<nav").nth(1).expect("the desktop links");
+        let tag = nav
             .split('<')
             .find(|tag| tag.contains(REPOSITORY))
             .expect("a GitHub link");
