@@ -141,7 +141,7 @@ fn solid_color_css(css: &mut String, rp: &ResolvedPalette, is_dark: bool) {
 /// nord0. Every style declares it, so a code card never comes out lighter than
 /// the page it sits on.
 fn code_ground_css(css: &mut String) {
-    css.push_str("--Qc:color-mix(in srgb,var(--a) 86%,#000);");
+    css.push_str("--Qc:color-mix(in srgb,var(--a) 93%,#000);");
 }
 
 fn solid_q_css(css: &mut String, _is_dark: bool) {

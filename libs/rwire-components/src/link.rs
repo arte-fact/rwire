@@ -72,7 +72,7 @@ impl Link {
         let mut builder = el(El::A)
             .st(self.compute_tokens())
             .hover([St::Underline])
-            .focus_visible([St::OutlineAccent, St::OutlineOffset2])
+            .focus_visible([St::RingFocus])
             .at_str(At::Href, &self.href);
 
         if self.external {

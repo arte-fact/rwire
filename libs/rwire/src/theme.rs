@@ -940,6 +940,7 @@ fn root_block(theme: &Theme, is_dark: bool) -> String {
     link_color(&mut css, &rp, is_dark);
     accent_text(&mut css, &rp, is_dark);
     on_primary(&mut css, &rp);
+    scratch_destructive_and_focus(&mut css, is_dark);
 
     // --- Q-vars (theme-style hooks for non-color customization) ---
     (theme.style.q_css)(&mut css, is_dark);
@@ -1357,7 +1358,7 @@ fn dot_colors(css: &mut String, rp: &ResolvedPalette, is_dark: bool) {
 /// the nearest that does. Called after the style.
 fn link_color(css: &mut String, rp: &ResolvedPalette, is_dark: bool) {
     use crate::tokens::palette::css_color_to_hex as hex;
-    let grounds: Vec<String> = ["a", "r", "Qs"]
+    let grounds: Vec<String> = ["a", "b", "r", "Qs"]
         .iter()
         .filter_map(|name| declared_color(css, name))
         .map(|c| hex(&c))
@@ -1421,6 +1422,36 @@ fn on_primary(css: &mut String, rp: &ResolvedPalette) {
 
 /// How far the hover of a primary fill that had to move goes beyond it.
 const PRIMARY_HOVER_STEP: f64 = 0.12;
+
+/// SCRATCH (#83 mockup): destructive text at AA on its fill and hover; focus ring at 3:1.
+fn scratch_destructive_and_focus(css: &mut String, is_dark: bool) {
+    use crate::tokens::palette::css_color_to_hex as hex;
+    let get = |css: &str, n: &str| declared_color(css, n).map(|c| hex(&c));
+    if let (Some(t), Some(f), Some(h)) = (get(css, "G"), get(css, "F"), get(css, "H")) {
+        let fills = [f.clone(), h.clone()];
+        let reads = |c: &str| fills.iter().all(|g| contrast_ratio(c, g) >= MIN_TEXT_CONTRAST);
+        if !reads(&t) {
+            let toward = if wcag_luminance(&t) > wcag_luminance(&f) { "#ffffff" } else { "#000000" };
+            let moved = nearest_readable(&t, toward, &fills);
+            if reads(&moved) { css_var(css, "G", &moved); } else {
+                let back = if toward == "#ffffff" { "#000000" } else { "#ffffff" };
+                css_var(css, "G", toward);
+                let nf = nearest_readable(&f, back, &[toward.to_string()]);
+                css_var(css, "H", &mix(back, &nf, PRIMARY_HOVER_STEP));
+                css_var(css, "F", &nf);
+            }
+        }
+    }
+    let grounds: Vec<String> = ["a", "b"].iter().filter_map(|n| get(css, n)).collect();
+    if let Some(k) = get(css, "K") {
+        let toward = if is_dark { "#ffffff" } else { "#000000" };
+        let ring = std::iter::once(k.clone())
+            .chain((1..=100).map(|i| mix(toward, &k, f64::from(i) * 0.01)))
+            .find(|c| grounds.iter().all(|g| contrast_ratio(c, g) >= 3.0))
+            .unwrap_or(k);
+        css_var(css, "K", &ring);
+    }
+}
 
 /// How strongly the brand step tints the app background for the dark accent
 /// grounds `--n1` to `--n5`, faintest first.
