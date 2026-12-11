@@ -1599,16 +1599,25 @@ fn field_invalid_border(css: &mut String, is_dark: bool) {
 const DARK_ACCENT_GROUNDS: [f64; 5] = [0.06, 0.1, 0.15, 0.22, 0.3];
 
 /// The accent text steps, `--n11` (`St::TextAccent`: rwire-markdown's links and
-/// code keywords, a primary tag) and `--n12` (the active entry of a sidebar, a
-/// tree or a table of contents), readable at [`MIN_TEXT_CONTRAST`] on the plain
-/// grounds as the style left them, `--n12` also on the selected-row ground `--n0`.
-/// Called after the style.
+/// code keywords) and `--n12` (the active entry of a sidebar, a tree or a table
+/// of contents), readable at [`MIN_TEXT_CONTRAST`] on the plain grounds as the
+/// style left them, `--n12` also on the selected-row ground `--n0`. Called after
+/// the style.
 ///
 /// Light mode: the palette's steps 11 and 12, kept as written where they read,
 /// else the nearest darker color that does. Dark mode: the palette's darkest
 /// steps were made for a light ground, so each starts from a pale step (6, 4)
 /// and takes the nearest lighter color that reads, `--n11` also on the accent
 /// grounds a tag and a stepper set it on (`--n3`, `--n4`).
+///
+/// Light mode declares one more step, `--n11a` (`St::TextAccentOnFill`): the
+/// text painted on an accent fill — a primary tag's `--n4`, an active step's
+/// `--n3`. Those grounds are the palette's own steps and several are dark
+/// (cloth's `--n4` is `#74591f`), so this step takes the nearest color in
+/// either direction: darker than the darkest ground, or lighter. The grounds
+/// themselves never move: they also have to stay visible against the page
+/// (WCAG 1.4.11). Dark mode needs no `--n11a`; its `--n11` is already checked
+/// on those grounds, and the token falls back to it.
 fn accent_text(css: &mut String, rp: &ResolvedPalette, is_dark: bool) {
     use crate::tokens::palette::css_color_to_hex as hex;
     let grounds = |css: &str, names: &[&str]| -> Vec<String> {
@@ -1619,16 +1628,17 @@ fn accent_text(css: &mut String, rp: &ResolvedPalette, is_dark: bool) {
             .collect()
     };
     if !is_dark {
-        let n11_grounds = grounds(css, &["a", "b", "r", "t"]);
+        let (step11, step12) = (&rp.accent[10], &rp.accent[11]);
+        let plain = grounds(css, &["a", "b", "r", "t"]);
         let n12_grounds = grounds(css, &["a", "b", "r", "t", "n0"]);
-        for (name, step, on) in [
-            ("n11", &rp.accent[10], &n11_grounds),
-            ("n12", &rp.accent[11], &n12_grounds),
-        ] {
-            let given = hex(step);
-            let readable = nearest_readable(&given, "#000000", on);
-            css_var(css, name, if readable == given { step } else { &readable });
-        }
+        let fills = grounds(css, &["n3", "n4"]);
+        let given = hex(step11);
+        let n11 = nearest_readable(&given, "#000000", &plain);
+        css_var(css, "n11", if n11 == given { step11 } else { &n11 });
+        css_var(css, "n11a", &nearest_readable_either(&given, &fills));
+        let given = hex(step12);
+        let n12 = nearest_readable(&given, "#000000", &n12_grounds);
+        css_var(css, "n12", if n12 == given { step12 } else { &n12 });
         return;
     }
     let n11 = nearest_readable(
@@ -1658,6 +1668,32 @@ fn nearest_reaching(preferred: &str, toward: &str, grounds: &[String], min: f64)
         .chain((1..=100).map(|i| mix(toward, preferred, f64::from(i) * 0.01)))
         .find(|c| grounds.iter().all(|g| contrast_ratio(c, g) >= min))
         .unwrap_or_else(|| toward.to_string())
+}
+
+/// Whether `color` reaches [`MIN_TEXT_CONTRAST`] on every ground in `grounds`.
+fn reaches(color: &str, grounds: &[String]) -> bool {
+    grounds
+        .iter()
+        .all(|g| contrast_ratio(color, g) >= MIN_TEXT_CONTRAST)
+}
+
+/// The nearest color to `preferred` that reaches [`MIN_TEXT_CONTRAST`] on every
+/// ground, taking whichever direction — toward black or toward white — moves it
+/// the least of the two. `preferred` back when neither direction reaches.
+fn nearest_readable_either(preferred: &str, grounds: &[String]) -> String {
+    ["#000000", "#ffffff"]
+        .map(|toward| nearest_reaching(preferred, toward, grounds, MIN_TEXT_CONTRAST))
+        .into_iter()
+        .filter(|candidate| reaches(candidate, grounds))
+        .min_by_key(|candidate| channel_distance(preferred, candidate))
+        .unwrap_or_else(|| preferred.to_string())
+}
+
+/// The sum of the channel differences of two `#rrggbb` colors.
+fn channel_distance(a: &str, b: &str) -> u32 {
+    let channel =
+        |hex: &str, i: usize| u32::from_str_radix(&hex[1 + i * 2..3 + i * 2], 16).unwrap_or(0);
+    (0..3).map(|i| channel(a, i).abs_diff(channel(b, i))).sum()
 }
 
 /// The last value declared for `--name` in `css`, when it is a plain color
