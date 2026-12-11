@@ -53,6 +53,16 @@ fn shell() -> ElementBuilder {
     el(El::Main).append([outlet()])
 }
 
+/// A port the OS reports free: bind port 0, read the assigned port, release
+/// it. A fixed port collides with whatever else holds it (another test, a
+/// local server) and the test then hangs on the wrong listener.
+fn free_port() -> u16 {
+    std::net::TcpListener::bind("127.0.0.1:0")
+        .and_then(|listener| listener.local_addr())
+        .map(|addr| addr.port())
+        .expect("a free local port")
+}
+
 async fn start(port: u16) -> Arc<SharedServerState> {
     let mut server = Server::bind(&format!("127.0.0.1:{port}"))
         .unwrap()
@@ -114,9 +124,10 @@ async fn expect(ws: &mut Ws, needle: &str, forbidden: &[&str]) {
 
 #[tokio::test]
 async fn each_tab_combines_its_route_with_the_shared_fleet() {
-    let shared = start(19201).await;
-    let mut tab_a = tab(19201, "/s/a").await;
-    let mut tab_b = tab(19201, "/s/b").await;
+    let port = free_port();
+    let shared = start(port).await;
+    let mut tab_a = tab(port, "/s/a").await;
+    let mut tab_b = tab(port, "/s/b").await;
     expect(&mut tab_a, "panel a: idle", &[]).await;
     expect(&mut tab_b, "panel b: idle", &[]).await;
 
