@@ -33,8 +33,10 @@ The framework already models this correctly — imitate it:
   the only process-global kind, and it is for server-wide facts (metrics, fleet snapshots), not
   for what a visitor typed.
 
-Rule: a hand-rolled side table is keyed by `ctx.session_id()` and purged when that session
-disconnects. If you cannot purge it, it does not go in a `static`.
+Rule: a hand-rolled side table is keyed by `ctx.session_id()` (per browser) and purged when that
+session disconnects. If you cannot purge it, it does not go in a `static`. For per-tab data, use a
+`#[storage(memory)]` state; `rwire::ext_socket::current_connection()` names the tab when a key is
+unavoidable (it changes on reconnect, so such a table needs pruning too).
 
 Seen in: the mcp-agents web front, same review — `static BOXES` (`outbox.rs`), `CONVS`
 (`conv.rs`), `PANES` (`pane.rs`), keyed by agent session, not by connection; and `WIDTHS` /
