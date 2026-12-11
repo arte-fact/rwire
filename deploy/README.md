@@ -12,9 +12,10 @@ minutes after each push:
 1. `rust` and `runtime`: the checks of `.github/workflows/ci.yml`.
 2. `sites-image`: `docker build -t rwire-sites:$CI_COMMIT_SHA .` on the deploy host.
 3. `sites`, automatic: `deploy/deploy.sh`:
-   - if the running sites already run a newer commit of `main` (one that descends
-     from this pipeline's), nothing happens: a late pipeline never puts an older
-     image back. Any doubt (no git, no network) deploys, as before;
+   - only the tip of `main` deploys: the job reads the tip (`git ls-remote`) and,
+     when this pipeline built an older commit, logs `skip: …` and ends green without
+     deploying, so a late pipeline never puts an older image back. If the tip cannot
+     be read, it deploys anyway and logs it;
    - each binary of the new image must answer `/ready` in a throw-away container,
      or the running sites are left untouched (the containers' own health check is
      `/health`: `/ready` answers 503 at capacity);
@@ -44,8 +45,17 @@ tip of `main`, so merges that land between two polls get no pipeline of their ow
 the next pipeline builds and deploys the tip, which contains them.
 
 So a deploy by hand is always **the newest green pipeline on `main`**: re-run its
-`sites` job, or run a new pipeline on `main` from the web UI. Never re-run the
-`sites` job of an older pipeline, which would put an older image back.
+`sites` job, or run a new pipeline on `main` from the web UI. Re-running an older
+pipeline's `sites` job is a harmless no-op: the tip check skips it.
+
+After a burst of merges, some green `sites` jobs deploy nothing: each one whose
+commit was no longer the tip when it ran was skipped (its log says `skip: main is
+at …`). Only the newest one deploys.
+
+A merge that touches no site path (`ETAT.md`, `docs/`, `changelog.d/`) runs no job,
+yet it moves the tip. If it lands while the previous site change's pipeline is still
+building, that pipeline's `sites` job is skipped and nothing deploys the change: run
+a pipeline on `main` from the web UI, which ignores the path rules.
 
 ## First switch to production
 
@@ -107,9 +117,11 @@ Set by the infra team, never in this repository:
   - `RWIRE_SITES_ENV_FILE`: the env file's path as the job sees it.
 - **The Traefik routes**, the resource group `rwire-sites` and the BuildKit prune
   schedule.
-- **The resource group's process mode, `newest_first`.** GitLab sets it through its API,
-  not in `.gitlab-ci.yml`; with it, when several `sites` jobs wait, the newest one runs
-  next. The order check in `deploy.sh` covers the rest.
+- **The resource group's process mode, `newest_first`** (a latency optimisation: when
+  several `sites` jobs wait, the newest runs next). GitLab sets it through its API
+  (`PUT /projects/:id/resource_groups/rwire-sites` with `process_mode=newest_first`);
+  `.gitlab-ci.yml` has no key for it. The tip check in `deploy.sh` keeps the order
+  without it.
 
 ## Traefik and certificates
 
