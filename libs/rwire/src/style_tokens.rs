@@ -1299,6 +1299,8 @@ define_token_enum! {
         /// Keeps a scrolled-to target (a skip link's `<main>`) clear of the sticky
         /// header: `scroll-margin-top` of the header height.
         ScrollMtHeader = 0x407 => "scroll-margin-top:var(--Qh,3.5rem)",
+        /// `left` one small space step (S2) in: with `TopSm`, a corner offset.
+        LeftSm = 0x408 => "left:var(--S2)",
     }
 }
 

@@ -46,8 +46,8 @@ impl Link {
     }
 
     /// A "Skip to content" link for keyboard users, first in the page: hidden
-    /// until it receives focus, then shown in the top-left corner, above any
-    /// sticky header. `target_id`
+    /// until it receives focus, then shown as a primary button one space step
+    /// (S2) off the top-left corner, above any sticky header. `target_id`
     /// is the id of the main content (for example `main` on `<main id="main">`).
     pub fn skip_to(target_id: &str) -> Self {
         Self {
@@ -92,17 +92,22 @@ impl Link {
         if self.skip {
             builder = builder.st([St::SrOnly]).focus([
                 St::PositionFixed,
-                St::Top0,
-                St::Left0,
+                St::TopSm,
+                St::LeftSm,
                 St::Z9999,
                 St::WAuto,
                 St::HAuto,
                 St::M0,
                 St::OverflowVisible,
                 St::ClipAuto,
-                St::PSm,
-                St::BgApp,
+                St::PxMd,
+                St::PySm,
+                St::BgPrimary,
+                St::TextOnPrimary,
                 St::RoundedMd,
+                St::ShadowMd,
+                St::TextSm,
+                St::FontMedium,
             ]);
         }
 
