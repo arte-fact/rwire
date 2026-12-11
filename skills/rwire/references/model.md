@@ -226,7 +226,7 @@ breakpoint) keeps its box in both renders (`pitfalls.md` §6). A region holds on
 | Call | Gives you |
 |---|---|
 | `ctx.item_ref::<T>()` | the `ItemRef<T>` bound by `on_ref(…)` — type-safe row identity |
-| `ctx.item_index()` | the row index, for positional payloads |
+| `ctx.item_index()` | the raw index, untyped: only for a positional payload that is not a row (e.g. `StreamedContent`'s load-more count); for rows use `item_ref::<T>()` |
 | `ctx.session_id()` | the connection's session id — **the key for any per-user side table** |
 | `ctx.identity()` | the `Identity` installed by the auth gate (`delegated_auth`), or `None` |
 | `ctx.text()` | the payload string of the control |

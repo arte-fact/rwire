@@ -220,6 +220,10 @@ fn toggle_item(state: &mut TodoState, ctx: &EventContext) {
 }
 ```
 
+Read rows with `ctx.item_ref::<T>()`, not the untyped `ctx.item_index()`: keep that one for a
+positional payload that is not a row (`StreamedContent`'s load-more count), and give a packed
+param its own marker type (`ItemRef<Marker>`).
+
 **Key benefits:**
 - No data attributes or string parsing
 - Type-safe: ItemRef<T> ensures you access the right collection
