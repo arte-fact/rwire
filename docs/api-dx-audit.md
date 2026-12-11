@@ -80,13 +80,17 @@ save_fn, … })`, `ensure_schema`, `hydrate`, and a spawned `persist_task`. `loa
 
 Each gap is where the current API departs from the intent or makes a core task harder than needed.
 
-1. **Per-connection identity in multi-user handlers.**
-   - `EventContext::session_id()` exists (`libs/rwire/src/state.rs:603-606`), but CLAUDE.md:248
-     still says "`EventContext` carries no session id", and the documented recipe mints its own
-     token instead.
-   - The chat example trusts a client-supplied name (`examples/chat/src/main.rs:116`), because the
-     handler cannot read the connection's `Me` state.
-   - This goes against "all state on the server".
+1. **No handler access to the connection's own state.** A handler gets one state, so a
+   handler on a shared state cannot read the per-connection state next to it.
+   - The chat example works around it by trusting a client-supplied name
+     (`examples/chat/src/main.rs:116`, sent as a hidden field at `:231`) instead of reading the
+     connection's `Me` (`:65-69`). This goes against "all state on the server".
+   - A connection key is reachable today, but two ids exist and the docs do not say which one to
+     use. `EventContext::session_id()` (`libs/rwire/src/state.rs:603-606`) is per browser: the
+     cookie, shared by every tab. `rwire::ext_socket::current_connection()`
+     (`libs/rwire/src/ext_socket.rs:93`) is task-local to the page connection, so it is per tab.
+     CLAUDE.md:248 still says "`EventContext` carries no session id", and the multiplayer recipe
+     mints its own token instead.
 2. **Persistence boilerplate.** The derive generates `SCHEMA` (`libs/rwire-macros/src/lib.rs:139-159`),
    but loading, saving, registration, hydration and the persist task stay with the app
    (`examples/todo-combined/src/main.rs:440-496`, :506-578). That is well beyond the one-line
@@ -120,9 +124,9 @@ Each gap is where the current API departs from the intent or makes a core task h
 
 | # | Optimisation | Developer impact | Cost | Risk |
 |---|---|---|---|---|
-| 1 | **Read another state in a handler, starting with the connection's own memory state** (e.g. `ctx.state::<Me>()`, read-only), so multi-user handlers stop trusting client fields (gap 1) | High: fixes a correctness trap in the main multi-user pattern | Medium: handler macro and dispatch | Medium: borrow rules across states; read-only keeps it simple |
+| 1 | **Read the connection's own state in a handler** (e.g. `ctx.state::<Me>()`, read-only), so multi-user handlers stop needing client fields or a hand-kept table keyed by connection (gap 1) | Medium: today a per-tab key (`current_connection()`) and a keyed table already do it, with more code | Medium: handler macro and dispatch | Medium: borrow rules across states; read-only keeps it simple |
 | 2 | **Persistence by derive**: generate `PersistableType` (load/save) and register it from `Server` (`.persist("app.db")`), hydrating and spawning the task inside `run()` (gap 2) | High for any app that stores data | Medium–high: macro work for child tables | Medium: migrations and schema changes need a story |
-| 3 | **Fix the docs on identity**: correct CLAUDE.md:248 and point the multiplayer recipe at `session_id()`; update the chat example to stop trusting the client name (gap 1, without a new API) | Medium | Low (docs + one example) | Low |
+| 3 | **Document `session_id()` (per browser) versus `current_connection()` (per tab) and when to use which**: correct CLAUDE.md:248, base the multiplayer recipe on them, and update the chat example to stop trusting the client name (gap 1, no new API) | Medium | Low (docs + one example) | Low |
 | 4 | **Deprecate `item_index()` for app code** (doc it as internal, or `#[doc(hidden)]`), keeping `item_ref::<T>()` as the way (gap 4) | Medium | Low | Low: a breaking change only if removed; start with docs |
 | 5 | **One form system**: make `FormField` the component face of `rwire::form::Field`, or retire one, with the same id rule (gap 3) | Medium | Medium | Medium: two call-site migrations |
 | 6 | **Typed app config**: `Server::config::<C>(c)` and `ctx`/renderer access, replacing `static mut` + `Box::leak` (gap 5) | Medium (removes `unsafe` from apps) | Medium | Low |
