@@ -1144,6 +1144,17 @@ pub fn catalog() -> &'static [ComponentEntry] {
     ENTRIES
 }
 
+/// The entries that are guides (a pattern shown with live components: a shell,
+/// navigation, tones, surfaces, density) rather than one component.
+const GUIDES: &[&str] = &["shell", "navigation", "tones", "surfaces", "density"];
+
+impl ComponentEntry {
+    /// Whether this entry is a guide page rather than a component.
+    pub fn is_guide(&self) -> bool {
+        GUIDES.contains(&self.slug)
+    }
+}
+
 /// Lookup a single entry by slug.
 pub fn find(slug: &str) -> Option<&'static ComponentEntry> {
     ENTRIES.iter().find(|e| e.slug == slug)
@@ -5349,6 +5360,16 @@ const ENTRIES: &[ComponentEntry] = &[
 
 #[cfg(test)]
 mod codegen_tests {
+
+    #[test]
+    fn every_guide_is_a_catalogue_entry_and_the_rest_are_components() {
+        for slug in GUIDES {
+            assert!(find(slug).is_some(), "guide {slug} is not in the catalogue");
+        }
+        let guides = catalog().iter().filter(|e| e.is_guide()).count();
+        assert_eq!(guides, GUIDES.len());
+        assert_eq!(catalog().len() - guides, 65);
+    }
     use super::*;
 
     /// Parentheses + string literals are balanced (catches truncated/garbled snippets).
