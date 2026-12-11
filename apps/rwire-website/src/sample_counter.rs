@@ -1,6 +1,5 @@
-use rwire::{
-    el, handler, renderer, El, ElementBuilder, Ev, Server, State,
-};
+use rwire::{el, El, ElementBuilder, Ev};
+use rwire::{handler, renderer, Server, State};
 
 #[derive(State, Default)]
 #[storage(memory)]

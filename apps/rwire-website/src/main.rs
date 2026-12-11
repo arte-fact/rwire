@@ -548,7 +548,13 @@ fn section_comparison() -> ElementBuilder {
                 .text("Architecture and ballpark sizes; competitor figures are approximate."),
             el(El::Div).st([St::OverflowXAuto]).append([Table::new()
                 .headers(["", "rwire", "LiveView", "Blazor", "htmx"])
-                .row(TableRow::new().cells(["Client runtime", "~22KB", "30KB", "200KB", "14KB"]))
+                .row(TableRow::new().cells([
+                    "Client runtime (gzipped)",
+                    "~8KB",
+                    "~47KB",
+                    "200KB",
+                    "~17KB",
+                ]))
                 .row(TableRow::new().cells(["Wire format", "Binary", "JSON", "JSON", "HTML"]))
                 .row(TableRow::new().cells([
                     "Update cost",
@@ -706,9 +712,14 @@ mod landmark_tests {
 
 #[cfg(test)]
 mod tests {
-    /// The landing page's sample is compiled here, so it cannot drift from the API.
-    #[allow(dead_code)]
-    mod sample {
-        include!("sample_counter.rs");
+    // The landing page's sample, compiled and rendered here so it cannot drift from the API.
+    include!("sample_counter.rs");
+
+    #[test]
+    fn the_landing_sample_renders_its_button_and_count() {
+        let _ = main;
+        let html = root().to_static_html();
+        assert!(html.contains("<button"), "{html}");
+        assert!(html.contains(">0<"), "{html}");
     }
 }
