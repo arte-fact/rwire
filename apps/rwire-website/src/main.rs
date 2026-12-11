@@ -709,3 +709,26 @@ fn cycle_palette(theme: &mut Theme) {
         theme.set_palette(palettes::nord());
     }
 }
+
+#[cfg(test)]
+mod landmark_tests {
+    use super::*;
+
+    /// #63 items 6-7: a skip link to `#main` comes first, the page has a
+    /// `<main id="main">` and a `<nav>`.
+    #[test]
+    fn the_page_has_a_skip_link_main_and_nav() {
+        let html = root().to_static_html();
+        let first_link = html.find("<a ").map(|at| &html[at..]).unwrap_or("");
+        assert!(
+            first_link.starts_with("<a ")
+                && first_link[..first_link.find('>').unwrap_or(0)].contains("href=\"#main\""),
+            "the first link skips to #main"
+        );
+        assert!(
+            html.contains("<main") && html.contains(" id=\"main\""),
+            "a <main id=\"main\">"
+        );
+        assert!(html.contains("<nav"), "a <nav>");
+    }
+}
