@@ -1431,7 +1431,8 @@ const FILL_HOVER_STEP: f64 = 0.12;
 pub const MIN_UI_CONTRAST: f64 = 3.0;
 
 /// The focus ring (`--K`, which `--Qf` and `St::RingFocus` read) visible at
-/// [`MIN_UI_CONTRAST`] on the app and subtle grounds: the accent step the mode
+/// [`MIN_UI_CONTRAST`] on the app, subtle, surface and raised grounds (focused
+/// controls also sit in cards and dialogs): the accent step the mode
 /// picks, darkened (light mode) or lightened (dark mode) until it is. Called
 /// after the style.
 fn focus_ring(css: &mut String, is_dark: bool) {
@@ -1439,7 +1440,7 @@ fn focus_ring(css: &mut String, is_dark: bool) {
     let Some(ring) = declared_color(css, "K").map(|c| hex(&c)) else {
         return;
     };
-    let grounds: Vec<String> = ["a", "b"]
+    let grounds: Vec<String> = ["a", "b", "r", "t"]
         .iter()
         .filter_map(|n| declared_color(css, n))
         .map(|c| hex(&c))

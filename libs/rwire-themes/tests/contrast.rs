@@ -671,7 +671,8 @@ fn accent_text_reads_at_aa_in_light_mode() {
 }
 
 /// The focus ring (`--K`, and `--Qf` that the theme outline reads) is visible at
-/// 3:1 (WCAG non-text contrast) on the app and subtle grounds, in every built-in theme.
+/// 3:1 (WCAG non-text contrast) on the app, subtle, surface and raised grounds, in
+/// every built-in theme.
 #[test]
 fn the_focus_ring_is_visible_in_every_builtin_theme() {
     let mut out = Vec::new();
@@ -684,7 +685,7 @@ fn the_focus_ring_is_visible_in_every_builtin_theme() {
                 }
                 let v = vars(&generate_theme_css(&theme));
                 for ring in ["K", "Qf"] {
-                    for ground in [St::BgApp, St::BgSubtle] {
+                    for ground in [St::BgApp, St::BgSubtle, St::BgSurface, St::BgSurfaceRaised] {
                         let (r, g) = (resolve(&v, ring), resolve(&v, var_of(ground)));
                         let ratio = contrast_ratio(&r, &g);
                         if ratio < MIN_UI_CONTRAST {
