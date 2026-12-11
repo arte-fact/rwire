@@ -302,7 +302,7 @@ impl MarkdownBuilder {
                 let code_content = std::mem::take(&mut self.text_buf);
                 let lang = self.code_lang.take();
                 // The shared renderer also serves standalone code files — one code path.
-                self.push_to_parent(crate::code::highlight_code(&code_content, lang.as_deref()));
+                self.push_to_parent(crate::highlight_code(&code_content, lang.as_deref()));
             }
             TagEnd::Heading(_) => {
                 if let Some((level, text)) = self.heading_text.take() {

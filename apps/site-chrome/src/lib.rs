@@ -3,8 +3,8 @@
 //! Each site passes its own URLs and what only it has (the docs' search, a menu
 //! button, the mode toggle).
 
-use rwire::icons::{icon, Icon};
-use rwire::{el, At, El, ElementBuilder, St};
+use rwire::icons::{icon, icon_sized, Icon};
+use rwire::{el, handler, At, Av, El, ElementBuilder, Ev, RendererDeps, St, State};
 use rwire_components::{Footer, FooterColumn, Gap, Stack, StackAlign};
 
 /// The repository, linked from every header and footer.
@@ -17,6 +17,18 @@ pub enum Site {
     Docs,
     DesignSystem,
     Examples,
+}
+
+impl Site {
+    /// The site's name, the same in the site switch's pill and in its menu.
+    pub fn name(self) -> &'static str {
+        match self {
+            Site::Website => "Home",
+            Site::Docs => "Docs",
+            Site::DesignSystem => "Design System",
+            Site::Examples => "Examples",
+        }
+    }
 }
 
 /// Where the four sites live (each app reads them from its environment).
@@ -56,7 +68,163 @@ fn nav_link(label: &str, href: &str, current: bool) -> ElementBuilder {
     a.text(label)
 }
 
+/// The id of the switch's menu, which the pill controls.
+const MENU_ID: &str = "site-switch-menu";
+
+/// Whether this connection's site switch menu is open. The switch is hidden
+/// from 640 px up, its menu with it, so a resize never leaves it shown.
+#[derive(State, Default)]
+#[storage(memory)]
+struct SiteSwitch {
+    open: bool,
+}
+
+#[handler]
+fn toggle_site_switch(switch: &mut SiteSwitch) {
+    switch.open = !switch.open;
+}
+
+/// The four sites and the repository, as the menu's items (the catalogue
+/// DropdownMenu's item look). The current site's item is marked.
+fn site_items(site: Site, links: &SiteLinks) -> Vec<ElementBuilder> {
+    let item = |label: &str, href: &str, current: bool, leading: Icon| {
+        let mut a = el(El::A)
+            .attr("href", href)
+            .at(At::Role, Av::RoleMenuItem)
+            .st([
+                St::DisplayFlex,
+                St::ItemsCenter,
+                St::GapSm,
+                St::PxMd,
+                St::PySm,
+                St::TextSm,
+                St::NoDecoration,
+                St::TransitionColors,
+            ])
+            .hover([St::BgHover])
+            .focus_visible([St::RingFocus]);
+        if current {
+            a = a
+                .st([St::BgAccentSubtle, St::TextAccent12, St::FontMedium])
+                .attr("aria-current", "page");
+        } else {
+            a = a.st([St::TextDefault]);
+        }
+        a.append([icon_sized(leading, 16), el(El::Span).text(label)])
+    };
+    let sites = [
+        (Site::Website, links.website, Icon::Home),
+        (Site::Docs, links.docs, Icon::FileText),
+        (Site::DesignSystem, links.design_system, Icon::Palette),
+        (Site::Examples, links.examples, Icon::Play),
+    ];
+    let mut items: Vec<ElementBuilder> = sites
+        .into_iter()
+        .map(|(each, href, leading)| item(each.name(), href, each == site, leading))
+        .collect();
+    items.push(item("GitHub", REPOSITORY, false, Icon::GitHub));
+    items
+}
+
+/// The site switch as it renders, closed or open: a pill with the current
+/// site's name and the menu of the sites, shown over a backdrop while open. The
+/// keyboard is the DropdownMenu's: the a11y extension focuses the first item,
+/// Up/Down move, Escape clicks the backdrop, and the focus goes back to the pill.
+fn site_switch_view(site: Site, links: &SiteLinks, open: bool) -> ElementBuilder {
+    let name = site.name();
+    let pill = el(El::Button)
+        .at(At::Type, Av::Button)
+        .at_str(At::AriaLabel, &format!("{name}, switch site"))
+        .at_str(At::AriaHaspopup, "menu")
+        .at(At::AriaExpanded, if open { Av::True } else { Av::False })
+        .st([
+            St::DisplayInlineFlex,
+            St::ItemsCenter,
+            St::GapXs,
+            St::BgSubtle,
+            St::BorderSubtle,
+            St::RoundedFull,
+            St::PxSm,
+            St::PyXs,
+            St::TextSm,
+            St::TextDefault,
+            St::FontMedium,
+            St::CursorPointer,
+        ])
+        .hover([St::BgHover])
+        .focus_visible([St::RingFocus])
+        .on(Ev::Click, toggle_site_switch_spec())
+        .append([el(El::Span).text(name), icon_sized(Icon::ChevronDown, 14)]);
+    let pill = pill.at_str(At::AriaControls, MENU_ID);
+    let mut menu = el(El::Div)
+        .id(MENU_ID)
+        .at(At::Role, Av::RoleMenu)
+        .at_str(At::AriaLabel, "rwire sites")
+        .st([
+            St::PositionFixed,
+            St::TopHeader,
+            St::LeftSm,
+            St::BgApp,
+            St::BorderSubtle,
+            St::RoundedMd,
+            St::ShadowLg,
+            St::PyXs,
+            St::Z50,
+            St::W220px,
+            St::FlexCol,
+            St::OverflowHidden,
+        ])
+        .append(site_items(site, links));
+    let mut switch = el(El::Div)
+        .st([St::DisplayFlex, St::ItemsCenter])
+        .sm([St::DisplayNone])
+        .ext("a11y")
+        .append([pill]);
+    if open {
+        // Escape clicks the backdrop only while it is there: closed, Escape
+        // stays the page's (the docs' search has its own).
+        let backdrop = el(El::Div)
+            .st([St::PositionFixed, St::Inset0, St::Z40])
+            .on(Ev::Click, toggle_site_switch_spec())
+            .data("kbd", "escape");
+        menu = menu.st([St::DisplayFlex]).data("focus-first", "");
+        switch = switch.append([backdrop]);
+    } else {
+        menu = menu
+            .st([St::DisplayNone])
+            .bool_attr(At::Inert)
+            .at(At::AriaHidden, Av::True);
+    }
+    switch.append([menu])
+}
+
+/// Below 640 px the header's links give way to the site switch, a region of
+/// its own: opening it re-renders only the switch.
+fn site_switch(site: Site, links: &SiteLinks) -> ElementBuilder {
+    let hrefs = [
+        links.website,
+        links.docs,
+        links.design_system,
+        links.examples,
+    ]
+    .map(String::from);
+    ElementBuilder::synced_with_storage::<SiteSwitch, _>(
+        move |switch| {
+            let links = SiteLinks {
+                website: &hrefs[0],
+                docs: &hrefs[1],
+                design_system: &hrefs[2],
+                examples: &hrefs[3],
+            };
+            site_switch_view(site, &links, switch.open)
+        },
+        RendererDeps::always(),
+    )
+}
+
 /// The shared header: `[leading] rwire · Site │ Docs Components Examples GitHub │ [extras] toggle`.
+///
+/// Below 640 px the links give way to the site switch: `[leading] rwire (Site ▾) │ [extras] toggle`.
 pub fn header(
     site: Site,
     links: &SiteLinks,
@@ -64,15 +232,12 @@ pub fn header(
     extras: Vec<ElementBuilder>,
     toggle: ElementBuilder,
 ) -> ElementBuilder {
-    let label = match site {
-        Site::Website => None,
-        Site::Docs => Some("Docs"),
-        Site::DesignSystem => Some("Design System"),
-        Site::Examples => Some("Examples"),
-    };
     let mut left: Vec<ElementBuilder> = leading.into_iter().collect();
     left.push(wordmark(links.website));
-    if let Some(label) = label {
+    left.push(site_switch(site, links));
+    // rwire.dev is the wordmark itself; the other sites name themselves after it.
+    if site != Site::Website {
+        let label = site.name();
         left.push(
             el(El::Span)
                 .st([St::TextSm, St::TextMuted, St::DisplayNone])
@@ -82,8 +247,8 @@ pub fn header(
     }
     let nav = el(El::Nav)
         .attr("aria-label", "rwire sites")
-        .st([St::DisplayFlex, St::ItemsCenter, St::GapXs])
-        .sm([St::GapSm])
+        .st([St::DisplayNone, St::ItemsCenter, St::GapXs])
+        .sm([St::DisplayFlex, St::GapSm])
         .append([
             nav_link("Docs", links.docs, site == Site::Docs),
             nav_link(
@@ -92,12 +257,10 @@ pub fn header(
                 site == Site::DesignSystem,
             ),
             nav_link("Examples", links.examples, site == Site::Examples),
-            // Below 640 px the footer keeps the GitHub link, and the toggle keeps its room.
             el(El::A)
                 .attr("href", REPOSITORY)
                 .at_str(At::AriaLabel, "GitHub")
-                .st([St::TextMuted, St::DisplayNone, St::ItemsCenter])
-                .sm([St::DisplayFlex])
+                .st([St::TextMuted, St::DisplayFlex, St::ItemsCenter])
                 .hover([St::TextDefault])
                 .focus_visible([St::RingFocus])
                 .append([icon(Icon::GitHub)]),
@@ -205,6 +368,25 @@ mod tests {
         header(site, &LINKS, None, vec![], el(El::Button)).to_static_html()
     }
 
+    /// The `href` of every tag marked `aria-current`.
+    fn current_hrefs(html: &str) -> Vec<&str> {
+        html.split('<')
+            .filter(|tag| tag.contains("aria-current=\"page\""))
+            .map(|tag| {
+                tag.split("href=\"")
+                    .nth(1)
+                    .unwrap()
+                    .split('"')
+                    .next()
+                    .unwrap()
+            })
+            .collect()
+    }
+
+    fn switch_of(site: Site, open: bool) -> String {
+        site_switch_view(site, &LINKS, open).to_static_html()
+    }
+
     #[test]
     fn only_the_current_sites_link_is_marked_current() {
         for (site, current) in [
@@ -212,21 +394,109 @@ mod tests {
             (Site::DesignSystem, "https://c.test/"),
             (Site::Examples, "https://e.test/"),
         ] {
-            let html = html_of(site);
-            assert_eq!(html.matches("aria-current=\"page\"").count(), 1, "{html}");
-            let tag = html
-                .split('<')
-                .find(|tag| tag.contains("aria-current"))
-                .unwrap();
-            assert!(tag.contains(&format!("href=\"{current}\"")), "{tag}");
+            // The desktop link and the switch menu's item.
+            assert_eq!(current_hrefs(&html_of(site)), [current, current]);
         }
-        assert!(!html_of(Site::Website).contains("aria-current"));
+        // rwire.dev has no desktop link of its own (the wordmark is it).
+        assert_eq!(current_hrefs(&html_of(Site::Website)), ["https://w.test/"]);
+    }
+
+    #[test]
+    fn the_header_holds_the_site_switch_closed() {
+        for (site, name) in [
+            (Site::Website, "Home"),
+            (Site::Docs, "Docs"),
+            (Site::DesignSystem, "Design System"),
+            (Site::Examples, "Examples"),
+        ] {
+            let html = html_of(site);
+            let label = format!("aria-label=\"{name}, switch site\"");
+            let pill = html
+                .split("<button")
+                .find(|tag| tag.contains(&label))
+                .unwrap_or_else(|| panic!("no switch named {name}: {html}"));
+            assert!(pill.contains("aria-expanded=\"false\""), "{pill}");
+            assert!(pill.contains(&format!("<span>{name}</span>")), "{pill}");
+            assert!(
+                pill.contains("aria-controls=\"site-switch-menu\""),
+                "{pill}"
+            );
+        }
+    }
+
+    #[test]
+    fn the_pill_opens_and_closes_the_menu() {
+        let mut switch = SiteSwitch::default();
+        toggle_site_switch(&mut switch);
+        assert!(switch.open);
+        toggle_site_switch(&mut switch);
+        assert!(!switch.open);
+    }
+
+    #[test]
+    fn the_open_menu_lists_the_four_sites_and_github() {
+        let html = switch_of(Site::Docs, true);
+        assert!(html.contains("aria-expanded=\"true\""), "{html}");
+        let menu = html.split("role=\"menu\"").nth(1).expect("the menu");
+        let hrefs: Vec<&str> = menu
+            .split("href=\"")
+            .skip(1)
+            .map(|rest| rest.split('"').next().unwrap())
+            .collect();
+        assert_eq!(
+            hrefs,
+            [
+                "https://w.test/",
+                "https://d.test/",
+                "https://c.test/",
+                "https://e.test/",
+                REPOSITORY
+            ]
+        );
+        assert_eq!(menu.matches("role=\"menuitem\"").count(), 5, "{menu}");
+        for label in ["Home", "Docs", "Design System", "Examples", "GitHub"] {
+            assert!(
+                menu.contains(&format!("<span>{label}</span>")),
+                "{label}: {menu}"
+            );
+        }
+        assert_eq!(current_hrefs(menu), ["https://d.test/"]);
+    }
+
+    /// The keyboard hooks the a11y extension and the core runtime read: the
+    /// first item takes the focus, Escape clicks the backdrop (which closes).
+    #[test]
+    fn the_open_menu_takes_the_keyboard_and_escape_closes_it() {
+        let html = switch_of(Site::Docs, true);
+        let menu = html
+            .split('<')
+            .find(|tag| tag.contains("role=\"menu\""))
+            .unwrap();
+        assert!(menu.contains("data-focus-first"), "{menu}");
+        let backdrop = html
+            .split('<')
+            .find(|tag| tag.contains("data-kbd=\"escape\""))
+            .expect("a backdrop Escape clicks");
+        assert!(backdrop.starts_with("div"), "{backdrop}");
+        // Closed, nothing takes Escape (it stays the page's), and the menu is
+        // out of reach: hidden, inert, no focus target.
+        let closed = switch_of(Site::Docs, false);
+        assert!(!closed.contains("data-kbd"), "{closed}");
+        assert!(!closed.contains("data-focus-first"), "{closed}");
+        let menu = closed
+            .split('<')
+            .find(|tag| tag.contains("id=\"site-switch-menu\""))
+            .expect("the menu, rendered closed");
+        assert!(menu.contains(" inert"), "{menu}");
+        assert!(menu.contains("aria-hidden=\"true\""), "{menu}");
     }
 
     #[test]
     fn the_header_links_the_repository_with_a_label() {
+        // The desktop icon link has no text: its label names it.
         let html = html_of(Site::Website);
-        let tag = html
+        let nav = html.split("<nav").nth(1).expect("the desktop links");
+        let tag = nav
             .split('<')
             .find(|tag| tag.contains(REPOSITORY))
             .expect("a GitHub link");

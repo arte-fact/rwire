@@ -30,6 +30,9 @@ const PAIRS: &[(St, St)] = &[
     // The text on the solid primary fill (buttons, the skip link) and on its hover.
     (St::TextOnPrimary, St::BgPrimary),
     (St::TextOnPrimary, St::BgPrimaryHover),
+    // The current page of Pagination, the composer's send button.
+    (St::TextOnAccent, St::BgAccent),
+    (St::TextOnAccent, St::BgAccentHover),
     // The text on the solid destructive fill and on its hover.
     (St::TextOnDestructive, St::BgDestructive),
     (St::TextOnDestructive, St::BgDestructiveHover),
@@ -744,4 +747,75 @@ fn field_borders_are_visible_in_every_builtin_theme() {
         out.len(),
         out.join("\n")
     );
+}
+
+/// The studio style in dark mode with the default neutral palette: its grounds
+/// are so light that even the faint ink has to be near-white to read on all of
+/// them, which leaves no room for three inks in order. Accepted on #107: studio
+/// is made for Nord.
+const INK_ORDER_EXCEPTIONS: &[(&str, &str, bool)] = &[
+    ("default", "studio", true),
+    ("default+accent", "studio", true),
+];
+
+/// #107: default text reads stronger than muted, and muted stronger than faint,
+/// each at AA on the app ground, in every built-in palette, style and mode.
+#[test]
+fn the_text_inks_keep_their_order() {
+    let mut out = Vec::new();
+    for (palette_name, palette) in palettes() {
+        for (style_name, style) in styles() {
+            for dark in [false, true] {
+                if INK_ORDER_EXCEPTIONS.contains(&(palette_name, style_name, dark)) {
+                    continue;
+                }
+                let mut theme = if dark { Theme::dark() } else { Theme::light() }.style(style);
+                if let Some(p) = palette.clone() {
+                    theme = theme.palette(p);
+                }
+                let v = vars(&generate_theme_css(&theme));
+                let on_app = |ink: &str| contrast_ratio(&resolve(&v, ink), &resolve(&v, "a"));
+                let (default, muted, faint) = (on_app("k"), on_app("j"), on_app("j2"));
+                if !(default > muted && muted > faint && faint >= MIN_TEXT_CONTRAST) {
+                    out.push(format!(
+                        "{palette_name}/{style_name}/{}: default {default:.2}, muted {muted:.2}, faint {faint:.2}",
+                        if dark { "dark" } else { "light" }
+                    ));
+                }
+            }
+        }
+    }
+    assert!(
+        out.is_empty(),
+        "{} out of order:\n{}",
+        out.len(),
+        out.join("\n")
+    );
+}
+
+/// The exceptions are still needed: once a theme change fixes them, drop them.
+#[test]
+fn the_ink_order_exceptions_are_still_out_of_order() {
+    for &(palette_name, style_name, dark) in INK_ORDER_EXCEPTIONS {
+        let palette = palettes()
+            .into_iter()
+            .find(|(n, _)| *n == palette_name)
+            .unwrap()
+            .1;
+        let style = styles()
+            .into_iter()
+            .find(|(n, _)| *n == style_name)
+            .unwrap()
+            .1;
+        let mut theme = if dark { Theme::dark() } else { Theme::light() }.style(style);
+        if let Some(p) = palette {
+            theme = theme.palette(p);
+        }
+        let v = vars(&generate_theme_css(&theme));
+        let on_app = |ink: &str| contrast_ratio(&resolve(&v, ink), &resolve(&v, "a"));
+        assert!(
+            on_app("k") <= on_app("j") || on_app("j") <= on_app("j2"),
+            "{palette_name}/{style_name} is in order now: drop it from INK_ORDER_EXCEPTIONS"
+        );
+    }
 }
