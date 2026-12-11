@@ -46,6 +46,7 @@ FormField::new()
 
 ## Accessibility
 
-- Associates the label with the input via its id: give the input a stable `.id(..)`, otherwise FormField generates one that changes on every render (and the runtime cannot restore a focused value after a re-render)
-- Help and error texts are not linked with `aria-describedby`, and the error does not set `aria-invalid` on the input ([#87](https://github.com/arte-fact/rwire/issues/87)); set `.invalid(true)` on the input yourself
-- `.required(true)` adds an asterisk to the label only; also set `.required(true)` on the input
+- Associates the label with the input via its id: the input's own `.id(..)`, else `field-<name>` from the input's `.name(..)` (unique within a form), else `field-<label>`. All are stable across renders, so the runtime can restore a focused value. Two fields with the same label and no name (billing and shipping "City") would share an id: give them an explicit `.id(..)` or a name. The slug keeps ASCII letters and digits only; a label with none ("日本語") falls back to a generated id that changes on every render, so give such a field an `.id(..)` or a name
+- The input is `aria-describedby` its help and error texts (`<id>-help`, `<id>-error`)
+- `.error(..)` sets `aria-invalid="true"` on the input
+- `.required(true)` adds an asterisk to the label and `required` to the input

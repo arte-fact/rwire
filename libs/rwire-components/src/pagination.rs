@@ -15,8 +15,41 @@
 
 use rwire::attr_tokens::At;
 use rwire::style_tokens::St;
-use rwire::{el, El, ElementBuilder};
+use rwire::{el, El, ElementBuilder, Ev, HandlerSpec, ItemRef};
 use std::borrow::Cow;
+
+/// One entry of the page list: a page button or an ellipsis.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum PageItem {
+    Page(usize),
+    Gap,
+}
+
+/// The pages to show: all of them when they fit in `max_visible` buttons, else
+/// the first, the last and a window of `max_visible - 2` pages around `current`
+/// (shifted to stay in range), with an ellipsis where pages are left out. The
+/// current page is always shown.
+fn page_items(current: usize, total: usize, max_visible: usize) -> Vec<PageItem> {
+    let max = max_visible.max(3);
+    if total <= max {
+        return (1..=total).map(PageItem::Page).collect();
+    }
+    let window = max - 2;
+    let start = current
+        .saturating_sub((window - 1) / 2)
+        .clamp(2, total - window);
+    let end = start + window - 1;
+    let mut items = vec![PageItem::Page(1)];
+    if start > 2 {
+        items.push(PageItem::Gap);
+    }
+    items.extend((start..=end).map(PageItem::Page));
+    if end < total - 1 {
+        items.push(PageItem::Gap);
+    }
+    items.push(PageItem::Page(total));
+    items
+}
 
 /// Pagination builder.
 #[derive(Clone, Debug)]
@@ -24,6 +57,7 @@ pub struct Pagination {
     current_page: usize,
     total_pages: usize,
     max_visible: usize,
+    on_page: Option<HandlerSpec>,
     extra_class: Option<Cow<'static, str>>,
 }
 
@@ -33,6 +67,7 @@ impl Default for Pagination {
             current_page: 1,
             total_pages: 1,
             max_visible: 5,
+            on_page: None,
             extra_class: None,
         }
     }
@@ -60,6 +95,13 @@ impl Pagination {
     /// Set the maximum number of visible page buttons.
     pub fn max_visible(mut self, max: usize) -> Self {
         self.max_visible = max;
+        self
+    }
+
+    /// The handler a page button sends when clicked: the 1-based page number,
+    /// read with `ctx.item_index()` (Previous and Next send theirs too).
+    pub fn on_page(mut self, handler: HandlerSpec) -> Self {
+        self.on_page = Some(handler);
         self
     }
 
@@ -117,76 +159,54 @@ impl Pagination {
 
         let mut list = el(El::Ul).st(self.compute_tokens());
 
-        // Previous button
-        let has_prev = self.current_page > 1;
-        let prev_btn = Self::build_page_button("Previous", false, !has_prev)
-            .at_str(At::AriaLabel, "Previous page");
-
-        list = list.append([el(El::Li).append([prev_btn])]);
-
-        // Page numbers (simplified: show current, first, last, and neighbors)
-        let current = self.current_page;
+        let current = self.current_page.clamp(1, self.total_pages.max(1));
         let total = self.total_pages;
-
-        if total > 0 {
-            // Always show page 1
-            if current > 2 {
-                let page_btn =
-                    Self::build_page_button("1", false, false).at_str(At::AriaLabel, "Page 1");
-                list = list.append([el(El::Li).append([page_btn])]);
-
-                if current > 3 {
-                    list = list
-                        .append([el(El::Li)
-                            .append([el(El::Span).st([St::TextFaint, St::PSm]).text("...")])]);
-                }
+        let on_page = self.on_page;
+        // A page button sends its 1-based page number (`ctx.item_index()`).
+        let bind = |button: ElementBuilder, page: usize| match &on_page {
+            Some(handler) => {
+                let mut param = Vec::new();
+                ItemRef::<()>::new(page).encode(&mut param);
+                button.on(Ev::Click, handler.clone().with_param_bytes(param))
             }
+            None => button,
+        };
 
-            // Show current page and neighbors
-            for page in 1..=total {
-                if (page == current || (page >= current.saturating_sub(1) && page <= current + 1))
-                    && page > 1
-                    && page < total
-                {
+        let prev = Self::build_page_button("Previous", false, current == 1)
+            .at_str(At::AriaLabel, "Previous page");
+        let prev = if current > 1 {
+            bind(prev, current - 1)
+        } else {
+            prev
+        };
+        list = list.append([el(El::Li).append([prev])]);
+
+        for item in page_items(current, total, self.max_visible) {
+            let li = match item {
+                PageItem::Page(page) => {
                     let is_current = page == current;
-                    let mut page_btn =
-                        Self::build_page_button(&page.to_string(), is_current, false)
-                            .at_str(At::AriaLabel, &format!("Page {}", page));
-
+                    let mut button = Self::build_page_button(&page.to_string(), is_current, false)
+                        .at_str(At::AriaLabel, &format!("Page {page}"));
                     if is_current {
-                        page_btn = page_btn.attr("aria-current", "page");
+                        button = button.at_str(At::AriaCurrent, "page");
                     }
-
-                    list = list.append([el(El::Li).append([page_btn])]);
+                    el(El::Li).append([bind(button, page)])
                 }
-            }
-
-            // Always show last page
-            if total > 1 && current < total - 1 {
-                if current < total - 2 {
-                    list = list
-                        .append([el(El::Li)
-                            .append([el(El::Span).st([St::TextFaint, St::PSm]).text("...")])]);
+                PageItem::Gap => {
+                    el(El::Li).append([el(El::Span).st([St::TextFaint, St::PSm]).text("...")])
                 }
-
-                let is_current = current == total;
-                let mut page_btn = Self::build_page_button(&total.to_string(), is_current, false)
-                    .at_str(At::AriaLabel, &format!("Page {}", total));
-
-                if is_current {
-                    page_btn = page_btn.attr("aria-current", "page");
-                }
-
-                list = list.append([el(El::Li).append([page_btn])]);
-            }
+            };
+            list = list.append([li]);
         }
 
-        // Next button
-        let has_next = self.current_page < self.total_pages;
-        let next_btn =
-            Self::build_page_button("Next", false, !has_next).at_str(At::AriaLabel, "Next page");
-
-        list = list.append([el(El::Li).append([next_btn])]);
+        let next = Self::build_page_button("Next", false, current >= total)
+            .at_str(At::AriaLabel, "Next page");
+        let next = if current < total {
+            bind(next, current + 1)
+        } else {
+            next
+        };
+        list = list.append([el(El::Li).append([next])]);
 
         nav.append([list])
     }

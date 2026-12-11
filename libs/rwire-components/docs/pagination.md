@@ -26,23 +26,30 @@ Pagination::new()
 Pagination::new()
     .current_page(5)     // 1-indexed current page
     .total_pages(20)     // total number of pages
+    .max_visible(7)      // page buttons shown (default 5, at least 3)
+    .on_page(go_to_page_spec()) // each button sends its page
     .build()
 ```
 
-`.max_visible(..)` exists but is not applied yet: the component shows the current page with its
-neighbours, plus the first and last pages when they are not next to it (see Limits).
+When the pages do not fit in `max_visible` buttons, the first and last pages show, with a window
+of `max_visible - 2` pages around the current one and an ellipsis for the pages left out. The
+current page always shows.
 
-## Limits
+## Changing Page
 
-Pagination is display-only today ([#85](https://github.com/arte-fact/rwire/issues/85)): the
-buttons bind no event and there is no page handler. Near the ends, buttons are missing: the
-first page's button only shows from page 3 on, and the last page's only up to two pages before
-it. So on page 1 or the last page the current page has no button, and on page 2 (or the one
-before the last) page 1 (or the last page) has none. For working navigation, render your own links or
-buttons.
+```rust
+#[handler]
+fn go_to_page(state: &mut AppState, ctx: &EventContext) {
+    if let Some(page) = ctx.item_index() {
+        state.page = page; // 1-based
+    }
+}
+```
+
+Previous and Next send the page before and after; they bind nothing when disabled.
 
 ## Accessibility
 
 - Prev/Next buttons are disabled at boundaries
-- Current page is visually highlighted with accent styling (except on the first and last page, which have no button, see Limits)
+- The current page is highlighted with accent styling and carries `aria-current="page"`
 - Page buttons render within a list for screen reader context

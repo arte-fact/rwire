@@ -20,7 +20,7 @@
 //!     .build()
 //! ```
 
-use rwire::attr_tokens::At;
+use rwire::attr_tokens::{At, Av};
 use rwire::style_tokens::St;
 use rwire::{el, El, ElementBuilder};
 use std::borrow::Cow;
@@ -88,11 +88,23 @@ impl FormField {
     pub fn build(self) -> ElementBuilder {
         // ID for input-label association: keep an explicit id on the input (stable
         // across re-renders, so the runtime can restore focus/value), else generate.
+        // Without one, derive it from the input's name (unique within a form),
+        // else from the label: stable across renders. Only a field with none of
+        // them (or no ASCII letter or digit in them) gets a per-render id.
         let field_id = self
             .input
             .as_ref()
             .and_then(|i| i.element_id().map(str::to_string))
+            .or_else(|| {
+                self.input
+                    .as_ref()
+                    .and_then(|i| i.attr_value(At::Name))
+                    .and_then(label_id)
+            })
+            .or_else(|| self.label.as_deref().and_then(label_id))
             .unwrap_or_else(|| rwire::builder::generate_element_id("field_"));
+        let help_id = format!("{field_id}-help");
+        let error_id = format!("{field_id}-error");
 
         let mut container = el(El::Div).st(self.compute_tokens());
 
@@ -120,24 +132,59 @@ impl FormField {
             if input.element_id().is_none() {
                 input = input.at_str(At::Id, &field_id);
             }
+            let described_by: Vec<&str> = [
+                self.help.as_ref().map(|_| help_id.as_str()),
+                self.error.as_ref().map(|_| error_id.as_str()),
+            ]
+            .into_iter()
+            .flatten()
+            .collect();
+            if !described_by.is_empty() && !input.has_attr(At::AriaDescribedby) {
+                input = input.at_str(At::AriaDescribedby, &described_by.join(" "));
+            }
+            if self.error.is_some() && !input.has_attr(At::AriaInvalid) {
+                input = input.at(At::AriaInvalid, Av::True);
+            }
+            if self.required && !input.has_attr(At::Required) {
+                input = input.bool_attr(At::Required);
+            }
             container = container.append([input]);
         }
 
         // Add help text if provided
         if let Some(help_text) = self.help {
-            container =
-                container.append([el(El::Div).st([St::TextXs, St::TextMuted]).text(&help_text)]);
+            container = container.append([el(El::Div)
+                .st([St::TextXs, St::TextMuted])
+                .at_str(At::Id, &help_id)
+                .text(&help_text)]);
         }
 
         // Add error message if provided
         if let Some(error_text) = self.error {
             container = container.append([el(El::Div)
                 .st([St::TextXs, St::TextError])
+                .at_str(At::Id, &error_id)
                 .text(&error_text)]);
         }
 
         container
     }
+}
+
+/// `field-<slug>` of a name or label: lowercase ASCII letters and digits, runs
+/// of anything else become one `-`. `None` when nothing is left (a label with
+/// no ASCII letter or digit).
+fn label_id(label: &str) -> Option<String> {
+    let mut slug = String::new();
+    for c in label.chars() {
+        if c.is_ascii_alphanumeric() {
+            slug.push(c.to_ascii_lowercase());
+        } else if !slug.is_empty() && !slug.ends_with('-') {
+            slug.push('-');
+        }
+    }
+    let slug = slug.trim_end_matches('-');
+    (!slug.is_empty()).then(|| format!("field-{slug}"))
 }
 
 #[cfg(test)]

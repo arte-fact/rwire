@@ -12,9 +12,11 @@
 //! CopyButton::new("npm install rwire").build()
 //! ```
 
+use rwire::attr_tokens::{At, Av};
 use rwire::icons::{icon_sized, Icon};
 use rwire::style_tokens::St;
 use rwire::{el, El, ElementBuilder, Ev, Target};
+use std::borrow::Cow;
 
 /// Client-side target for copy feedback state.
 #[derive(Target)]
@@ -23,6 +25,7 @@ struct CopyFeedback;
 /// Copy button builder.
 pub struct CopyButton {
     text: String,
+    label: Cow<'static, str>,
 }
 
 #[rwire::component]
@@ -31,12 +34,23 @@ impl CopyButton {
     pub fn new(text: &str) -> Self {
         Self {
             text: text.to_string(),
+            label: Cow::Borrowed("Copy"),
         }
+    }
+
+    /// The button's accessible name and tooltip (default `"Copy"`): the
+    /// button shows only an icon.
+    pub fn label(mut self, label: impl Into<Cow<'static, str>>) -> Self {
+        self.label = label.into();
+        self
     }
 
     /// Build the copy button into an ElementBuilder.
     pub fn build(self) -> ElementBuilder {
         el(El::Button)
+            .at(At::Type, Av::Button)
+            .at_str(At::AriaLabel, &self.label)
+            .at_str(At::Title, &self.label)
             .data("copy", &self.text)
             .st([
                 St::DisplayInlineFlex,

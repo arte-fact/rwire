@@ -2162,22 +2162,38 @@ fn login_capsule_config(
 /// Vendored lazy runtime extensions, served at `/_rw/ext/{name}.js` and
 /// dynamic-imported by the core loader on a MOD_DEF hint. Same single-binary
 /// vendoring as the core runtime artifact; `npm run sync` is the write path.
-const EXT_VIM_JS: &str = include_str!("../assets/ext/vim.min.js");
+/// A vendored extension module and its gzipped copy, built on first request.
+struct CoreExt {
+    body: &'static str,
+    packed: std::sync::OnceLock<Option<Vec<u8>>>,
+}
+
+static EXT_VIM: CoreExt = CoreExt {
+    body: include_str!("../assets/ext/vim.min.js"),
+    packed: std::sync::OnceLock::new(),
+};
+static EXT_A11Y: CoreExt = CoreExt {
+    body: include_str!("../assets/ext/a11y.min.js"),
+    packed: std::sync::OnceLock::new(),
+};
 
 async fn serve_ext_module(
     stream: TcpStream,
-    body: &'static str,
+    module: &'static CoreExt,
     gzip: bool,
 ) -> std::io::Result<()> {
-    // The bundled modules are gzipped once, on first request.
-    static PACKED: std::sync::OnceLock<Option<Vec<u8>>> = std::sync::OnceLock::new();
+    // Each bundled module is gzipped once, on its first request.
     let packed = gzip
-        .then(|| PACKED.get_or_init(|| crate::compress::gzip(EXT_VIM_JS.as_bytes())))
+        .then(|| {
+            module
+                .packed
+                .get_or_init(|| crate::compress::gzip(module.body.as_bytes()))
+        })
         .and_then(Option::as_deref);
     crate::health::serve_static_encoded(
         stream,
         "text/javascript; charset=utf-8",
-        packed.unwrap_or(body.as_bytes()),
+        packed.unwrap_or(module.body.as_bytes()),
         "no-cache",
         packed.is_some(),
         true,
@@ -2290,11 +2306,16 @@ async fn handle_client<F>(
     if peek_str.starts_with("GET ") {
         let (_, path) = request_line(&peek_str);
         let bare = path.split('?').next().unwrap_or(path);
-        if bare == "/_rw/ext/vim.js" {
+        let core_ext = match bare {
+            "/_rw/ext/vim.js" => Some(&EXT_VIM),
+            "/_rw/ext/a11y.js" => Some(&EXT_A11Y),
+            _ => None,
+        };
+        if let Some(module) = core_ext {
             let mut drain = vec![0u8; n];
             let _ = stream.read_exact(&mut drain).await;
             let gzip = crate::compress::accepts_gzip(&peek_str);
-            if let Err(e) = serve_ext_module(stream, EXT_VIM_JS, gzip).await {
+            if let Err(e) = serve_ext_module(stream, module, gzip).await {
                 eprintln!("[{}] ext module error: {}", peer_addr, e);
             }
             return;

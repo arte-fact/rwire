@@ -279,6 +279,24 @@ async fn text_responses_are_gzipped_when_accepted() {
     let plain_vim = get(19188, "/_rw/ext/vim.js", "").await;
     assert_eq!(gunzip(body(&vim)), body(&plain_vim));
 
+    // The a11y extension (keyboard patterns of the components) is served the same way.
+    let a11y = get(19188, "/_rw/ext/a11y.js", "").await;
+    assert!(
+        String::from_utf8_lossy(body(&a11y)).contains("__rwA11y"),
+        "the a11y module is served"
+    );
+    // Gzipped too, and as itself: each module has its own compressed copy.
+    let a11y_gz = get(19188, "/_rw/ext/a11y.js", GZIP).await;
+    assert_eq!(
+        header(&a11y_gz, "content-encoding").as_deref(),
+        Some("gzip")
+    );
+    assert_eq!(
+        gunzip(body(&a11y_gz)),
+        body(&a11y),
+        "gzip serves the a11y module"
+    );
+
     let miss = get(19188, "/nope", GZIP).await;
     assert_eq!(header(&miss, "content-encoding"), None);
 }
