@@ -8,7 +8,7 @@ Step 1 (empty the PR queue) is done. rwire is feature-frozen: it only takes chan
 
 ## Main
 
-Upstream (GitHub) main is **c541b88**; CI green on that commit (`rust` and `runtime`
+Upstream (GitHub) main is **724d2ef**; CI green on that commit (`rust` and `runtime`
 check runs: success). Merged since 107d9cd:
 
 - #49 — this status at 107d9cd, the owner's standing directives.
@@ -33,6 +33,22 @@ check runs: success). Merged since 107d9cd:
 - #111 — `Router` + `outlet()` recommended, `on_route` the exception (#100).
 - #112 — a size budget for the default capsule (#101).
 - #113 — rwire.dev in Nord; the public headers keep only the mode toggle (part of #83).
+- #114 — the skill names both `no_free_css` guards and the current counts (#74).
+- #115 — the API/DX/UX audit doc (#76); its tickets are #92–#101.
+- #116 — this status at c541b88.
+- #117 — website content: measured figures, a compiled sample, working install (part of #82).
+- #118 — design-system home: 65 components and 5 guides, a guide marker (part of #82).
+- #119, #120 — docs 03, 04 and 05 match the code (part of #82).
+- #121 — destructive text, the focus ring and links reach AA everywhere.
+- #122 — docs 01–02 and the docs shell match the code (part of #82).
+- #123 — the component pages match the components (part of #82).
+- #124 — the examples gallery lists all 11 examples (part of #82).
+- #125 — form fields have a 3:1 border; toggles show the invalid state.
+- #126 — page title, lang and meta description on the four sites (part of #83).
+- #127 — every design-system snippet compiles; `TextareaSize` exported (part of #82 and #90).
+- #129 — `multi_state_pattern` takes a free port, not 19201 (test only).
+
+The #82 content audit is closed: every copy fix is merged (#117–#124, #127).
 
 Merged before 107d9cd:
 
@@ -54,32 +70,26 @@ Up to four at a time. Each description carries a "Merge order" line.
 
 | PR | Ticket | Subject | Merge order |
 |---|---|---|---|
-| #114 | #74 | where the `no_free_css` guard runs, and the current counts in the skill | independent |
-| #115 | #76 | the API/DX/UX audit doc | independent |
-| #116 | — | this status update | independent |
-| (being opened) | #82 | website content fixes (design) | see its description |
+| #128 | #79 | the `sites` deploy becomes automatic (tip-of-`main` guard); DNS before the router. **Held:** a site change can go undeployed when a non-site merge lands during its build; waiting for the infra team (always build and deploy on `main`, or a site-path diff guard; `git` in the `docker:cli` image) | independent |
+| this one | — | this status update | independent |
 
 ## Queue (branches ready, PR opened as a slot frees)
 
-In this order:
-
-1. #82 docs copy fixes, one PR each: docs 03 (components pages), docs 04–05 (theming and
-   advanced), the component pages (`libs/rwire-components/docs`), and the examples gallery.
-   Docs 01–02 + docs shell + README, the website and the design-system counts are the design
-   teammate's.
+Empty. Design: proposal P3 of #83 is being reworked at the owner's request (harmonise the
+four sites).
 
 ## Deploy
 
 rwire.dev is live. The four sites deploy from the newest main commit whose pipeline is green
-(#53, #56).
+(#53, #56); `sites` is still a manual job until #128 (#79) lands.
 
 ## Waiting for the owner
 
 - #57 — publish rwire 0.1 on crates.io and announce.
 - Code gaps found by the #82 content audit: #85 (Tabs and Pagination bind no events), #86
   (overlays: no Escape, no focus trap), #87 (FormField ARIA), #88 (accessible names), #89
-  (`idle_timeout` / `state_memory_limit` never enforced), #90 (auth cookie `Secure`,
-  `TextareaSize` export).
+  (`idle_timeout` / `state_memory_limit` never enforced), #90 (auth cookie `Secure`; its
+  `TextareaSize` part landed in #127).
 - API changes from the #76 audit, beyond the freeze: #93 (persistence by derive), #92 (handlers
   read the connection's own state), #96 (one form system), #97 (typed app configuration), #98
   (shared site chrome).
@@ -98,7 +108,7 @@ rwire.dev is live. The four sites deploy from the newest main commit whose pipel
    every change against them, and open update MRs or issues in each after a release.
 3. **Continuous deployment** of the rwire sites to raptors (#47).
 
-## Waiting branches (no PR; 1 to 5 unique commits each, 256 commits behind main)
+## Waiting branches (no PR; 1 to 5 unique commits each)
 
 Triaged at 84e2256; re-check (merge-tree) before reviving. None of their content is
 on main; none is deleted. Verdicts are measured against the feature freeze (provisional,
