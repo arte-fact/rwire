@@ -28,23 +28,24 @@ check runs: success). Merged by the owner since the last status:
 This status update (`docs/etat-directives`, closes #48) only. The queue is otherwise empty;
 one open PR at a time.
 
-## Standing directives (Benoît, 2026-12-11)
+## Standing directives (the owner, 2026-12-11)
 
 1. **Idle-time backlog**, when the queue is empty:
    - docs cleanup: superseded docs move to an archive folder with a one-line reason; nothing
      is deleted;
    - guidelines conformance audit of the apps and sites;
    - API/DX/UX audit against the original vision: a short doc, and each optimisation it
-     finds becomes a ticket for Benoît.
+     finds becomes a ticket for the owner.
 2. **Downstream projects** (#46): keep an inventory of the projects that use rwire, check
    every change against them, and open update MRs or issues in each after a release.
 3. **Continuous deployment** of the rwire sites to raptors (#47).
 
 ## Waiting branches (no PR; 1 to 5 unique commits each, 162 commits behind main)
 
-Triaged against 84e2256 (#41 and #42 since then touch only the theme): none of their
-content is on main; none is deleted. Verdicts are measured against the feature freeze
-(provisional, set by the coordinator). Merge results come from `git merge-tree` and
+Triaged against 84e2256. Merged since then: #41 and #42 (theme), #43 (ETAT) and #45
+(rwire-audio); none of them touches the waiting branches' files. None of their content is
+on main; none is deleted. Verdicts are measured against the feature freeze (provisional,
+set by the coordinator). Merge results come from `git merge-tree` and
 throwaway merges, not real rebases.
 
 Keep; rebase when the front needs it:
