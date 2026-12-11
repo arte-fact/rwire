@@ -944,7 +944,7 @@ fn root_block(theme: &Theme, is_dark: bool) -> String {
     muted_text(&mut css, is_dark);
     focus_ring(&mut css, is_dark);
     field_border(&mut css, &rp, is_dark);
-    field_invalid_border(&mut css, &rp, is_dark);
+    field_invalid_border(&mut css, is_dark);
 
     // --- Q-vars (theme-style hooks for non-color customization) ---
     (theme.style.q_css)(&mut css, is_dark);
@@ -1502,19 +1502,21 @@ fn field_border(css: &mut String, rp: &ResolvedPalette, is_dark: bool) {
 }
 
 /// The border of an invalid field (`--qb`, `St::BorderFieldInvalid`). Light mode:
-/// the error ink (`--q3`). Dark mode: the first step of the palette's own red scale,
-/// from the brand step up, that reaches [`MIN_UI_CONTRAST`] on the grounds a field
-/// sits on, so it stays a saturated red rather than the pale text ink (a mix
-/// toward white only if no step does). Called after the subtle pairs (which set
-/// `--q3`).
-fn field_invalid_border(css: &mut String, rp: &ResolvedPalette, is_dark: bool) {
-    use crate::tokens::palette::css_color_to_hex as hex;
+/// the error ink (`--q3`). Dark mode: the palette's error red (`--q`) lightened in
+/// Oklch, its hue and chroma kept, only as far as [`MIN_UI_CONTRAST`] needs on the
+/// grounds a field sits on: a clear red, not the paler 4.5:1 text ink. Called after
+/// the subtle pairs (which set `--q3`).
+fn field_invalid_border(css: &mut String, is_dark: bool) {
+    use crate::tokens::palette::{css_color_to_hex as hex, oklch_to_hex, parse_to_oklch};
     if !is_dark {
         if let Some(ink) = declared_color(css, "q3") {
             css_var(css, "qb", &ink);
         }
         return;
     }
+    let Some(red) = declared_color(css, "q") else {
+        return;
+    };
     let grounds: Vec<String> = ["a", "b", "r", "t"]
         .iter()
         .filter_map(|n| declared_color(css, n))
@@ -1525,12 +1527,11 @@ fn field_invalid_border(css: &mut String, rp: &ResolvedPalette, is_dark: bool) {
             .iter()
             .all(|g| contrast_ratio(c, g) >= MIN_UI_CONTRAST)
     };
-    let steps: Vec<String> = (0..=8).rev().map(|i| hex(&rp.red[i])).collect();
-    let border = steps
-        .iter()
-        .find(|c| visible(c))
-        .cloned()
-        .unwrap_or_else(|| nearest_reaching(&steps[0], "#ffffff", &grounds, MIN_UI_CONTRAST));
+    let (l, c, h) = parse_to_oklch(&red);
+    let border = (0..=200)
+        .map(|i| oklch_to_hex((l + i as f32 * 0.0025).min(1.0), c, h))
+        .find(visible)
+        .unwrap_or_else(|| nearest_reaching(&hex(&red), "#ffffff", &grounds, MIN_UI_CONTRAST));
     css_var(css, "qb", &border);
 }
 
