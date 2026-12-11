@@ -139,11 +139,11 @@ impl Breadcrumb {
                     }
                     li = li.append([anchor]);
                 } else {
-                    li = li.append([el(El::Span).st([St::TextMedium]).text(&item.label)]);
+                    li = li.append([el(El::Span).st([St::TextMuted]).text(&item.label)]);
                 }
             } else {
                 // No link, just text
-                li = li.append([el(El::Span).st([St::TextMedium]).text(&item.label)]);
+                li = li.append([el(El::Span).st([St::TextMuted]).text(&item.label)]);
             }
 
             ol = ol.append([li]);

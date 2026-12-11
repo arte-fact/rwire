@@ -14,7 +14,7 @@ use std::borrow::Cow;
 
 use rwire::icons::{icon_sized, Icon};
 use rwire::style_tokens::St;
-use rwire::{el, El, ElementBuilder, Ev, Target};
+use rwire::{el, At, Av, El, ElementBuilder, Ev, Target};
 
 use crate::highlight::{highlight, Token, TokenKind};
 
@@ -28,12 +28,16 @@ struct CopiedCode;
 pub struct CodeLabels {
     /// The copy button's accessible name and tooltip.
     pub copy: Cow<'static, str>,
+    /// The code block's accessible name, followed by the language in
+    /// parentheses when there is one (`Code (rust)`).
+    pub code: Cow<'static, str>,
 }
 
 impl Default for CodeLabels {
     fn default() -> Self {
         Self {
             copy: "Copy code".into(),
+            code: "Code".into(),
         }
     }
 }
@@ -92,8 +96,17 @@ pub fn highlight_code_with(code: &str, lang: Option<&str>, labels: &CodeLabels) 
     };
     // The code area itself: no chrome of its own, the card around it carries
     // the ground, the rounding and the border.
+    // A named region the keyboard can reach: the block scrolls horizontally
+    // (#63 item 8).
+    let name = match lang.filter(|l| !l.is_empty()) {
+        Some(lang) => format!("{} ({lang})", labels.code),
+        None => labels.code.to_string(),
+    };
     let pre = el(El::Pre)
         .st([St::OverflowXAuto, St::PMd, St::M0, St::BgCode])
+        .at_str(At::Role, "region")
+        .at(At::Tabindex, Av::Zero)
+        .at_str(At::AriaLabel, &name)
         .append([code_el]);
     // Header strip: the language (uppercase, muted) and the copy button.
     let mut head = el(El::Div).st([
@@ -198,6 +211,20 @@ pub fn highlight_lines(code: &str, lang: Option<&str>) -> Vec<ElementBuilder> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// #63 item 8: a highlighted block is a named region that the keyboard
+    /// can reach (it scrolls horizontally).
+    #[test]
+    fn a_highlighted_block_is_a_labelled_focusable_region() {
+        let html = highlight_code("let x = 1;", Some("rust")).to_static_html();
+        let pre = html
+            .find("<pre")
+            .map(|at| &html[at..at + html[at..].find('>').unwrap_or(0)])
+            .unwrap_or("");
+        assert!(pre.contains(" role=\"region\""), "{pre}");
+        assert!(pre.contains(" tabindex=\"0\""), "{pre}");
+        assert!(pre.contains(" aria-label=\"Code (rust)\""), "{pre}");
+    }
 
     #[test]
     fn renders_for_known_unknown_and_no_language() {

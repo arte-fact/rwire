@@ -7,15 +7,33 @@ use super::{App, EventContext, FlagEntry, LlmNode, handler};
 
 use crate::ui::CUSTOM;
 
+/// Marker type of a flag row's composite item ref: the packed value is not a
+/// position in any single list, so it cannot be read back as an
+/// `ItemRef<LlmNode>` by mistake.
+pub struct FlagRow;
+
 /// Stride for packing a `(node_index, row_index)` pair into the single varint
 /// an [`rwire::ItemRef`] carries. Change/input events (unlike clicks) don't send
-/// the element dataset, so the row index must ride in the `on_ref` param bytes —
-/// which `EventContext::item_index` decodes — alongside the node index.
+/// the element dataset, so the row index must ride in the `on_ref` param bytes
+/// alongside the node index.
+///
+/// Bounds: row indices stay below 4096 (the stride), and the packed value must
+/// fit rwire's 3-byte varint, at most `VARINT_MAX` = 4,210,815
+/// (`libs/rwire/src/protocol/varint.rs`): node indices below 1028.
 pub const FLAG_STRIDE: usize = 4096;
 
 /// Build the composite `ItemRef` for a flag row's change/input handlers.
-pub fn flag_ref(node_index: usize, row_index: usize) -> rwire::ItemRef<LlmNode> {
-    rwire::ItemRef::new(node_index * FLAG_STRIDE + row_index)
+pub fn flag_ref(node_index: usize, row_index: usize) -> rwire::ItemRef<FlagRow> {
+    debug_assert!(
+        row_index < FLAG_STRIDE,
+        "flag row {row_index} >= FLAG_STRIDE"
+    );
+    let packed = node_index * FLAG_STRIDE + row_index;
+    debug_assert!(
+        packed <= rwire::protocol::varint::VARINT_MAX as usize,
+        "node {node_index} does not fit the 3-byte varint"
+    );
+    rwire::ItemRef::new(packed)
 }
 
 /// Split a packed composite index into `(node_index, row_index)`.
@@ -23,16 +41,16 @@ pub const fn unpack_flag(packed: usize) -> (usize, usize) {
     (packed / FLAG_STRIDE, packed % FLAG_STRIDE)
 }
 
-/// Decode `(node_index, row_index)` from a composite handler param.
+/// Decode `(node_index, row_index)` from a flag row's composite handler param.
 pub fn flag_loc(ctx: &EventContext) -> Option<(usize, usize)> {
-    Some(unpack_flag(ctx.item_index()?))
+    Some(unpack_flag(ctx.item_ref::<FlagRow>()?.index()))
 }
 
 /// Append a blank flag row to a node.
 #[handler]
 pub fn add_flag(app: &mut App, ctx: &EventContext) {
-    if let Some(idx) = ctx.item_index()
-        && let Some(node) = app.nodes.get_mut(idx)
+    if let Some(node_ref) = ctx.item_ref::<LlmNode>()
+        && let Some(node) = node_ref.get_mut(&mut app.nodes)
     {
         node.flags.push(FlagEntry::default());
     }
@@ -128,6 +146,14 @@ pub fn set_value_text(app: &mut App, ctx: &EventContext) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_flag_ref_round_trips_through_an_event() {
+        let mut bytes = Vec::new();
+        flag_ref(3, 17).encode(&mut bytes);
+        let ctx = EventContext::new_with_params(Vec::new(), bytes);
+        assert_eq!(flag_loc(&ctx), Some((3, 17)));
+    }
 
     #[test]
     fn flag_ref_round_trips_node_and_row() {
