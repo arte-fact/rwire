@@ -113,8 +113,11 @@ impl Radio {
             St::FlexShrink0,
             St::AppearanceNone,
         ];
+        // The field border before the invalid colour: a later token that covers an
+        // earlier one entirely drops it.
+        tokens.extend([St::Border2, St::BorderField]);
         if self.invalid {
-            tokens.push(St::BorderRed8);
+            tokens.push(St::BorderFieldInvalid);
         }
         tokens
     }
@@ -131,7 +134,7 @@ impl Radio {
         });
 
         let mut tokens = self.compute_tokens();
-        tokens.extend([St::W1rem, St::H1rem, St::Border2Default]);
+        tokens.extend([St::W1rem, St::H1rem]);
         let mut input = el(El::Input)
             .st(tokens)
             .hover([St::BorderEmphasis])
@@ -229,7 +232,7 @@ mod tests {
     fn test_radio_invalid_tokens() {
         let radio = Radio::new().invalid(true);
         let tokens = radio.compute_tokens();
-        assert!(tokens.contains(&St::BorderRed8));
+        assert!(tokens.contains(&St::BorderFieldInvalid));
     }
 
     #[test]
@@ -237,5 +240,13 @@ mod tests {
         let radio = Radio::new().disabled(true).build();
         let groups = radio.get_pseudo_groups();
         assert!(!groups.is_empty());
+    }
+
+    #[test]
+    fn an_invalid_radio_keeps_its_invalid_border_colour() {
+        let built = Radio::new().invalid(true).build();
+        let utils = built.get_style_utils();
+        assert!(utils.contains(&St::BorderFieldInvalid.as_u16()));
+        assert!(utils.contains(&St::BorderField.as_u16()));
     }
 }

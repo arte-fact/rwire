@@ -190,7 +190,8 @@ impl Textarea {
             St::LeadingNormal,
             St::TextHigh,
             St::BgApp,
-            St::BorderDefault,
+            St::BorderField,
+            St::BorderWTheme,
             St::RoundedMd,
             St::TransitionColors,
         ];
@@ -208,7 +209,7 @@ impl Textarea {
         }
 
         if self.invalid {
-            tokens.push(St::BorderRed8);
+            tokens.push(St::BorderFieldInvalid);
         }
 
         tokens
@@ -326,7 +327,7 @@ mod tests {
         assert!(tokens.contains(&St::DisplayBlock));
         assert!(tokens.contains(&St::WFull));
         assert!(tokens.contains(&St::BgApp));
-        assert!(tokens.contains(&St::BorderDefault));
+        assert!(tokens.contains(&St::BorderField));
     }
 
     #[test]
@@ -349,7 +350,7 @@ mod tests {
     fn test_textarea_invalid_tokens() {
         let textarea = Textarea::new().invalid(true);
         let tokens = textarea.compute_tokens();
-        assert!(tokens.contains(&St::BorderRed8));
+        assert!(tokens.contains(&St::BorderFieldInvalid));
     }
 
     #[test]

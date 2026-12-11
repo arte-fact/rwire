@@ -943,6 +943,7 @@ fn root_block(theme: &Theme, is_dark: bool) -> String {
     readable_on_fill(&mut css, &rp, ["G", "F", "H"]);
     muted_text(&mut css, is_dark);
     focus_ring(&mut css, is_dark);
+    field_border(&mut css, &rp, is_dark);
 
     // --- Q-vars (theme-style hooks for non-color customization) ---
     (theme.style.q_css)(&mut css, is_dark);
@@ -1472,6 +1473,31 @@ fn muted_text(css: &mut String, is_dark: bool) {
     if readable != given {
         css_var(css, "j", &readable);
     }
+}
+
+/// The resting border of a form field (`--hf`, `St::BorderField`): the default
+/// border (`--h`, or the palette's border step when a style sets `--h` to no plain
+/// colour) darkened (light mode) or lightened (dark mode) until it reaches
+/// [`MIN_UI_CONTRAST`] on the grounds a field sits on (app, subtle, surface,
+/// raised surface). Decorative borders keep `--h`. Called after the style.
+fn field_border(css: &mut String, rp: &ResolvedPalette, is_dark: bool) {
+    use crate::tokens::palette::css_color_to_hex as hex;
+    // A style may set `--h` to something other than a colour; then start from the
+    // palette's own border step.
+    let border = declared_color(css, "h")
+        .map(|c| hex(&c))
+        .unwrap_or_else(|| hex(&rp.neutral[if is_dark { 5 } else { 6 }]));
+    let grounds: Vec<String> = ["a", "b", "r", "t"]
+        .iter()
+        .filter_map(|n| declared_color(css, n))
+        .map(|c| hex(&c))
+        .collect();
+    let toward = if is_dark { "#ffffff" } else { "#000000" };
+    css_var(
+        css,
+        "hf",
+        &nearest_reaching(&border, toward, &grounds, MIN_UI_CONTRAST),
+    );
 }
 
 /// How strongly the brand step tints the app background for the dark accent

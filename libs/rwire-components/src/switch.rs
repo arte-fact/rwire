@@ -108,8 +108,11 @@ impl Switch {
             St::FlexShrink0,
             St::AppearanceNone,
         ];
+        // The field border before the invalid colour: a later token that covers an
+        // earlier one entirely drops it.
+        tokens.extend([St::Border2, St::BorderField]);
         if self.invalid {
-            tokens.push(St::BorderRed8);
+            tokens.push(St::BorderFieldInvalid);
         }
         tokens
     }
@@ -126,7 +129,7 @@ impl Switch {
         });
 
         let mut tokens = self.compute_tokens();
-        tokens.extend([St::W2_5rem, St::H1_25rem, St::Border2Default]);
+        tokens.extend([St::W2_5rem, St::H1_25rem]);
         let mut input = el(El::Input)
             .st(tokens)
             .after([
@@ -239,7 +242,7 @@ mod tests {
     fn test_switch_invalid_tokens() {
         let sw = Switch::new().invalid(true);
         let tokens = sw.compute_tokens();
-        assert!(tokens.contains(&St::BorderRed8));
+        assert!(tokens.contains(&St::BorderFieldInvalid));
     }
 
     #[test]
@@ -247,5 +250,13 @@ mod tests {
         let sw = Switch::new().disabled(true).build();
         let groups = sw.get_pseudo_groups();
         assert!(!groups.is_empty());
+    }
+
+    #[test]
+    fn an_invalid_switch_keeps_its_invalid_border_colour() {
+        let built = Switch::new().invalid(true).build();
+        let utils = built.get_style_utils();
+        assert!(utils.contains(&St::BorderFieldInvalid.as_u16()));
+        assert!(utils.contains(&St::BorderField.as_u16()));
     }
 }
