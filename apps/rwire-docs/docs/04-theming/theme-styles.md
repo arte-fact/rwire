@@ -1,6 +1,6 @@
 ---
 title: Theme Styles
-description: Soft, Solid, Brutalist, Minimal, Glass, and Neon presets
+description: Soft, Flat, Solid, Brutalist, Minimal, Glass, Neon, Cloth and Studio presets
 order: 4
 ---
 # Theme Styles
@@ -8,8 +8,8 @@ order: 4
 Theme styles control the *feel* of your application -- solid vs subtle buttons, sharp vs rounded
 corners, heavy vs invisible borders -- without changing individual components.
 
-`ThemeStyle` is a struct (a small bundle of CSS-remapping callbacks). The core crate ships one
-built-in, `ThemeStyle::soft()`, which is also the **default**. Additional presets live in the
+`ThemeStyle` is a struct (a small bundle of CSS-remapping callbacks). The core crate ships two
+built-ins, `ThemeStyle::soft()`, which is also the **default**, and `ThemeStyle::flat()`. Additional presets live in the
 `rwire-themes` crate:
 
 ```rust
@@ -25,11 +25,14 @@ let theme = Theme::light().style(styles::brutalist());  // from rwire-themes
 | Preset | Where | Feel |
 |--------|-------|------|
 | `ThemeStyle::soft()` | core (default) | Tinted backgrounds instead of solid fills; softened borders |
+| `ThemeStyle::flat()` | core | The terminal look: soft's hairlines and flat surfaces with a monospace UI font (pair with `RadiusScale::None`) |
 | `styles::solid()` | rwire-themes | Solid accent fills, medium radius, subtle shadows (the classic look) |
 | `styles::brutalist()` | rwire-themes | Sharp corners, heavy near-black borders, high contrast |
 | `styles::minimal()` | rwire-themes | Near-invisible borders, relies on typography for structure |
 | `styles::glass()` | rwire-themes | Translucent, blurred surfaces |
 | `styles::neon()` | rwire-themes | Saturated accents and glow |
+| `styles::cloth()` | rwire-themes | Gold hairlines on dark cloth, a serif body and a display face (pair with `palettes::cloth()`) |
+| `styles::studio()` | rwire-themes | Stepped surfaces, fine hairlines, one soft shadow for what floats, 8/10/14px radii |
 
 `styles::ALL` is a slice of all `rwire-themes` preset constructors, handy for building a switcher.
 

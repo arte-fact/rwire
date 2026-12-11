@@ -25,6 +25,7 @@ members = [
     "examples/async-action",
     "examples/push",
     "examples/audio",
+    "bench/conn-memory",
 ]
 resolver = "2"
 

@@ -147,10 +147,10 @@ An element can use both targets and selectors, and mix them with regular styles,
 
 ```rust
 el(El::Div)
-    .st([St::DisplayNone, St::BgSurface, St::P4, St::RoundedMd])
+    .st([St::DisplayNone, St::BgSurface, St::PMd, St::RoundedMd])
     .when::<ModalOpen>(St::DisplayFlex)
-    .hover([St::BgSurfaceHover])
-    .sm([St::P6])
+    .hover([St::BgHover])
+    .sm([St::PLg])
 ```
 
 ## Use Cases
@@ -173,6 +173,7 @@ Client actions compile down to binary opcodes that the JS runtime processes at p
 1. `INIT_TARGET` / `INIT_SELECTOR` -- set default values
 2. `BIND_TARGET` / `BIND_SELECTOR` -- register which elements gain/lose which CSS classes
 3. `BIND_TOGGLE` / `BIND_SELECT` -- attach event listeners that update state and re-apply classes
-4. `BIND_TOGGLE_TIMED` -- like toggle, but schedules a revert after a timeout
+4. `BIND_TIMED_TOGGLE` -- like toggle, but schedules a revert after a timeout
+5. `AUTO_TOGGLE` -- sets a target on its own after a delay (`.auto_toggle::<T>(ms)`), with no event
 
-The JS runtime is ~250 bytes, tree-shaken out entirely when no targets or selectors are used.
+The runtime support for these opcodes is part of the core runtime and always ships with it.

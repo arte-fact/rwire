@@ -6,10 +6,10 @@
 use rwire::capsule_gen::{CapsuleConfig, FontFace};
 use rwire::icons::{icon, Icon};
 use rwire::style_tokens::St;
-use rwire::theme::{Theme, ThemeStyle};
+use rwire::theme::Theme;
 use rwire::{el, handler, renderer, theme, At, Av, El, ElementBuilder, Server};
 use rwire_components::*;
-use rwire_themes::{palettes, styles};
+use rwire_themes::palettes;
 
 // ============================================================================
 // Configuration
@@ -30,9 +30,9 @@ impl Config {
     fn from_env() -> Self {
         Self {
             bind_addr: env_or("BIND_ADDR", "0.0.0.0:9000"),
-            docs_url: env_or("DOCS_URL", "http://0.0.0.0:9001"),
-            design_system_url: env_or("DESIGN_SYSTEM_URL", "http://0.0.0.0:9002"),
-            examples_url: env_or("EXAMPLES_URL", "http://0.0.0.0:9003"),
+            docs_url: env_or("DOCS_URL", "http://127.0.0.1:9001"),
+            design_system_url: env_or("DESIGN_SYSTEM_URL", "http://127.0.0.1:9002"),
+            examples_url: env_or("EXAMPLES_URL", "http://127.0.0.1:9003"),
         }
     }
 }
@@ -60,7 +60,7 @@ fn examples_url() -> &'static str {
 
 #[theme]
 fn site_theme() -> Theme {
-    Theme::default().accent("#5e81ac")
+    Theme::default().palette(palettes::nord())
 }
 
 #[tokio::main]
@@ -161,10 +161,6 @@ fn build_header() -> ElementBuilder {
                         .hover([St::TextDefault])
                         .text("Examples"),
                 ]),
-            el(El::Div)
-                .st([St::DisplayNone])
-                .md([St::DisplayFlex])
-                .append([render_style_switcher()]),
             render_theme_toggle(),
         ])
         .build();
@@ -190,26 +186,6 @@ fn render_theme_toggle(theme: &Theme) -> ElementBuilder {
     ThemeToggle::new()
         .mode(theme.mode.into())
         .on_toggle(toggle_theme_spec())
-        .build()
-}
-
-#[renderer]
-fn render_style_switcher(theme: &Theme) -> ElementBuilder {
-    Stack::row()
-        .gap(Gap::Xs)
-        .align(StackAlign::Center)
-        .children([
-            Button::ghost(theme.style.label())
-                .size(ButtonSize::Sm)
-                .on_click(cycle_theme_style_spec()),
-            Button::ghost(if theme.palette_ref().is_some() {
-                "Nord"
-            } else {
-                "Default"
-            })
-            .size(ButtonSize::Sm)
-            .on_click(cycle_palette_spec()),
-        ])
         .build()
 }
 
@@ -269,8 +245,8 @@ fn section_hero() -> ElementBuilder {
                 ])
                 .append([
                     el(El::Span).st([St::TextMuted]).text("$"),
-                    Code::inline("cargo add rwire").build(),
-                    CopyButton::new("cargo add rwire").build(),
+                    Code::inline(INSTALL).build(),
+                    CopyButton::new(INSTALL).build(),
                 ]),
             // CTAs
             Stack::row()
@@ -286,12 +262,15 @@ fn section_hero() -> ElementBuilder {
 
 // -- Section 2: Stats ---------------------------------------------------------
 
+/// rwire is not on crates.io yet: it installs from the repository.
+const INSTALL: &str = "cargo add --git https://github.com/arte-fact/rwire rwire";
+
 fn section_stats() -> ElementBuilder {
     let stats = [
-        ("~17KB", "Client payload (minimal app)"),
+        ("~12KB", "Client, gzipped (runtime + styles)"),
         ("~30 bytes", "Per UI update"),
-        ("50", "Production-ready components"),
-        ("200K+", "Connections per GB RAM"),
+        ("65", "Components + 5 guides"),
+        ("~42KB", "Server memory per connection"),
     ];
 
     el(El::Div)
@@ -322,31 +301,11 @@ fn section_stats() -> ElementBuilder {
 
 // -- Section 3: Code Example --------------------------------------------------
 
+/// The sample is a real program: `sample_counter.rs` is compiled by the test below.
+const COUNTER_SAMPLE: &str = include_str!("sample_counter.rs");
+
 fn section_code_example() -> ElementBuilder {
-    let code = r#"use rwire_components::*;
-use rwire::{el, handler, renderer, El, Server, State};
-
-#[derive(State, Default)]
-#[storage(memory)]
-struct Counter { count: i32 }
-
-#[handler]
-fn increment(state: &mut Counter) {
-    state.count += 1;
-}
-
-#[renderer]
-fn render_count(state: &Counter) -> ElementBuilder {
-    Text::heading1(state.count.to_string()).build()
-}
-
-#[tokio::main]
-async fn main() -> Result<(), Box<dyn std::error::Error>> {
-    Server::bind("0.0.0.0:9000")?
-        .root(root)
-        .run()
-        .await
-}"#;
+    let code = COUNTER_SAMPLE;
 
     let annotations = [
         (
@@ -366,7 +325,10 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             // Header
             el(El::H2)
                 .st([St::Text2xl, St::FontSemibold, St::TextCenter, St::MbSm])
-                .text("A complete app in 20 lines"),
+                .text(&format!(
+                    "A complete app in {} lines",
+                    COUNTER_SAMPLE.trim_end().lines().count()
+                )),
             el(El::P)
                 .st([St::TextMuted, St::TextCenter, St::MbLg])
                 .text(
@@ -418,8 +380,8 @@ fn section_features() -> ElementBuilder {
         ),
         (
             Icon::Feather,
-            "~17KB Client",
-            "The whole client \u{2014} runtime plus styles \u{2014} in one small document. Element/event maps and CSS stream lazily over the wire, so you only receive what your app uses.",
+            "~12KB Client",
+            "The whole client \u{2014} runtime plus styles \u{2014} in one small document, about 12KB gzipped. Element/event maps and CSS stream lazily over the wire, so you only receive what your app uses.",
         ),
         (
             Icon::Shield,
@@ -428,12 +390,12 @@ fn section_features() -> ElementBuilder {
         ),
         (
             Icon::Cpu,
-            "Tiny Connections",
-            "Sub-KB per connection: a minimal server held 5,000 live WebSocket connections in under 4 MB of RAM. No GC pauses, no JVM warmup.",
+            "Lean Connections",
+            "About 42KB of server memory per live connection on a minimal app: 5,000 connections fit in about 210MB (measured with bench/conn-memory). No GC pauses, no JVM warmup.",
         ),
         (
             Icon::Palette,
-            "Batteries: 65+ Components",
+            "Batteries: 65 Components",
             "Chat surfaces with seamless history, file trees, a code editor with dirty tracking, streamed content \u{2014} typed, themed, catalogued.",
         ),
         (
@@ -549,7 +511,13 @@ fn section_surfaces() -> ElementBuilder {
                 .text("Application surfaces, built in"),
             el(El::P)
                 .st([St::TextSm, St::TextMuted, St::TextCenter, St::MbLg])
-                .text("These aren't screenshots \u{2014} they're the real components, rendered by the framework this page runs on. Try `cargo run -p chat` and `-p editor` for the live versions."),
+                .append([
+                    el(El::Span).text("These aren't screenshots \u{2014} they're the real components, rendered by the framework this page runs on. For the live versions, run "),
+                    Code::inline("cargo run -p chat").build(),
+                    el(El::Span).text(" and "),
+                    Code::inline("cargo run -p editor").build(),
+                    el(El::Span).text("."),
+                ]),
             el(El::Div)
                 .st([St::DisplayGrid, St::GridCols1, St::GapLg])
                 .md([St::GridCols2])
@@ -580,7 +548,13 @@ fn section_comparison() -> ElementBuilder {
                 .text("Architecture and ballpark sizes; competitor figures are approximate."),
             el(El::Div).st([St::OverflowXAuto]).append([Table::new()
                 .headers(["", "rwire", "LiveView", "Blazor", "htmx"])
-                .row(TableRow::new().cells(["Client runtime", "~17KB", "30KB", "200KB", "14KB"]))
+                .row(TableRow::new().cells([
+                    "Client runtime (gzipped)",
+                    "~8KB",
+                    "~47KB",
+                    "~200KB*",
+                    "~17KB",
+                ]))
                 .row(TableRow::new().cells(["Wire format", "Binary", "JSON", "JSON", "HTML"]))
                 .row(TableRow::new().cells([
                     "Update cost",
@@ -591,7 +565,7 @@ fn section_comparison() -> ElementBuilder {
                 ]))
                 .row(TableRow::new().cells([
                     "Memory/conn",
-                    "2\u{2013}5KB",
+                    "~42KB",
                     "5\u{2013}50KB",
                     "250KB",
                     "N/A",
@@ -599,6 +573,9 @@ fn section_comparison() -> ElementBuilder {
                 .row(TableRow::new().cells(["Language", "Rust", "Elixir", "C#", "Any"]))
                 .striped(true)
                 .build()]),
+            el(El::P)
+                .st([St::TextSm, St::TextMuted, St::MtSm])
+                .text("* Not gzipped and not re-measured; the other runtime sizes are gzipped."),
         ])])
 }
 
@@ -607,7 +584,6 @@ fn section_comparison() -> ElementBuilder {
 fn section_cta() -> ElementBuilder {
     let docs_base = docs_url().trim_end_matches('/');
     let read_docs_url = format!("{docs_base}/docs/01-getting-started/install");
-    let quick_start_url = format!("{docs_base}/docs/01-getting-started/quick-start");
 
     el(El::Div)
         .st([St::BgAccentSubtle, St::TextCenter, St::Py4xl, St::PxLg])
@@ -629,8 +605,8 @@ fn section_cta() -> ElementBuilder {
                 ])
                 .append([
                     el(El::Span).st([St::TextMuted]).text("$"),
-                    Code::inline("cargo add rwire").build(),
-                    CopyButton::new("cargo add rwire").build(),
+                    Code::inline(INSTALL).build(),
+                    CopyButton::new(INSTALL).build(),
                 ]),
             // CTAs
             Stack::row()
@@ -642,7 +618,7 @@ fn section_cta() -> ElementBuilder {
                         .st([St::NoDecoration])
                         .append([Button::primary("Read the docs \u{2192}").build()]),
                     el(El::A)
-                        .attr("href", &quick_start_url)
+                        .attr("href", examples_url())
                         .st([St::NoDecoration])
                         .append([Button::ghost("Browse examples \u{2192}").build()]),
                 ])
@@ -693,7 +669,7 @@ fn build_footer() -> ElementBuilder {
             FooterColumn::new("Community")
                 .external_link("GitHub", "https://github.com/arte-fact/rwire"),
         )
-        .copyright("\u{00a9} 2026 rwire contributors. MIT License.")
+        .copyright("\u{00a9} 2026 rwire contributors. MIT or Apache-2.0.")
         .build()
 }
 
@@ -704,23 +680,6 @@ fn build_footer() -> ElementBuilder {
 #[handler]
 fn toggle_theme(theme: &mut Theme) {
     theme.mode = theme.mode.toggle();
-}
-
-#[handler]
-fn cycle_theme_style(theme: &mut Theme) {
-    let mut all = vec![ThemeStyle::soft()];
-    all.extend(styles::ALL.iter().map(|f| f()));
-    let idx = all.iter().position(|s| *s == theme.style).unwrap_or(0);
-    theme.style = all[(idx + 1) % all.len()];
-}
-
-#[handler]
-fn cycle_palette(theme: &mut Theme) {
-    if theme.palette_ref().is_some() {
-        theme.clear_palette();
-    } else {
-        theme.set_palette(palettes::nord());
-    }
 }
 
 #[cfg(test)]
@@ -751,5 +710,20 @@ mod landmark_tests {
             main_tag.contains(" tabindex=\"-1\""),
             "<main> takes focus when the skip link is followed: {main_tag}"
         );
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    // The landing page's sample, compiled and rendered here so it cannot drift from the API.
+    include!("sample_counter.rs");
+
+    #[test]
+    fn the_landing_sample_renders_its_button_and_count() {
+        // `main` is part of the sample but never called here: naming it keeps dead_code quiet.
+        let _ = main;
+        let html = root().to_static_html();
+        assert!(html.contains("<button"), "{html}");
+        assert!(html.contains(">0<"), "{html}");
     }
 }

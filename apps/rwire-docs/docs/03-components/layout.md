@@ -139,7 +139,25 @@ AppShell::new()
     .build()
 ```
 
-Default sidebar width is 260px, header height is 56px. The header spans all columns and sticks to the top. The sidebar sticks below the header and scrolls independently.
+Default sidebar width is 264px, header height is 56px. The header spans all columns and sticks to the top. The sidebar sticks below the header and scrolls independently.
+
+### Three columns
+
+With a right-hand panel, the shell lays out sidebar, main and panel in a full-height row:
+
+```rust
+AppShell::new()
+    .sidebar(sidebar)
+    .main(conversation)
+    .panel(Some(terminal))        // None: no panel
+    .panel_width(340)
+    .collapsed(false)             // fold the sidebar away
+    .resizable(on_resize_spec())  // drag handles; the handler reads ctx.data("pane") and ctx.data("w")
+    .mobile(MobilePane::Main)     // the column a phone shows
+    .build()
+```
+
+Below 1100px the panel becomes a drawer over the main column, and below 760px one column shows (`.breakpoints(one_column, drawer)` moves both thresholds). `.collapsible_sidebar(true)` / `.collapsible_panel(true)` let the visitor fold a column client-side, and `.landmarks(false)` drops the `<main>`/`<aside>` landmarks for a shell embedded in a page that has its own `<main>`. The design-system site has a "Three-column shell" guide page.
 
 ---
 

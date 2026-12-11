@@ -7,9 +7,11 @@
 
 use std::collections::HashMap;
 
-use rwire::theme::{contrast_ratio, generate_theme_css, Theme, ThemeStyle, MIN_TEXT_CONTRAST};
+use rwire::theme::{
+    contrast_ratio, generate_theme_css, Theme, ThemeStyle, MIN_TEXT_CONTRAST, MIN_UI_CONTRAST,
+};
 use rwire::tokens::palette::css_color_to_hex;
-use rwire::{ColorPalette, St};
+use rwire::{ColorPalette, ColorScale, St};
 use rwire_themes::{palettes, styles};
 
 /// (text token, background token).
@@ -25,9 +27,26 @@ const PAIRS: &[(St, St)] = &[
     (St::TextOnInfoSubtle, St::BgInfoSubtle),
     (St::TextOnDestructiveSubtle, St::BgDestructiveSubtle),
     (St::TextOnPrimarySubtle, St::BgPrimarySubtle),
+    // The text on the solid primary fill (buttons, the skip link) and on its hover.
+    (St::TextOnPrimary, St::BgPrimary),
+    (St::TextOnPrimary, St::BgPrimaryHover),
+    // The text on the solid destructive fill and on its hover.
+    (St::TextOnDestructive, St::BgDestructive),
+    (St::TextOnDestructive, St::BgDestructiveHover),
+    // Links on the grounds they sit on.
+    (St::TextLink, St::BgApp),
+    (St::TextLink, St::BgSubtle),
+    (St::TextLink, St::BgSurface),
     // Ordinary text on the accent-subtle ground (a selected row).
+    // The accent text on it: the active entry of a sidebar or a tree (TreeView).
+    (St::TextAccent12, St::BgAccentSubtle),
     (St::TextDefault, St::BgAccentSubtle),
     (St::TextHigh, St::BgAccentSubtle),
+    // The muted text (secondary text, help, breadcrumbs) on the plain grounds.
+    (St::TextMuted, St::BgApp),
+    (St::TextMuted, St::BgSubtle),
+    (St::TextMuted, St::BgSurface),
+    (St::TextMuted, St::BgSurfaceRaised),
     // Ordinary text on the plain subtle ground.
     (St::TextDefault, St::BgSubtle),
     (St::TextHigh, St::BgSubtle),
@@ -97,6 +116,12 @@ fn palettes() -> Vec<(&'static str, Option<ColorPalette>)> {
     vec![
         ("default", None),
         ("nord", Some(palettes::nord())),
+        // The default palette with a seeded accent (what `Theme::accent` gives),
+        // not a built-in: an app that only picks its brand colour.
+        (
+            "default+accent",
+            Some(ColorPalette::default().with_accent(ColorScale::from_color("#5e81ac"))),
+        ),
         ("catppuccin", Some(palettes::catppuccin())),
         ("dracula", Some(palettes::dracula())),
         ("solarized", Some(palettes::solarized())),
@@ -640,6 +665,43 @@ fn accent_text_reads_at_aa_in_light_mode() {
     assert!(
         out.is_empty(),
         "{} below AA:\n{}",
+        out.len(),
+        out.join("\n")
+    );
+}
+
+/// The focus ring (`--K`, and `--Qf` that the theme outline reads) is visible at
+/// 3:1 (WCAG non-text contrast) on the app, subtle, surface and raised grounds, in
+/// every built-in theme.
+#[test]
+fn the_focus_ring_is_visible_in_every_builtin_theme() {
+    let mut out = Vec::new();
+    for (palette_name, palette) in palettes() {
+        for (style_name, style) in styles() {
+            for dark in [false, true] {
+                let mut theme = if dark { Theme::dark() } else { Theme::light() }.style(style);
+                if let Some(p) = palette.clone() {
+                    theme = theme.palette(p);
+                }
+                let v = vars(&generate_theme_css(&theme));
+                for ring in ["K", "Qf"] {
+                    for ground in [St::BgApp, St::BgSubtle, St::BgSurface, St::BgSurfaceRaised] {
+                        let (r, g) = (resolve(&v, ring), resolve(&v, var_of(ground)));
+                        let ratio = contrast_ratio(&r, &g);
+                        if ratio < MIN_UI_CONTRAST {
+                            out.push(format!(
+                                "{palette_name}/{style_name}/{}: --{ring} on {ground:?} = {ratio:.2} ({r} on {g})",
+                                if dark { "dark" } else { "light" }
+                            ));
+                        }
+                    }
+                }
+            }
+        }
+    }
+    assert!(
+        out.is_empty(),
+        "{} below 3:1:\n{}",
         out.len(),
         out.join("\n")
     );

@@ -95,7 +95,7 @@ impl<'a> CodeEditor<'a> {
                 St::ItemsEnd,
                 St::FlexShrink0,
                 St::TextXs,
-                St::TextLow,
+                St::TextFaint,
                 St::FontMono,
                 St::PrSm,
                 St::BorderR,

@@ -94,7 +94,7 @@ The breakpoint system mirrors the pseudo-class architecture:
 3. **JS runtime**: Applies CSS classes like `b1u0` (breakpoint 1, style utility 0)
 4. **CSS generation**: Produces `@media(min-width:768px){.b1u0{display:none}}` rules
 
-All breakpoint CSS is tree-shaken. Only the `(Bp, St)` pairs your app actually uses appear in the generated stylesheet.
+Breakpoint rules stream over the wire (`STYLE_DEF`) the first time a connection uses each `(Bp, St)` pair, so the browser only ever receives the pairs your app renders.
 
 ## The Bp Enum
 
