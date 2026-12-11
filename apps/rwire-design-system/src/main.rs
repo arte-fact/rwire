@@ -148,7 +148,14 @@ fn root(state: &DesignSystemState) -> ElementBuilder {
             .position(DrawerPosition::Left)
             .open(state.sidebar_open)
             .on_close(toggle_sidebar_spec())
-            .content(build_sidebar(slug_str))
+            .content(if site_chrome::variant() == 'b' {
+                el(El::Div).append([
+                    site_chrome::sites_section(site_chrome::Site::DesignSystem, &site_links()),
+                    build_sidebar(slug_str),
+                ])
+            } else {
+                build_sidebar(slug_str)
+            })
             .build()
     };
 

@@ -3,8 +3,8 @@
 //! Each site passes its own URLs and what only it has (the docs' search, a menu
 //! button, the mode toggle).
 
-use rwire::icons::{icon, Icon};
-use rwire::{el, At, El, ElementBuilder, St};
+use rwire::icons::{icon, icon_sized, Icon};
+use rwire::{el, At, El, ElementBuilder, Ev, St, Target};
 use rwire_components::{Footer, FooterColumn, Gap, Stack, StackAlign};
 
 /// The repository, linked from every header and footer.
@@ -56,6 +56,128 @@ fn nav_link(label: &str, href: &str, current: bool) -> ElementBuilder {
     a.text(label)
 }
 
+/// Whether the cross-site menu is open below 640 px (client-side, no round trip).
+#[derive(Target)]
+struct SitesOpen;
+
+/// PROTOTYPE: which mobile variant to render (`SITE_CHROME_VARIANT` = a, b or c).
+pub fn variant() -> char {
+    std::env::var("SITE_CHROME_VARIANT")
+        .ok()
+        .and_then(|v| v.chars().next())
+        .unwrap_or('0')
+}
+
+/// The four destinations, as menu rows (the catalogue DropdownMenu's item look).
+fn site_rows(site: Site, links: &SiteLinks, large: bool) -> Vec<ElementBuilder> {
+    let row = |label: &str, href: &str, current: bool, leading: Icon| {
+        let mut a = el(El::A)
+            .attr("href", href)
+            .st([
+                St::DisplayFlex,
+                St::ItemsCenter,
+                St::GapSm,
+                St::PxMd,
+                St::NoDecoration,
+                St::TransitionColors,
+            ])
+            .st(if large { [St::PySm, St::TextBase] } else { [St::PySm, St::TextSm] })
+            .hover([St::BgHover])
+            .focus_visible([St::RingFocus]);
+        if current {
+            a = a
+                .st([St::BgAccentSubtle, St::TextAccent12, St::FontMedium])
+                .attr("aria-current", "page");
+        } else {
+            a = a.st([St::TextDefault]);
+        }
+        a.append([icon_sized(leading, 16), el(El::Span).text(label)])
+    };
+    vec![
+        row("rwire.dev", links.website, site == Site::Website, Icon::Home),
+        row("Docs", links.docs, site == Site::Docs, Icon::FileText),
+        row("Components", links.design_system, site == Site::DesignSystem, Icon::Palette),
+        row("Examples", links.examples, site == Site::Examples, Icon::Play),
+        row("GitHub", REPOSITORY, false, Icon::GitHub),
+    ]
+}
+
+/// The floating menu (variants a and c): the DropdownMenu panel look, under the
+/// header, at the left or right edge; a transparent backdrop closes it.
+fn sites_dropdown(site: Site, links: &SiteLinks, right: bool) -> Vec<ElementBuilder> {
+    let backdrop = el(El::Div)
+        .st([St::PositionFixed, St::Inset0, St::Z40, St::DisplayNone])
+        .when::<SitesOpen>(St::DisplayBlock)
+        .toggle::<SitesOpen>(Ev::Click);
+    let panel = el(El::Nav)
+        .at_str(At::AriaLabel, "rwire sites")
+        .st([
+            St::PositionFixed,
+            St::TopHeader,
+            St::BgApp,
+            St::BorderSubtle,
+            St::RoundedMd,
+            St::ShadowLg,
+            St::PyXs,
+            St::Z50,
+            St::W220px,
+            St::DisplayNone,
+            St::FlexCol,
+            St::OverflowHidden,
+        ])
+        .st([if right { St::RightSm } else { St::LeftSm }])
+        .when::<SitesOpen>(St::DisplayFlex)
+        .append(site_rows(site, links, false));
+    vec![backdrop, panel]
+}
+
+/// The full-width sheet under the header (variant b, sites without a drawer).
+fn sites_sheet(site: Site, links: &SiteLinks) -> Vec<ElementBuilder> {
+    let backdrop = el(El::Div)
+        .st([St::PositionFixed, St::Inset0, St::Z40, St::DisplayNone])
+        .when::<SitesOpen>(St::DisplayBlock)
+        .toggle::<SitesOpen>(Ev::Click);
+    let panel = el(El::Nav)
+        .at_str(At::AriaLabel, "rwire sites")
+        .st([
+            St::PositionFixed,
+            St::TopHeader,
+            St::Left0,
+            St::Right0,
+            St::BgApp,
+            St::BorderBDefault,
+            St::ShadowLg,
+            St::PySm,
+            St::Z50,
+            St::DisplayNone,
+            St::FlexCol,
+        ])
+        .when::<SitesOpen>(St::DisplayFlex)
+        .append(site_rows(site, links, true));
+    vec![backdrop, panel]
+}
+
+/// The cross-site links as a drawer section (variant b, sites with a drawer).
+pub fn sites_section(site: Site, links: &SiteLinks) -> ElementBuilder {
+    el(El::Nav)
+        .at_str(At::AriaLabel, "rwire sites")
+        .st([
+            St::DisplayFlex,
+            St::FlexCol,
+            St::BorderBSubtle,
+            St::PbSm,
+            St::MbSm,
+        ])
+        .append(site_rows(site, links, false))
+}
+
+fn mobile_only(el_: ElementBuilder) -> ElementBuilder {
+    el(El::Div)
+        .st([St::DisplayFlex, St::ItemsCenter])
+        .sm([St::DisplayNone])
+        .append([el_])
+}
+
 /// The shared header: `[leading] rwire · Site │ Docs Components Examples GitHub │ [extras] toggle`.
 pub fn header(
     site: Site,
@@ -70,8 +192,61 @@ pub fn header(
         Site::DesignSystem => Some("Design System"),
         Site::Examples => Some("Examples"),
     };
+    let v = variant();
     let mut left: Vec<ElementBuilder> = leading.into_iter().collect();
+    // Variant b: a menu button on the sites that have no drawer of their own.
+    let mut overlays: Vec<ElementBuilder> = Vec::new();
+    if v == 'b' && left.is_empty() {
+        left.push(mobile_only(
+            el(El::Button)
+                .attr("type", "button")
+                .at_str(At::AriaLabel, "Menu")
+                .st([
+                    St::DisplayFlex,
+                    St::ItemsCenter,
+                    St::BgTransparent,
+                    St::BorderNone,
+                    St::TextMuted,
+                    St::CursorPointer,
+                    St::RoundedSm,
+                ])
+                .hover([St::TextDefault])
+                .focus_visible([St::RingFocus])
+                .toggle::<SitesOpen>(Ev::Click)
+                .append([icon(Icon::Menu)]),
+        ));
+        overlays.extend(sites_sheet(site, links));
+    }
     left.push(wordmark(links.website));
+    if v == 'c' {
+        // The current site's name, as the switch that opens the menu.
+        left.push(mobile_only(
+            el(El::Button)
+                .attr("type", "button")
+                .st([
+                    St::DisplayInlineFlex,
+                    St::ItemsCenter,
+                    St::GapXs,
+                    St::BgSubtle,
+                    St::BorderSubtle,
+                    St::RoundedFull,
+                    St::PxSm,
+                    St::PyXs,
+                    St::TextSm,
+                    St::TextDefault,
+                    St::FontMedium,
+                    St::CursorPointer,
+                ])
+                .hover([St::BgHover])
+                .focus_visible([St::RingFocus])
+                .toggle::<SitesOpen>(Ev::Click)
+                .append([
+                    el(El::Span).text(label.unwrap_or("Home")),
+                    icon_sized(Icon::ChevronDown, 14),
+                ]),
+        ));
+        overlays.extend(sites_dropdown(site, links, false));
+    }
     if let Some(label) = label {
         left.push(
             el(El::Span)
@@ -80,10 +255,15 @@ pub fn header(
                 .text(label),
         );
     }
-    let nav = el(El::Nav)
-        .attr("aria-label", "rwire sites")
-        .st([St::DisplayFlex, St::ItemsCenter, St::GapXs])
-        .sm([St::GapSm])
+    let nav = el(El::Nav).attr("aria-label", "rwire sites");
+    let nav = if v == '0' {
+        nav.st([St::DisplayFlex, St::ItemsCenter, St::GapXs])
+            .sm([St::GapSm])
+    } else {
+        nav.st([St::DisplayNone, St::ItemsCenter, St::GapXs])
+            .sm([St::DisplayFlex, St::GapSm])
+    };
+    let nav = nav
         .append([
             nav_link("Docs", links.docs, site == Site::Docs),
             nav_link(
@@ -103,6 +283,29 @@ pub fn header(
                 .append([icon(Icon::GitHub)]),
         ]);
     let mut right = vec![nav];
+    if v == 'a' {
+        right.push(mobile_only(
+            el(El::Button)
+                .attr("type", "button")
+                .st([
+                    St::DisplayInlineFlex,
+                    St::ItemsCenter,
+                    St::GapXs,
+                    St::BgTransparent,
+                    St::BorderNone,
+                    St::RoundedSm,
+                    St::PxXs,
+                    St::TextSm,
+                    St::TextMuted,
+                    St::CursorPointer,
+                ])
+                .hover([St::TextDefault])
+                .focus_visible([St::RingFocus])
+                .toggle::<SitesOpen>(Ev::Click)
+                .append([el(El::Span).text("Sites"), icon_sized(Icon::ChevronDown, 14)]),
+        ));
+        overlays.extend(sites_dropdown(site, links, true));
+    }
     right.extend(extras);
     right.push(toggle);
     el(El::Header)
@@ -131,6 +334,7 @@ pub fn header(
                 .children(right)
                 .build(),
         ])
+        .append(overlays)
 }
 
 /// The shared page title of a site's home: the wordmark face, a lead line.

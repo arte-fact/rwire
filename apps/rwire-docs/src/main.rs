@@ -150,7 +150,14 @@ fn root(state: &DocsState) -> ElementBuilder {
         .position(DrawerPosition::Left)
         .open(state.sidebar_open)
         .on_close(toggle_sidebar_spec())
-        .content(build_sidebar(&site, &path))
+        .content(if site_chrome::variant() == 'b' {
+            el(El::Div).append([
+                site_chrome::sites_section(site_chrome::Site::Docs, &site_links()),
+                build_sidebar(&site, &path),
+            ])
+        } else {
+            build_sidebar(&site, &path)
+        })
         .build();
 
     // Desktop sidebar: hidden on mobile, visible at md+
