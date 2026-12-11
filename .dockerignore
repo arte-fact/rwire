@@ -3,3 +3,5 @@ target/
 .claude/
 *.md
 !rwire-docs/docs/**/*.md
+.env*
+!.env.example
