@@ -103,8 +103,10 @@ pub fn refresh_budgets(app: &mut App) {
 /// Duplicate a node: clone its configuration into a fresh `Configuring` node.
 #[handler]
 pub fn duplicate_node(app: &mut App, ctx: &EventContext) {
-    let Some(idx) = ctx.item_index() else { return };
-    let Some(src) = app.nodes.get(idx) else {
+    let Some(node_ref) = ctx.item_ref::<LlmNode>() else {
+        return;
+    };
+    let Some(src) = node_ref.get(&app.nodes) else {
         return;
     };
     let id = app.next_node_id;
@@ -122,10 +124,10 @@ pub fn duplicate_node(app: &mut App, ctx: &EventContext) {
 /// running node would otherwise keep serving and holding VRAM).
 #[handler]
 pub fn delete_node(app: &mut App, ctx: &EventContext) {
-    if let Some(idx) = ctx.item_index()
-        && idx < app.nodes.len()
+    if let Some(node_ref) = ctx.item_ref::<LlmNode>()
+        && node_ref.get(&app.nodes).is_some()
     {
-        let removed = app.nodes.remove(idx);
+        let removed = app.nodes.remove(node_ref.index());
         if matches!(removed.phase, NodePhase::Running | NodePhase::Starting) {
             launcher::request_stop(removed.id);
         }
@@ -146,11 +148,13 @@ pub fn kill_orphan(app: &mut App, ctx: &EventContext) {
 /// Mark an action (`data-action`) as awaiting confirmation.
 #[handler]
 pub fn ask_confirm(app: &mut App, ctx: &EventContext) {
-    let Some(idx) = ctx.item_index() else { return };
+    let Some(node_ref) = ctx.item_ref::<LlmNode>() else {
+        return;
+    };
     let Some(action) = ctx.data("action") else {
         return;
     };
-    if let Some(node) = app.nodes.get_mut(idx) {
+    if let Some(node) = node_ref.get_mut(&mut app.nodes) {
         node.pending = Some(action.to_string());
     }
 }
@@ -158,8 +162,8 @@ pub fn ask_confirm(app: &mut App, ctx: &EventContext) {
 /// Dismiss a pending confirmation.
 #[handler]
 pub fn cancel_confirm(app: &mut App, ctx: &EventContext) {
-    if let Some(idx) = ctx.item_index()
-        && let Some(node) = app.nodes.get_mut(idx)
+    if let Some(node_ref) = ctx.item_ref::<LlmNode>()
+        && let Some(node) = node_ref.get_mut(&mut app.nodes)
     {
         node.pending = None;
     }
@@ -168,11 +172,15 @@ pub fn cancel_confirm(app: &mut App, ctx: &EventContext) {
 /// Execute the pending confirmed action (stop / configure).
 #[handler]
 pub fn confirm_action(app: &mut App, ctx: &EventContext) {
-    let Some(idx) = ctx.item_index() else { return };
-    let action = app.nodes.get_mut(idx).and_then(|n| n.pending.take());
+    let Some(node_ref) = ctx.item_ref::<LlmNode>() else {
+        return;
+    };
+    let action = node_ref
+        .get_mut(&mut app.nodes)
+        .and_then(|n| n.pending.take());
     match action.as_deref() {
-        Some("stop") => do_stop(app, idx),
-        Some("configure") => do_edit(app, idx),
+        Some("stop") => do_stop(app, node_ref.index()),
+        Some("configure") => do_edit(app, node_ref.index()),
         _ => {}
     }
     refresh_budgets(app);
@@ -196,5 +204,64 @@ pub fn do_edit(app: &mut App, idx: usize) {
         if was_live {
             launcher::request_stop_silent(id);
         }
+    }
+}
+
+#[cfg(test)]
+mod item_ref_tests {
+    use super::*;
+    use rwire::ItemRef;
+
+    fn node(id: u64) -> LlmNode {
+        LlmNode {
+            id,
+            material: MaterialClass::Cpu,
+            devices: Vec::new(),
+            engine: None,
+            model: String::new(),
+            ctx: String::new(),
+            port_cfg: String::new(),
+            autofit: false,
+            vram_target: 90,
+            device_vram_mb: 0,
+            device_used_mb: 0,
+            flags: vec![FlagEntry::default()],
+            profile_name: String::new(),
+            phase: NodePhase::Configuring,
+            port: 0,
+            view: NodeView::default(),
+            log_tail: String::new(),
+            chat_input: String::new(),
+            chat_log: Vec::new(),
+            bench_results: Vec::new(),
+            pending: None,
+        }
+    }
+
+    /// The event carries the row's `ItemRef<LlmNode>`; the handler acts on that
+    /// node and on no other.
+    fn ctx_for(index: usize) -> EventContext {
+        let mut bytes = Vec::new();
+        ItemRef::<LlmNode>::new(index).encode(&mut bytes);
+        EventContext::new_with_params(Vec::new(), bytes)
+    }
+
+    #[test]
+    fn a_handler_acts_on_the_node_its_item_ref_names() {
+        let mut app = App::default();
+        app.nodes.extend([node(1), node(2)]);
+        session::toggle_bench(&mut app, &ctx_for(1));
+        assert!(!app.nodes[0].view.bench);
+        assert!(app.nodes[1].view.bench);
+    }
+
+    #[test]
+    fn delete_removes_the_named_node_and_ignores_a_stale_ref() {
+        let mut app = App::default();
+        app.nodes.extend([node(1), node(2)]);
+        delete_node(&mut app, &ctx_for(0));
+        assert_eq!(app.nodes.iter().map(|n| n.id).collect::<Vec<_>>(), [2]);
+        delete_node(&mut app, &ctx_for(5));
+        assert_eq!(app.nodes.len(), 1, "a ref past the end deletes nothing");
     }
 }

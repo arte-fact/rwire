@@ -939,6 +939,8 @@ fn root_block(theme: &Theme, is_dark: bool) -> String {
     dot_colors(&mut css, &rp, is_dark);
     link_color(&mut css, &rp, is_dark);
     accent_text(&mut css, &rp, is_dark);
+    on_primary(&mut css, &rp);
+    muted_text(&mut css, is_dark);
 
     // --- Q-vars (theme-style hooks for non-color customization) ---
     (theme.style.q_css)(&mut css, is_dark);
@@ -1371,14 +1373,87 @@ fn link_color(css: &mut String, rp: &ResolvedPalette, is_dark: bool) {
     );
 }
 
+/// The text on the solid primary fill (`--w` on `--v`, and on its hover `--x`:
+/// buttons, the skip link), readable at [`MIN_TEXT_CONTRAST`] on both, whatever
+/// the style set. Called after the style.
+///
+/// The fill is the palette's signature, so the text moves first: away from the
+/// fill (lighter text gets lighter), else to the other end of the palette's own
+/// neutral scale (a light fill takes the darkest neutral, as Nord sets Polar
+/// Night on Frost), darkened or lightened until it reads. Only a fill no text
+/// can read on (a mid tone) moves, away from the text, its hover one step further.
+fn on_primary(css: &mut String, rp: &ResolvedPalette) {
+    use crate::tokens::palette::css_color_to_hex as hex;
+    let (Some(text), Some(fill), Some(hover)) = (
+        declared_color(css, "w").map(|c| hex(&c)),
+        declared_color(css, "v").map(|c| hex(&c)),
+        declared_color(css, "x").map(|c| hex(&c)),
+    ) else {
+        return;
+    };
+    let fills = [fill.clone(), hover];
+    let reads = |t: &str| {
+        fills
+            .iter()
+            .all(|f| contrast_ratio(t, f) >= MIN_TEXT_CONTRAST)
+    };
+    if reads(&text) {
+        return;
+    }
+    let light_text = wcag_luminance(&text) > wcag_luminance(&fill);
+    let (away, back, other_end) = if light_text {
+        ("#ffffff", "#000000", hex(&rp.neutral[11]))
+    } else {
+        ("#000000", "#ffffff", hex(&rp.neutral[0]))
+    };
+    for (start, toward) in [(text.as_str(), away), (other_end.as_str(), back)] {
+        let moved = nearest_readable(start, toward, &fills);
+        if reads(&moved) {
+            css_var(css, "w", &moved);
+            return;
+        }
+    }
+    let fill = nearest_readable(&fill, back, std::slice::from_ref(&away.to_string()));
+    let hover = mix(back, &fill, PRIMARY_HOVER_STEP);
+    css_var(css, "w", away);
+    css_var(css, "v", &fill);
+    css_var(css, "x", &hover);
+}
+
+/// How far the hover of a primary fill that had to move goes beyond it.
+const PRIMARY_HOVER_STEP: f64 = 0.12;
+
+/// The muted text (`--j`, `St::TextMuted`: secondary text, help, breadcrumbs),
+/// readable at [`MIN_TEXT_CONTRAST`] on the plain grounds as the style left them
+/// (app, subtle, surface, raised): kept as set where it reads, else the nearest
+/// darker (light mode) or lighter (dark mode) color that does. Called after the
+/// style.
+fn muted_text(css: &mut String, is_dark: bool) {
+    use crate::tokens::palette::css_color_to_hex as hex;
+    let Some(given) = declared_color(css, "j").map(|c| hex(&c)) else {
+        return;
+    };
+    let grounds: Vec<String> = ["a", "b", "r", "t"]
+        .iter()
+        .filter_map(|n| declared_color(css, n))
+        .map(|c| hex(&c))
+        .collect();
+    let toward = if is_dark { "#ffffff" } else { "#000000" };
+    let readable = nearest_readable(&given, toward, &grounds);
+    if readable != given {
+        css_var(css, "j", &readable);
+    }
+}
+
 /// How strongly the brand step tints the app background for the dark accent
 /// grounds `--n1` to `--n5`, faintest first.
 const DARK_ACCENT_GROUNDS: [f64; 5] = [0.06, 0.1, 0.15, 0.22, 0.3];
 
 /// The accent text steps, `--n11` (`St::TextAccent`: rwire-markdown's links and
-/// code keywords, a primary tag) and `--n12` (the active entry of a sidebar or a
-/// table of contents), readable at [`MIN_TEXT_CONTRAST`] on the plain grounds as
-/// the style left them. Called after the style.
+/// code keywords, a primary tag) and `--n12` (the active entry of a sidebar, a
+/// tree or a table of contents), readable at [`MIN_TEXT_CONTRAST`] on the plain
+/// grounds as the style left them, `--n12` also on the selected-row ground `--n0`.
+/// Called after the style.
 ///
 /// Light mode: the palette's steps 11 and 12, kept as written where they read,
 /// else the nearest darker color that does. Dark mode: the palette's darkest
@@ -1395,10 +1470,14 @@ fn accent_text(css: &mut String, rp: &ResolvedPalette, is_dark: bool) {
             .collect()
     };
     if !is_dark {
-        let plain = grounds(css, &["a", "b", "r", "t"]);
-        for (name, step) in [("n11", &rp.accent[10]), ("n12", &rp.accent[11])] {
+        let n11_grounds = grounds(css, &["a", "b", "r", "t"]);
+        let n12_grounds = grounds(css, &["a", "b", "r", "t", "n0"]);
+        for (name, step, on) in [
+            ("n11", &rp.accent[10], &n11_grounds),
+            ("n12", &rp.accent[11], &n12_grounds),
+        ] {
             let given = hex(step);
-            let readable = nearest_readable(&given, "#000000", &plain);
+            let readable = nearest_readable(&given, "#000000", on);
             css_var(css, name, if readable == given { step } else { &readable });
         }
         return;
@@ -1411,7 +1490,7 @@ fn accent_text(css: &mut String, rp: &ResolvedPalette, is_dark: bool) {
     let n12 = nearest_readable(
         &hex(&rp.accent[3]),
         "#ffffff",
-        &grounds(css, &["a", "b", "r", "t"]),
+        &grounds(css, &["a", "b", "r", "t", "n0"]),
     );
     css_var(css, "n11", &n11);
     css_var(css, "n12", &n12);

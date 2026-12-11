@@ -615,10 +615,14 @@ impl EventContext {
         self.identity.as_ref()
     }
 
-    /// Get the item index from the parameter bytes.
+    /// Get the item index from the parameter bytes, untyped.
     ///
-    /// This is a lower-level alternative to `item_ref()` that just returns
-    /// the index without type information.
+    /// For a row of a list bound with `on_ref`, use [`Self::item_ref`] instead:
+    /// `ctx.item_ref::<T>()` and `item_ref.get_mut(&mut list)` keep the row
+    /// typed and bounds-checked. `item_index` is for a positional payload that is
+    /// not a row, such as the count `StreamedContent`'s load-more sentinel sends.
+    /// A param that packs several positions into one number reads best through
+    /// its own marker type (`ItemRef<FlagRow>`, `ctx.item_ref::<FlagRow>()`).
     pub fn item_index(&self) -> Option<usize> {
         self.item_ref::<()>().map(|r| r.index())
     }
