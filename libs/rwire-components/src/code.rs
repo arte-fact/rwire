@@ -17,7 +17,7 @@
 //! ```
 
 use rwire::style_tokens::St;
-use rwire::{el, At, Av, El, ElementBuilder};
+use rwire::{el, El, ElementBuilder};
 use std::borrow::Cow;
 
 /// Code display mode.
@@ -83,27 +83,6 @@ impl Code {
         ]
     }
 
-    /// Compute style tokens for the code block container (pre).
-    pub fn compute_block_tokens() -> Vec<St> {
-        vec![
-            St::BgCode,
-            St::RoundedMd,
-            St::OverflowXAuto,
-            St::PSm,
-            St::BorderSubtle,
-        ]
-    }
-
-    /// Compute style tokens for the code element inside a block.
-    pub fn compute_block_code_tokens() -> Vec<St> {
-        vec![
-            St::FontMono,
-            St::TextSm,
-            St::WhitespacePre,
-            St::DisplayBlock,
-        ]
-    }
-
     /// Build the code component into an ElementBuilder.
     pub fn build(self) -> ElementBuilder {
         match self.mode {
@@ -118,38 +97,14 @@ impl Code {
 
                 code
             }
+            // The one code block of the library: the language, a copy button
+            // and syntax highlighting, the same card as a Markdown fenced block.
             CodeMode::Block => {
-                let code_el = el(El::Code)
-                    .st(Self::compute_block_code_tokens())
-                    .text(&self.content);
-
-                // A named region the keyboard can reach: the block scrolls
-                // horizontally (#63 item 8).
-                let name = match &self.language {
-                    Some(lang) => format!("Code ({lang})"),
-                    None => "Code".to_string(),
-                };
-                let mut pre = el(El::Pre)
-                    .st(Self::compute_block_tokens())
-                    .at_str(At::Role, "region")
-                    .at(At::Tabindex, Av::Zero)
-                    .at_str(At::AriaLabel, &name)
-                    .append([code_el]);
-
+                let mut block = crate::highlight_code(&self.content, self.language.as_deref());
                 if let Some(ref extra) = self.extra_class {
-                    pre = pre.class(extra.as_ref());
+                    block = block.class(extra.as_ref());
                 }
-
-                if let Some(ref lang) = self.language {
-                    // Wrap in a container with language label
-                    let label = el(El::Span)
-                        .st([St::TextXs, St::TextMuted, St::DisplayBlock, St::MbXs])
-                        .text(lang.as_ref());
-
-                    el(El::Div).st([St::PositionRelative]).append([label, pre])
-                } else {
-                    pre
-                }
+                block
             }
         }
     }
@@ -199,19 +154,15 @@ mod tests {
     }
 
     #[test]
-    fn test_code_block_tokens() {
-        let tokens = Code::compute_block_tokens();
-        assert!(tokens.contains(&St::BgCode));
-        assert!(tokens.contains(&St::RoundedMd));
-        assert!(tokens.contains(&St::OverflowXAuto));
-        assert!(tokens.contains(&St::BorderSubtle));
-    }
-
-    #[test]
-    fn test_code_block_code_tokens() {
-        let tokens = Code::compute_block_code_tokens();
-        assert!(tokens.contains(&St::FontMono));
-        assert!(tokens.contains(&St::WhitespacePre));
+    fn a_code_block_is_the_shared_card_with_a_copy_button() {
+        let html = Code::block("fn main() {}")
+            .language("rust")
+            .build()
+            .to_static_html();
+        assert!(html.contains("data-copy=\"fn main() {}\""), "{html}");
+        assert!(html.contains(">rust<"), "{html}");
+        // Highlighted: the keyword is its own span.
+        assert!(html.contains(">fn<"), "{html}");
     }
 
     #[test]

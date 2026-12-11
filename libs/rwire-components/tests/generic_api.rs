@@ -101,6 +101,10 @@ const NO_DEMO: &[(&str, &str)] = &[
         "fs_source",
         "data source for FileTree, demonstrated through it",
     ),
+    (
+        "code_block",
+        "the block Code::block renders, demonstrated through Code",
+    ),
 ];
 
 #[test]

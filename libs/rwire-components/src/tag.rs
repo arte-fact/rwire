@@ -102,17 +102,18 @@ impl Tag {
                 tokens.push(St::BgAccent4);
                 tokens.push(St::TextAccent11);
             }
+            // The theme's subtle status pairs, like Badge: computed to read at AA.
             TagIntent::Success => {
-                tokens.push(St::BgGreen4);
-                tokens.push(St::TextGreen11);
+                tokens.push(St::BgSuccessSubtle);
+                tokens.push(St::TextOnSuccessSubtle);
             }
             TagIntent::Warning => {
-                tokens.push(St::BgAmber4);
-                tokens.push(St::TextAmber11);
+                tokens.push(St::BgWarningSubtle);
+                tokens.push(St::TextOnWarningSubtle);
             }
             TagIntent::Error => {
-                tokens.push(St::BgRed4);
-                tokens.push(St::TextRed11);
+                tokens.push(St::BgErrorSubtle);
+                tokens.push(St::TextOnErrorSubtle);
             }
         }
 

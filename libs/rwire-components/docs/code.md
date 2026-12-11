@@ -30,16 +30,23 @@ Code::inline("npm install").build()  // inline span
 Code::block("multi\nline\ncode").build() // block with pre/code
 ```
 
-## Language Label
+## The Block
+
+A block is the same card as a Markdown fenced block: a header with the language
+and a copy button, then the code, highlighted when the language is known (Rust,
+TOML, JSON, SQL, shell, JavaScript/TypeScript, CSS, YAML; anything else stays plain).
 
 ```rust
-// Adds a language label to code blocks
 Code::block("SELECT * FROM users")
     .language("sql")
     .build()
 ```
 
+To render a file with your own labels (another language than English), call
+`rwire_components::highlight_code_with(code, lang, &CodeLabels { .. })`.
+
 ## Accessibility
 
 - Inline code renders as a `<code>` element
-- Block code renders with monospace font and preserves whitespace
+- A block is a named region (`Code (sql)`) the keyboard can reach, since it scrolls
+  horizontally; the copy button has an accessible name

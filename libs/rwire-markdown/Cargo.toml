@@ -10,6 +10,7 @@ categories = ["web-programming"]
 
 [dependencies]
 rwire = { path = "../rwire", version = "0.1.0", default-features = false }
+rwire-components = { path = "../rwire-components", version = "0.1.0" }
 pulldown-cmark = "0.12"
 
 [dev-dependencies]

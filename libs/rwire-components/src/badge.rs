@@ -203,17 +203,19 @@ impl Badge {
                     tokens.push(St::BgPrimarySubtle);
                     tokens.push(St::TextOnPrimarySubtle);
                 }
+                // The theme's subtle status pairs: computed to read at AA in
+                // every palette, where the raw scale steps did not.
                 BadgeIntent::Success => {
-                    tokens.push(St::BgGreen4);
-                    tokens.push(St::TextGreen11);
+                    tokens.push(St::BgSuccessSubtle);
+                    tokens.push(St::TextOnSuccessSubtle);
                 }
                 BadgeIntent::Warning => {
-                    tokens.push(St::BgAmber4);
-                    tokens.push(St::TextAmber11);
+                    tokens.push(St::BgWarningSubtle);
+                    tokens.push(St::TextOnWarningSubtle);
                 }
                 BadgeIntent::Error => {
-                    tokens.push(St::BgRed4);
-                    tokens.push(St::TextRed11);
+                    tokens.push(St::BgErrorSubtle);
+                    tokens.push(St::TextOnErrorSubtle);
                 }
             },
             // Outline: transparent, an intent-colored border and text. The `Border*8`
@@ -229,15 +231,15 @@ impl Badge {
                     }
                     BadgeIntent::Success => {
                         tokens.push(St::BorderGreen8);
-                        tokens.push(St::TextGreen11);
+                        tokens.push(St::TextSuccess);
                     }
                     BadgeIntent::Warning => {
                         tokens.push(St::BorderAmber8);
-                        tokens.push(St::TextAmber11);
+                        tokens.push(St::TextWarning);
                     }
                     BadgeIntent::Error => {
                         tokens.push(St::BorderRed8);
-                        tokens.push(St::TextRed11);
+                        tokens.push(St::TextError);
                     }
                 }
             }
@@ -285,8 +287,8 @@ mod tests {
     fn test_badge_success_tokens() {
         let badge = Badge::success("Active");
         let tokens = badge.compute_tokens();
-        assert!(tokens.contains(&St::BgGreen4));
-        assert!(tokens.contains(&St::TextGreen11));
+        assert!(tokens.contains(&St::BgSuccessSubtle));
+        assert!(tokens.contains(&St::TextOnSuccessSubtle));
     }
 
     #[test]
