@@ -4,3 +4,4 @@
 - Default: 60 seconds (was a documented but unused 5 minutes), so the default behaviour is the same as before: Ping after 30 s of silence, close 30 s later.
 - Only messages from the peer count as signs of life: a page that receives frequent broadcasts no longer postpones the Ping forever, so a dead peer on a busy page is found too.
 - It detects dead peers, not idle users: browsers answer Pings on their own.
+- Floor: 2 seconds (`MIN_IDLE_TIMEOUT`), applied by the builder and by the server; a zero or tiny value would drop every connection.

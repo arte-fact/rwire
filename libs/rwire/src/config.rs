@@ -47,6 +47,10 @@ impl std::fmt::Debug for ProxyResolver {
     }
 }
 
+/// The shortest `idle_timeout` rwire uses: the Ping goes out after half of it,
+/// and a peer must get a chance to answer over a slow link.
+pub const MIN_IDLE_TIMEOUT: Duration = Duration::from_secs(2);
+
 /// Configuration for the rwire server.
 ///
 /// Controls connection limits, timeouts, and resource constraints.
@@ -63,7 +67,9 @@ pub struct ServerConfig {
     /// nothing (not even the Pong) when it runs out is disconnected. This
     /// detects dead peers (a laptop asleep, a dropped network); it does not
     /// close a tab whose user is idle, since browsers answer Pings on their own.
-    /// Default: 60 seconds (ping after 30 s of silence).
+    /// Default: 60 seconds (ping after 30 s of silence). Floor:
+    /// [`MIN_IDLE_TIMEOUT`] (2 s), applied by the builder and by the server, since
+    /// a shorter one would drop live connections at their first round trip.
     pub idle_timeout: Duration,
 
     /// Extra origins allowed to open WebSocket connections, as full origin
@@ -144,8 +150,10 @@ impl ServerConfig {
         self
     }
 
+    /// Set the unresponsive-peer timeout (see [`Self::idle_timeout`] the field);
+    /// raised to [`MIN_IDLE_TIMEOUT`] if shorter.
     pub fn idle_timeout(mut self, timeout: Duration) -> Self {
-        self.idle_timeout = timeout;
+        self.idle_timeout = timeout.max(MIN_IDLE_TIMEOUT);
         self
     }
 
@@ -186,5 +194,16 @@ mod tests {
         assert_eq!(config.max_connections, 5000);
         assert_eq!(config.max_connections_per_ip, 50);
         assert_eq!(config.idle_timeout, Duration::from_secs(120));
+    }
+
+    #[test]
+    fn idle_timeout_has_a_floor() {
+        // Zero or a few milliseconds would drop every connection at its first
+        // round trip.
+        let zero = ServerConfig::new().idle_timeout(Duration::ZERO);
+        assert_eq!(zero.idle_timeout, MIN_IDLE_TIMEOUT);
+        let tiny = ServerConfig::new().idle_timeout(Duration::from_millis(5));
+        assert_eq!(tiny.idle_timeout, MIN_IDLE_TIMEOUT);
+        assert_eq!(MIN_IDLE_TIMEOUT, Duration::from_secs(2));
     }
 }

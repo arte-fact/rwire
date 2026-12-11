@@ -6,7 +6,7 @@
 //!
 //! The timing logic is unit-tested with explicit instants (`Heartbeat` in
 //! server.rs). These run over real sockets on real time, with a short timeout
-//! and wide bounds: tokio's paused time jumps the clock while real socket I/O is
+//! and wide bounds (the 2 s floor): tokio's paused time jumps the clock while real socket I/O is
 //! pending, so it cannot measure a TCP round trip.
 
 use futures::StreamExt;
@@ -16,7 +16,8 @@ use std::time::Instant;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::TcpStream;
 
-const IDLE: Duration = Duration::from_millis(600);
+/// The floor (`MIN_IDLE_TIMEOUT`): the shortest timeout rwire uses.
+const IDLE: Duration = Duration::from_secs(2);
 
 fn page() -> ElementBuilder {
     el(El::P).text("hello")
@@ -71,7 +72,7 @@ async fn a_peer_that_never_answers_is_closed_after_idle_timeout() {
     assert!(read.is_ok(), "the server never closed the silent socket");
     let closed_after = silent_from.elapsed();
     assert!(
-        closed_after >= IDLE && closed_after < IDLE * 5,
+        closed_after >= IDLE && closed_after < IDLE * 2,
         "closed after {closed_after:?}, expected about {IDLE:?}"
     );
     assert!(
@@ -88,7 +89,7 @@ async fn a_peer_that_answers_pings_stays_connected() {
         .unwrap();
     // Reading keeps answering the server's Pings (tungstenite replies on its
     // own); nothing else is sent, like an untouched tab.
-    let watched = tokio::time::timeout(IDLE * 4, async {
+    let watched = tokio::time::timeout(IDLE * 3, async {
         while let Some(frame) = ws.next().await {
             if frame.is_err() {
                 return;

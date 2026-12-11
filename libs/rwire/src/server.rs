@@ -3594,7 +3594,7 @@ enum Beat {
 impl Heartbeat {
     fn new(idle_timeout: Duration, now: Instant) -> Self {
         Self {
-            interval: idle_timeout / 2,
+            interval: idle_timeout.max(crate::config::MIN_IDLE_TIMEOUT) / 2,
             quiet_since: now,
             awaiting_pong: false,
         }
@@ -4829,6 +4829,17 @@ mod tests {
         assert_eq!(hb.wait(s(30)), Duration::from_secs(30));
         assert_eq!(hb.due(s(59)), None);
         assert_eq!(hb.due(s(60)), Some(Beat::Close), "no answer by the timeout");
+    }
+
+    #[test]
+    fn the_heartbeat_floors_the_idle_timeout() {
+        use super::Heartbeat;
+        // A struct-literal config skips the builder's floor; the heartbeat
+        // applies it too.
+        let t0 = std::time::Instant::now();
+        let mut hb = Heartbeat::new(Duration::ZERO, t0);
+        assert_eq!(hb.wait(t0), crate::config::MIN_IDLE_TIMEOUT / 2);
+        assert_eq!(hb.due(t0), None, "no ping at once");
     }
 
     #[test]
