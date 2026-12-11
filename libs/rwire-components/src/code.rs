@@ -123,8 +123,17 @@ impl Code {
                     .st(Self::compute_block_code_tokens())
                     .text(&self.content);
 
+                // A named region the keyboard can reach: the block scrolls
+                // horizontally (#63 item 8).
+                let name = match &self.language {
+                    Some(lang) => format!("Code ({lang})"),
+                    None => "Code".to_string(),
+                };
                 let mut pre = el(El::Pre)
                     .st(Self::compute_block_tokens())
+                    .attr("role", "region")
+                    .attr("tabindex", "0")
+                    .attr("aria-label", &name)
                     .append([code_el]);
 
                 if let Some(ref extra) = self.extra_class {

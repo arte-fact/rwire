@@ -28,12 +28,16 @@ struct CopiedCode;
 pub struct CodeLabels {
     /// The copy button's accessible name and tooltip.
     pub copy: Cow<'static, str>,
+    /// The code block's accessible name, followed by the language in
+    /// parentheses when there is one (`Code (rust)`).
+    pub code: Cow<'static, str>,
 }
 
 impl Default for CodeLabels {
     fn default() -> Self {
         Self {
             copy: "Copy code".into(),
+            code: "Code".into(),
         }
     }
 }
@@ -92,8 +96,17 @@ pub fn highlight_code_with(code: &str, lang: Option<&str>, labels: &CodeLabels) 
     };
     // The code area itself: no chrome of its own, the card around it carries
     // the ground, the rounding and the border.
+    // A named region the keyboard can reach: the block scrolls horizontally
+    // (#63 item 8).
+    let name = match lang.filter(|l| !l.is_empty()) {
+        Some(lang) => format!("{} ({lang})", labels.code),
+        None => labels.code.to_string(),
+    };
     let pre = el(El::Pre)
         .st([St::OverflowXAuto, St::PMd, St::M0, St::BgCode])
+        .attr("role", "region")
+        .attr("tabindex", "0")
+        .attr("aria-label", &name)
         .append([code_el]);
     // Header strip: the language (uppercase, muted) and the copy button.
     let mut head = el(El::Div).st([
