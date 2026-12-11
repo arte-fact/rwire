@@ -2,7 +2,7 @@
 //!
 //! The full chat surface: a bottom-pinned scrolling transcript over a pinned
 //! composer that reserves its own height — the composer can never cover the
-//! last turn (the layout lesson encoded in claw-rwire's chat). Compose from
+//! last turn. Compose from
 //! [`ChatTranscript`] + [`Composer`](crate::Composer); an error banner slot
 //! sits between them.
 //!

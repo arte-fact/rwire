@@ -2,9 +2,8 @@
 //!
 //! One authored transcript entry: an accent rail, an optional avatar slot, a
 //! header row (author · tag · time), the body, and an optional native
-//! `<details>` disclosure. The layout mirrors the pattern proven in
-//! claw-rwire's thread widgets (`MinW0`/`BreakWords` so bodies wrap at the
-//! column edge; rail via a hairline flex strip).
+//! `<details>` disclosure (`MinW0`/`BreakWords` so bodies wrap at the column
+//! edge; rail via a hairline flex strip).
 //!
 //! Use it on its own, or let [`ChatTranscript`](crate::ChatTranscript) build
 //! entries from a [`ChatItem`](crate::ChatItem) implementation.
@@ -144,7 +143,7 @@ impl ChatEntry {
         }
     }
 
-    /// The hairline accent rail (claw's proven 2px flex strip).
+    /// The hairline accent rail (a 2px flex strip).
     fn rail_strip(intent: ChatIntent) -> ElementBuilder {
         el(El::Span)
             .style(Style::new().width("2px").set("flex", "0 0 2px"))

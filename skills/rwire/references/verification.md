@@ -3,8 +3,8 @@
 ## 1. Before you claim it works
 
 These are the CI gates (`.github/workflows/ci.yml`, job `rust`) — stricter than the
-`CLAUDE.md` "Before Committing" list, which has no `--check` / `-D warnings` — plus the
-out-of-tree smoke check from `CLAUDE.md`. Run from the repository root:
+`CLAUDE.md` "Before Committing" list, which has no `--check` / `-D warnings`. Run from the
+repository root:
 
 ```bash
 cargo fmt --all --check
@@ -12,8 +12,6 @@ cargo clippy --workspace --all-targets -- -D warnings
 # rwire without its default `persist` feature (no rusqlite) must build clean too:
 cargo clippy -p rwire --no-default-features --all-targets -- -D warnings
 cargo test --workspace
-# after a framework change, the out-of-tree consumer must still build:
-[ -d ../claw-rwire ] && cargo check --manifest-path ../claw-rwire/Cargo.toml
 ```
 
 The second clippy run builds rwire **without** its default `persist` feature, which pulls in
@@ -36,9 +34,6 @@ separate job for the docs app (`apps/rwire-docs`): it is a workspace member, so 
 job's clippy and test runs build it, and the Markdown pages are read at runtime and are not
 compiled.
 
-`claw-rwire` depends on rwire **by path** (`../rwire/libs/…` in its `Cargo.toml`): the check
-builds against the checkout at `../rwire`, not against a worktree you may be editing elsewhere.
-
 "Zero warnings" is the rule in `CLAUDE.md`: a clippy warning is fixed, not `#[allow]`ed away.
 `-- -D warnings` makes clippy fail instead of printing, which is what you want in a gate.
 
@@ -52,8 +47,8 @@ cd runtime && npm run check && npm test && npm run build && npm run sync
 commit them, or CI fails on `git diff` (for `runtime.min.js` and `src/opcodes.ts`; see
 `runtime.md` for the extension assets CI does not check).
 
-The claw-rwire check is the real smoke test: it is the large out-of-tree app that consumes these
-crates, so a breaking signature change shows up there and nowhere else.
+After a breaking change, build the out-of-tree projects against it as `docs/downstream.md`
+says: a breaking signature change shows up there and nowhere else.
 
 In a consuming front (mcp-agents `crates/web-rwire`, its own workspace, excluded from the
 mcp-agents root one):
