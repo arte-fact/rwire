@@ -39,10 +39,22 @@ enum Cmd {
 /// The current audio task's inbox (the latest link wins: one page).
 static INBOX: Mutex<Option<mpsc::UnboundedSender<Cmd>>> = Mutex::new(None);
 
-fn send(cmd: Cmd) {
+/// Opens the inbox of the audio task that plays `stream`.
+fn open_inbox(_stream: &str) -> mpsc::UnboundedReceiver<Cmd> {
+    let (tx, rx) = mpsc::unbounded_channel();
+    *INBOX.lock().unwrap() = Some(tx);
+    rx
+}
+
+/// Sends `cmd` to the audio task that plays `stream`.
+fn send_to(_stream: &str, cmd: Cmd) {
     if let Some(tx) = INBOX.lock().unwrap().as_ref() {
         let _ = tx.send(cmd);
     }
+}
+
+fn send(cmd: Cmd) {
+    send_to("voice", cmd);
 }
 
 /// Per connection: whether the microphone is on.
@@ -202,8 +214,7 @@ fn ding_wav() -> Vec<u8> {
 
 /// One connection of the page's audio stream.
 async fn on_link(mut link: AudioLink) {
-    let (tx, mut inbox) = mpsc::unbounded_channel();
-    *INBOX.lock().unwrap() = Some(tx);
+    let mut inbox = open_inbox(link.name());
     let mut heard: Vec<i16> = Vec::new();
     let mut last_end = 0.0;
     let mut batch: Vec<(f64, f32)> = Vec::new();
@@ -315,4 +326,21 @@ fn studio(s: &Studio) -> ElementBuilder {
             ),
         )
         .build()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_page_command_reaches_its_own_link_only() {
+        let mut first = open_inbox("test-cross-1");
+        let mut second = open_inbox("test-cross-2");
+        send_to("test-cross-1", Cmd::Tone);
+        assert!(
+            matches!(first.try_recv(), Ok(Cmd::Tone)),
+            "the first page's command reaches the first link"
+        );
+        assert!(second.try_recv().is_err(), "the second link hears nothing");
+    }
 }
