@@ -243,7 +243,7 @@ pub const COMPOSITE_TABLE: u8 = 0x86;
 /// (`StyleKey::sheet_order`) gives it, so the sheet's order does not depend on the
 /// order a connection met the classes in. Sent the first time a connection
 /// references a utility/pseudo/breakpoint class — see
-/// docs/tree-shaking-redesign.md (Phase 2).
+/// docs/archive/tree-shaking-redesign.md (Phase 2).
 pub const STYLE_DEF: u8 = 0x87;
 
 /// Define element/event/attribute/style name-map entries lazily (one batch).

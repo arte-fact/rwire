@@ -6,7 +6,7 @@
 //!
 //! rwire is server-rendered over a WebSocket, so a cached shell makes the app
 //! *launch* offline but it can't function without the server; offline shows the
-//! runtime's reconnect overlay. See `PWA_ROADMAP.md`.
+//! runtime's reconnect overlay. See `docs/archive/PWA_ROADMAP.md`.
 //!
 //! ```ignore
 //! CapsuleConfig::new().theme(app_theme()).pwa(

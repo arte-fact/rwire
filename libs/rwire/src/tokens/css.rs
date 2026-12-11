@@ -168,7 +168,7 @@ pub fn generate_noncolor_primitive_css() -> String {
 /// With lazy CSS delivery, utility rules arrive over the wire after page load and
 /// reference color vars like `var(--P4)`. Those vars must already exist in the
 /// static capsule, so we ship the full color set (it is small and bounded — a few
-/// dozen scale entries). See `docs/tree-shaking-redesign.md` (Phase 2).
+/// dozen scale entries). See `docs/archive/tree-shaking-redesign.md` (Phase 2).
 pub(crate) fn generate_color_css_all() -> String {
     let mut css = String::with_capacity(2048);
     css.push_str(":root{\n");

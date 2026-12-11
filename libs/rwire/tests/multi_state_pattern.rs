@@ -10,7 +10,7 @@
 //! - a route change re-renders the outer region, which hands the nested one a
 //!   fresh closure (new selection) and re-renders it.
 //!
-//! See docs/multi-state-renderers.md.
+//! See docs/archive/multi-state-renderers.md.
 
 use std::time::Duration;
 

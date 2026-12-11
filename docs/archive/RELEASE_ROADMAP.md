@@ -17,7 +17,7 @@ positioning, the runtime extraction, and the content/chat/editor feature track
 with three live E2E harnesses. On top of that, the vim mode for `rwire-editor`
 landed in full (v1–v8: motions, operators, text objects, char-seek, registers,
 dot-repeat, status-bar search) as a lazy runtime extension — see
-`docs/vim-mode-design.md`.
+`docs/archive/vim-mode-design.md`.
 
 **What remains is human:** publish the crates to crates.io (order:
 `rwire-macros` → `rwire` → `rwire-components`/`rwire-themes`/`rwire-markdown`,
@@ -33,7 +33,7 @@ been published and no release tag exists yet**.
   nice-to-have, not a blocker.
 - The vim mode ships with a live E2E harness (`runtime/e2e/editor.mjs` covers
   the toggle, `data-vim` entry mode, and the mode chip). Only the docs-site
-  section is still open (M4 in `docs/vim-mode-design.md`).
+  section is still open (M4 in `docs/archive/vim-mode-design.md`).
 - Post-release backlog (non-blocking): L6 deduplication (AUDIT_ROADMAP),
   HTML/Markdown highlighting, Code of Conduct (deferred until community
   activity justifies it).
@@ -352,7 +352,7 @@ with the release track — nothing in it blocks 0.1.
   contrast. The internal study got a staleness note (its 1.5KB figure
   predates lazy delivery); unverifiable multipliers were dropped rather than
   repeated.
-- **Location:** `docs/comparative-study.md` exists; not public-facing.
+- **Location:** `docs/archive/comparative-study.md` exists; not public-facing.
 - **Problem:** "Why this over Phoenix LiveView / Blazor Server / htmx / Leptos?" is
   every reader's first question.
 - **Fix:** Edit the study into a docs-site page + README section. Frame honestly:
@@ -679,7 +679,7 @@ scroll). F8 integrates continuously and finishes last. All runtime-touching item
   interactive gate rows. Collapsible details use native `<details>`/`<summary>`
   (`El::Details`/`El::Summary` — shipped `6260436` — replaces claw's
   server-round-trip toggles; zero-latency, free a11y). Full draft with the claw
-  adoption sketch: `docs/chat-component-design.md`.
+  adoption sketch: `docs/archive/chat-component-design.md`.
 - **Fix direction — composable parts under one `Chat` family** (usable whole or à la
   carte):
   - **Shell:** transcript over a pinned composer that reserves its own height (never

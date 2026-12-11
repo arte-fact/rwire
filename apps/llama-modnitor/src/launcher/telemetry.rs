@@ -290,7 +290,7 @@ pub fn scrape_stats(
                 waiting: parse_metric(&body, "vllm:num_requests_waiting").map(convert::f64_u32),
             })
         }
-        // No /metrics endpoint yet (see docs/tree-shaking-redesign + launcher plan).
+        // No /metrics endpoint yet (see docs/archive/tree-shaking-redesign + launcher plan).
         EngineKind::Flambeau => Some(NodeStats::default()),
     }
 }

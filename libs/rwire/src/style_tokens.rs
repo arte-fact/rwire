@@ -1892,7 +1892,7 @@ pub fn lookup_util_css(code: u16) -> Option<&'static str> {
 /// Composites are intentionally excluded: composite ids are only created by the
 /// startup render's pattern analysis, so the set of emittable `.c{id}` classes is
 /// fixed at startup and their CSS stays in the static capsule. See
-/// `docs/tree-shaking-redesign.md` (Phase 2).
+/// `docs/archive/tree-shaking-redesign.md` (Phase 2).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub enum StyleKey {
     /// `.u{code}` utility class.

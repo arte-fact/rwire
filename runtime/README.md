@@ -3,7 +3,7 @@
 TypeScript source of the rwire browser runtime — the ~13KB script that executes
 binary DOM opcodes over a WebSocket and sends events back. De-minified 1:1 from
 the hand-minified `RUNTIME_JS` string in `libs/rwire/src/capsule_gen.rs`
-(RELEASE_ROADMAP.md **RT1**); the built artifact replaces that string in **RT2**.
+(docs/archive/RELEASE_ROADMAP.md **RT1**); the built artifact replaces that string in **RT2**.
 
 ## Commands
 
@@ -77,7 +77,7 @@ one from `/_rw/ext/<name>.js` the first time a batch hints it (`MOD_DEF`, from
 by the crate or app that ships it, through `ServerWithRoot::asset`. A module exports `v`
 (a version stamp) and `i(document)`, its installer. Two exist:
 
-- `vim` — modal editing on `[data-vim]` textareas (docs/vim-mode-design.md).
+- `vim` — modal editing on `[data-vim]` textareas (docs/archive/vim-mode-design.md).
 - `map` — pan (drag), pinch and wheel zoom of an `<svg data-map viewBox>`; writes the
   `viewBox` itself and, 150 ms after the gesture, copies it into the value of the
   `<input data-map-view>` beside the svg and dispatches `input`, so a bound `Ev::Input`

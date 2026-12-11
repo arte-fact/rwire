@@ -857,7 +857,7 @@ pub fn derive_selector(input: TokenStream) -> TokenStream {
 /// element/event/attr maps (shipped whole) or CSS rules (delivered lazily over
 /// the wire). It is kept as a no-op so existing `#[component]` annotations keep
 /// working and as a hook for future component-level expansion. See
-/// `docs/tree-shaking-redesign.md`.
+/// `docs/archive/tree-shaking-redesign.md`.
 ///
 /// # Example
 ///

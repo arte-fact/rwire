@@ -1,6 +1,6 @@
 // Vim extension — modal text editing for rwire editors.
 //
-// Lazy-loaded runtime extension (docs/vim-mode-design.md): NOT part of the
+// Lazy-loaded runtime extension (docs/archive/vim-mode-design.md): NOT part of the
 // core capsule. Speaks to the rest of the system only through the DOM
 // contract — reads/writes the `data-vim` mode attribute, updates the
 // `[data-vim-chip]` label, moves the native caret/selection, and dispatches

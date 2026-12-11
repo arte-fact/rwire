@@ -1,6 +1,6 @@
 //! Verifies lazy CSS delivery: class-referenced rules are rendered correctly,
 //! accumulated as a renderer emits them, and delivered to each connection exactly
-//! once (per-connection dedup). See `docs/tree-shaking-redesign.md` (Phase 2).
+//! once (per-connection dedup). See `docs/archive/tree-shaking-redesign.md` (Phase 2).
 
 // Rust guideline compliant 2026-02-21
 

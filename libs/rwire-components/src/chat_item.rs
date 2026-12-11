@@ -1,5 +1,5 @@
 //! The `ChatItem` trait — how an app's transcript items render through the
-//! Chat family. Full design rationale: `docs/chat-component-design.md`.
+//! Chat family. Full design rationale: `docs/archive/chat-component-design.md`.
 //!
 //! The component owns the shell (scroll pinning, windowed history, composer,
 //! writing state) and the entry chrome (rail, header, spacing); the app owns
@@ -160,7 +160,7 @@ pub struct ChatItemCtx<T> {
 }
 
 /// Implemented by an app's transcript item type so `Chat`/`ChatTranscript`
-/// can render it. See the module docs and `docs/chat-component-design.md`.
+/// can render it. See the module docs and `docs/archive/chat-component-design.md`.
 pub trait ChatItem {
     /// Stable identity — becomes the entry's DOM id (prefix `ce-`), driving
     /// keyed morph reuse and history-window anchors. Must be unique within

@@ -2,7 +2,7 @@
 //! explorer/editor with dirty tracking, toggleable autosave (on by default),
 //! guarded saves, managed file operations, and image previews.
 //!
-//! Design: `docs/file-editor-design.md` (decisions locked 2026-07-07).
+//! Design: `docs/archive/file-editor-design.md` (decisions locked 2026-07-07).
 //!
 //! ```ignore
 //! #[derive(State, Default)]

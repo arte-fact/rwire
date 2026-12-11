@@ -216,7 +216,7 @@ pub static PARTIAL_OVERRIDES: std::sync::atomic::AtomicUsize =
 /// Returns empty bytes when there is nothing new. Prepend the result to a batch's
 /// body so each rule lands before (or with) the node that uses it. Used for both
 /// the initial DOM and every incremental update — see
-/// `docs/tree-shaking-redesign.md` (Phase 2).
+/// `docs/archive/tree-shaking-redesign.md` (Phase 2).
 pub fn style_def_prefix(referenced: &BTreeSet<StyleKey>, sent: &mut HashSet<StyleKey>) -> BytesMut {
     let mut new_rules: Vec<(u32, String)> = Vec::new();
     for &key in referenced {
@@ -3615,7 +3615,7 @@ impl BuildContext {
     /// Finish building, prepending a `STYLE_DEF` block for any class-referenced
     /// rules not yet sent to this connection (`sent`). Used for the initial DOM so
     /// the styles it uses are delivered alongside it. See
-    /// `docs/tree-shaking-redesign.md` (Phase 2).
+    /// `docs/archive/tree-shaking-redesign.md` (Phase 2).
     pub fn finish_with_style_defs(
         mut self,
         sent: &mut HashSet<StyleKey>,
