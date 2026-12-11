@@ -323,7 +323,7 @@ stream over the wire on first use:
 - `MAP_DEF` (0x88) delivers element/event/attr/style-token names; `STYLE_DEF` (0x87) delivers
   utility/pseudo/breakpoint CSS — both the first time a connection references them, deduped via
   `ConnectionState.sent_maps` / `sent_css` (see `map_def_prefix` / `style_def_prefix` in builder.rs)
-- Result: a minimal app's capsule is ~32KB (~22KB runtime + ~10KB global CSS; ~12KB gzipped as served); per connection, a
+- Result: a minimal app's capsule is ~31KB (~22KB runtime + ~9KB global CSS; ~11KB gzipped as served); per connection, a
   one-time ~0.5KB stream of only the names it uses
 
 ## Theme System
@@ -395,7 +395,7 @@ fn toggle_mode(theme: &mut Theme) {
 
 ### Style Tokens
 
-`St` enum (`#[repr(u16)]`) provides 773 CSS utility tokens (codes up to `0x416`). Each maps to a CSS class `.u{code}{declaration}`:
+`St` enum (`#[repr(u16)]`) provides 784 CSS utility tokens (codes up to `0x416`). Each maps to a CSS class `.u{code}{declaration}`:
 
 ```rust
 // In style_tokens.rs

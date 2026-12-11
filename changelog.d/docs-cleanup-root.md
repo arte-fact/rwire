@@ -1,6 +1,6 @@
 ### Docs: README, CLAUDE.md, CONTRIBUTING and the changelog match the code again
 
-Counted in the tree rather than from memory (#54): the `St` enum holds 773 tokens up to code
+Counted in the tree rather than from memory (#54): the `St` enum holds 784 tokens up to code
 `0x416` and utilities render as decimal classes (`.u192`, not `.uC0`); the component library is
 65 components plus 5 guides; the default capsule fits the 31,000 B / 11,200 B gzip budget of
 `libs/rwire/tests/capsule_size.rs`, so the figures read ~31KB and ~11KB gzipped. The README and
