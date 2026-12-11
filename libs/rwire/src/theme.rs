@@ -940,6 +940,7 @@ fn root_block(theme: &Theme, is_dark: bool) -> String {
     link_color(&mut css, &rp, is_dark);
     accent_text(&mut css, &rp, is_dark);
     on_primary(&mut css, &rp);
+    muted_text(&mut css, is_dark);
 
     // --- Q-vars (theme-style hooks for non-color customization) ---
     (theme.style.q_css)(&mut css, is_dark);
@@ -1421,6 +1422,28 @@ fn on_primary(css: &mut String, rp: &ResolvedPalette) {
 
 /// How far the hover of a primary fill that had to move goes beyond it.
 const PRIMARY_HOVER_STEP: f64 = 0.12;
+
+/// The muted text (`--j`, `St::TextMuted`: secondary text, help, breadcrumbs),
+/// readable at [`MIN_TEXT_CONTRAST`] on the plain grounds as the style left them
+/// (app, subtle, surface, raised): kept as set where it reads, else the nearest
+/// darker (light mode) or lighter (dark mode) color that does. Called after the
+/// style.
+fn muted_text(css: &mut String, is_dark: bool) {
+    use crate::tokens::palette::css_color_to_hex as hex;
+    let Some(given) = declared_color(css, "j").map(|c| hex(&c)) else {
+        return;
+    };
+    let grounds: Vec<String> = ["a", "b", "r", "t"]
+        .iter()
+        .filter_map(|n| declared_color(css, n))
+        .map(|c| hex(&c))
+        .collect();
+    let toward = if is_dark { "#ffffff" } else { "#000000" };
+    let readable = nearest_readable(&given, toward, &grounds);
+    if readable != given {
+        css_var(css, "j", &readable);
+    }
+}
 
 /// How strongly the brand step tints the app background for the dark accent
 /// grounds `--n1` to `--n5`, faintest first.
