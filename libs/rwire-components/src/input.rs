@@ -253,7 +253,7 @@ impl Input {
             St::LeadingNormal,
             St::TextHigh,
             St::BgApp,
-            St::BorderDefault,
+            St::BorderField,
             St::RoundedMd,
             St::TransTheme,
             St::BorderWTheme,
@@ -286,7 +286,7 @@ impl Input {
         }
 
         if self.invalid {
-            tokens.push(St::BorderRed8);
+            tokens.push(St::BorderFieldInvalid);
         }
 
         tokens
@@ -325,7 +325,11 @@ impl Input {
             } else {
                 St::TextMuted
             }])
-            .hover([St::BorderEmphasis])
+            .hover(if self.invalid {
+                vec![]
+            } else {
+                vec![St::BorderEmphasis]
+            })
             .focus([St::BorderPrimary, St::OutlineTheme])
             .at(At::Type, self.input_type.av());
 
@@ -435,7 +439,7 @@ mod tests {
         assert!(tokens.contains(&St::DisplayBlock));
         assert!(tokens.contains(&St::WFull));
         assert!(tokens.contains(&St::BgApp));
-        assert!(tokens.contains(&St::BorderDefault));
+        assert!(tokens.contains(&St::BorderField));
     }
 
     #[test]
@@ -483,7 +487,7 @@ mod tests {
             St::BgSurface,
             St::TextDefault,
             St::LeadingNormal,
-            St::BorderDefault,
+            St::BorderField,
         ] {
             assert!(utils.contains(&st.as_u16()), "{st:?}");
         }
@@ -519,7 +523,7 @@ mod tests {
     fn test_input_invalid_tokens() {
         let input = Input::new().invalid(true);
         let tokens = input.compute_tokens();
-        assert!(tokens.contains(&St::BorderRed8));
+        assert!(tokens.contains(&St::BorderFieldInvalid));
     }
 
     #[test]

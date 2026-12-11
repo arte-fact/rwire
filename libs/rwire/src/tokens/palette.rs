@@ -336,7 +336,7 @@ impl ColorPalette {
 /// - `#RRGGBB` (e.g., `#5E81AC`)
 /// - `#RGB` (e.g., `#FFF`)
 /// - `oklch(L C H)` (e.g., `oklch(0.55 0.18 250)`)
-fn parse_to_oklch(css_color: &str) -> (f32, f32, f32) {
+pub(crate) fn parse_to_oklch(css_color: &str) -> (f32, f32, f32) {
     let s = css_color.trim();
 
     // oklch(L C H) → parse directly

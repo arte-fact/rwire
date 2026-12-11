@@ -106,8 +106,11 @@ impl Checkbox {
             St::TransitionAll,
             St::FlexShrink0,
         ];
+        // The field border before the invalid colour: a later token that covers an
+        // earlier one entirely drops it.
+        tokens.extend([St::Border2, St::BorderField]);
         if self.invalid {
-            tokens.push(St::BorderRed8);
+            tokens.push(St::BorderFieldInvalid);
         }
         tokens
     }
@@ -124,10 +127,14 @@ impl Checkbox {
         });
 
         let mut tokens = self.compute_tokens();
-        tokens.extend([St::AppearanceNone, St::W1rem, St::H1rem, St::Border2Default]);
+        tokens.extend([St::AppearanceNone, St::W1rem, St::H1rem]);
         let mut input = el(El::Input)
             .st(tokens)
-            .hover([St::BorderEmphasis])
+            .hover(if self.invalid {
+                vec![]
+            } else {
+                vec![St::BorderEmphasis]
+            })
             .checked([St::BgPrimary])
             .focus_visible([St::RingFocus])
             .at(At::Type, Av::Checkbox);
@@ -221,7 +228,7 @@ mod tests {
     fn test_checkbox_invalid_tokens() {
         let cb = Checkbox::new().invalid(true);
         let tokens = cb.compute_tokens();
-        assert!(tokens.contains(&St::BorderRed8));
+        assert!(tokens.contains(&St::BorderFieldInvalid));
     }
 
     #[test]
@@ -229,5 +236,13 @@ mod tests {
         let cb = Checkbox::new().disabled(true).build();
         let groups = cb.get_pseudo_groups();
         assert!(!groups.is_empty());
+    }
+
+    #[test]
+    fn an_invalid_checkbox_keeps_its_invalid_border_colour() {
+        let built = Checkbox::new().invalid(true).build();
+        let utils = built.get_style_utils();
+        assert!(utils.contains(&St::BorderFieldInvalid.as_u16()));
+        assert!(utils.contains(&St::BorderField.as_u16()));
     }
 }
