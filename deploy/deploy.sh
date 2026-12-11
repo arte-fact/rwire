@@ -14,6 +14,25 @@ compose() {
     docker compose -p rwire-sites -f deploy/compose.prod.yml --env-file "$ENV_FILE" "$@"
 }
 
+# 0. Never go back. A pipeline whose `sites` job runs late (after a newer
+#    pipeline's) must not put its older commit back over a newer one. Skip when
+#    the running sites already run a commit of `main` that descends from this
+#    one. Any doubt (no git, no network, a commit git does not know) deploys,
+#    as before this check.
+running_sha=""
+cid=$(compose ps -q website 2>/dev/null || true)
+if [ -n "$cid" ]; then
+    running_sha=$(docker inspect --format '{{.Config.Image}}' "$cid" | sed -n "s/^$image://p")
+fi
+if [ -n "$running_sha" ] && [ "$running_sha" != "$IMAGE_TAG" ] && [ "$running_sha" != previous ] &&
+    command -v git >/dev/null; then
+    git fetch --quiet origin main || echo "order: cannot fetch main; deploying" >&2
+    if git merge-base --is-ancestor "$IMAGE_TAG" "$running_sha" 2>/dev/null; then
+        echo "order: $image:$running_sha already runs and is newer than $IMAGE_TAG; skipping"
+        exit 0
+    fi
+fi
+
 # 1. Gate: each binary of the new image must answer /ready on its own, with no
 #    Traefik label and no published port.
 for site in website: docs:/app/docs design-system:/app/components-docs examples:; do

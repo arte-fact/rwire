@@ -12,6 +12,9 @@ minutes after each push:
 1. `rust` and `runtime`: the checks of `.github/workflows/ci.yml`.
 2. `sites-image`: `docker build -t rwire-sites:$CI_COMMIT_SHA .` on the deploy host.
 3. `sites`, automatic: `deploy/deploy.sh`:
+   - if the running sites already run a newer commit of `main` (one that descends
+     from this pipeline's), nothing happens: a late pipeline never puts an older
+     image back. Any doubt (no git, no network) deploys, as before;
    - each binary of the new image must answer `/ready` in a throw-away container,
      or the running sites are left untouched (the containers' own health check is
      `/health`: `/ready` answers 503 at capacity);
@@ -104,6 +107,9 @@ Set by the infra team, never in this repository:
   - `RWIRE_SITES_ENV_FILE`: the env file's path as the job sees it.
 - **The Traefik routes**, the resource group `rwire-sites` and the BuildKit prune
   schedule.
+- **The resource group's process mode, `newest_first`.** GitLab sets it through its API,
+  not in `.gitlab-ci.yml`; with it, when several `sites` jobs wait, the newest one runs
+  next. The order check in `deploy.sh` covers the rest.
 
 ## Traefik and certificates
 
