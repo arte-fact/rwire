@@ -889,15 +889,14 @@ fn root_block(theme: &Theme, is_dark: bool) -> String {
         css_var(&mut css, "E", &rp.neutral[10]); // on-muted
     }
 
-    // The accent scale. Light mode: the palette's steps. Dark mode: the grounds
-    // (steps 1 to 5) are the brand step laid over the app background, the
-    // borders, marks and solid fills (6 to 10) stay, and the text steps (11,
-    // 12) are set after the style, readable on what it leaves (`accent_text`).
+    // The accent scale. Light mode: the palette's steps 1 to 10. Dark mode: the
+    // grounds (steps 1 to 5) are the brand step laid over the app background,
+    // the borders, marks and solid fills (6 to 10) stay. In both modes the text
+    // steps (11, 12) are set after the style, readable on what it leaves
+    // (`accent_text`).
     for (i, color) in rp.accent.iter().enumerate() {
         use crate::tokens::palette::css_color_to_hex as hex;
-        if !is_dark {
-            vn(&mut css, "n", i + 1, color);
-        } else if let Some(&t) = DARK_ACCENT_GROUNDS.get(i) {
+        if let (true, Some(&t)) = (is_dark, DARK_ACCENT_GROUNDS.get(i)) {
             let ground = mix(&hex(&rp.accent[8]), &hex(&rp.neutral[11]), t);
             vn(&mut css, "n", i + 1, &ground);
         } else if i < 10 {
@@ -939,9 +938,7 @@ fn root_block(theme: &Theme, is_dark: bool) -> String {
     tone_pairs(&mut css, &rp, is_dark);
     dot_colors(&mut css, &rp, is_dark);
     link_color(&mut css, &rp, is_dark);
-    if is_dark {
-        accent_text(&mut css, &rp);
-    }
+    accent_text(&mut css, &rp, is_dark);
 
     // --- Q-vars (theme-style hooks for non-color customization) ---
     (theme.style.q_css)(&mut css, is_dark);
@@ -1378,14 +1375,17 @@ fn link_color(css: &mut String, rp: &ResolvedPalette, is_dark: bool) {
 /// grounds `--n1` to `--n5`, faintest first.
 const DARK_ACCENT_GROUNDS: [f64; 5] = [0.06, 0.1, 0.15, 0.22, 0.3];
 
-/// Dark mode: the accent text steps, `--n11` (`St::TextAccent`: rwire-markdown's
-/// links and code keywords, a primary tag) and `--n12` (the active entry of a
-/// sidebar or a table of contents). The palette's steps 11 and 12 are its
-/// darkest, made for a light ground; here each starts from a pale step (6, 4)
-/// and takes the nearest color that reads at [`MIN_TEXT_CONTRAST`] on the plain
-/// grounds as the style left them, `--n11` also on the accent grounds a tag
-/// and a stepper set it on (`--n3`, `--n4`). Called after the style.
-fn accent_text(css: &mut String, rp: &ResolvedPalette) {
+/// The accent text steps, `--n11` (`St::TextAccent`: rwire-markdown's links and
+/// code keywords, a primary tag) and `--n12` (the active entry of a sidebar or a
+/// table of contents), readable at [`MIN_TEXT_CONTRAST`] on the plain grounds as
+/// the style left them. Called after the style.
+///
+/// Light mode: the palette's steps 11 and 12, kept as written where they read,
+/// else the nearest darker color that does. Dark mode: the palette's darkest
+/// steps were made for a light ground, so each starts from a pale step (6, 4)
+/// and takes the nearest lighter color that reads, `--n11` also on the accent
+/// grounds a tag and a stepper set it on (`--n3`, `--n4`).
+fn accent_text(css: &mut String, rp: &ResolvedPalette, is_dark: bool) {
     use crate::tokens::palette::css_color_to_hex as hex;
     let grounds = |css: &str, names: &[&str]| -> Vec<String> {
         names
@@ -1394,6 +1394,15 @@ fn accent_text(css: &mut String, rp: &ResolvedPalette) {
             .map(|c| hex(&c))
             .collect()
     };
+    if !is_dark {
+        let plain = grounds(css, &["a", "b", "r", "t"]);
+        for (name, step) in [("n11", &rp.accent[10]), ("n12", &rp.accent[11])] {
+            let given = hex(step);
+            let readable = nearest_readable(&given, "#000000", &plain);
+            css_var(css, name, if readable == given { step } else { &readable });
+        }
+        return;
+    }
     let n11 = nearest_readable(
         &hex(&rp.accent[5]),
         "#ffffff",
