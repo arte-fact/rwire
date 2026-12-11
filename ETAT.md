@@ -4,12 +4,27 @@ Status maintained by the rwire group coordinator; the project index lives in the
 
 ## Roadmap step
 
-Step 1 (empty the PR queue) is done. rwire is feature-frozen: it only takes changes the mcp-agents rwire front (MR !20) needs now and that block a page, through the roadmap lead — one queue, one open PR at a time.
+Step 1 (empty the PR queue) is done. rwire is feature-frozen: it only takes changes the mcp-agents rwire front (MR !20) needs now and that block a page, through the roadmap lead — one queue, **up to four open PRs at a time**, each stating its merge order in its description (the owner, 2026-12-11).
 
 ## Main
 
-Upstream (GitHub) main is **107d9cd**; CI green on that commit (`rust` and `runtime`
-check runs: success). Merged by the owner since the last status:
+Upstream (GitHub) main is **c9575a3**; CI green on that commit (`rust` and `runtime`
+check runs: success). Merged since 107d9cd:
+
+- #49 — this status at 107d9cd, the owner's standing directives.
+- #51 — `.env.production` / `.env.local` untracked, `.env.example` shipped.
+- #52 — downstream projects procedure (`docs/downstream.md`).
+- #53, #56 — continuous deployment of the four sites from main.
+- #64 — done and superseded plans, studies and designs archived.
+- #65 — stale docs updated against the code.
+- #77 — audio example: each page's commands reach its own link (#67).
+- #78 — stable ids on the chat, async-action and playground inputs (#68).
+- #81 — todo-combined on components and tokens, ItemRef throughout (#69).
+- #84 — sites: skip link, main and nav landmarks (#72).
+- #91 — docs search field labelled, results close on Escape (#73).
+- #102 — llama-modnitor reads its rows through ItemRef (#70).
+
+Merged before 107d9cd:
 
 - #35 — docs: multi-state renderers and nested regions (guide, skill, pitfalls).
 - #36 — `#[handler]` keeps the fn callable; bindings take `<name>_spec()`.
@@ -25,8 +40,30 @@ check runs: success). Merged by the owner since the last status:
 
 ## Open PRs
 
-This status update (`docs/etat-directives`, closes #48) only. The queue is otherwise empty;
-one open PR at a time.
+Up to four at a time. Each description carries a "Merge order" line.
+
+| PR | Ticket | Subject | Merge order |
+|---|---|---|---|
+| #103 | — | the text on a primary fill reads at AA in every theme (design) | see its description |
+| #104 | #75 | code blocks are labelled, keyboard-reachable regions | any order; merges cleanly with #103 |
+| #105 | #94 | `session_id` (per browser) vs `current_connection` (per tab) | any order; before #95 |
+| #106 | #99 | a free-CSS guard over `apps/` and `examples/` | any order; a PR that removes free CSS lowers its budget |
+
+## Queue (branches ready, PR opened as a slot frees)
+
+In this order:
+
+1. #95 — `ItemRef` over `item_index` in the docs and skill (after #105: same table in `model.md`).
+2. #100 — one recommended routing model (`Router` + `outlet()`).
+3. #101 — a capsule size budget test.
+4. #74 — skill drift fixes.
+5. #76 — the API/DX audit doc (its optimisations are tickets #92–#101).
+6. #82 docs copy fixes, one PR each: docs 03 (components pages), docs 04–05 (theming and
+   advanced), the component pages (`libs/rwire-components/docs`), and the examples gallery.
+   Docs 01–02 + docs shell + README, the website and the design-system counts are the design
+   teammate's.
+
+This status update itself is a small PR in that queue.
 
 ## Standing directives (the owner, 2026-12-11)
 
