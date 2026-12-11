@@ -6,11 +6,12 @@ arte-fact/rwire#47.
 
 ## How a push to `main` deploys
 
-A read-only pull mirror of this repository on our GitLab runs `.gitlab-ci.yml`:
+A mirror of this repository's `main` on our GitLab runs `.gitlab-ci.yml` a few
+minutes after each push:
 
 1. `rust` and `runtime`: the checks of `.github/workflows/ci.yml`.
 2. `image`: `docker build -t rwire-sites:$CI_COMMIT_SHA .` on the deploy host.
-3. `sites`: `deploy/deploy.sh`:
+3. `sites` (**manual for now**, see below): `deploy/deploy.sh`:
    - each binary of the new image must answer `/ready` in a throw-away container,
      or the running sites are left untouched;
    - the running image is tagged `rwire-sites:previous` (unless it is the same
@@ -19,8 +20,18 @@ A read-only pull mirror of this repository on our GitLab runs `.gitlab-ci.yml`:
      `previous` if the health checks fail;
    - images other than the current and `previous` are removed.
 
-A push that changes no site path (see `.site_rules` in `.gitlab-ci.yml`) runs no
-job. `buildkit-prune`, on a schedule, bounds the build cache.
+A push that changes no site path (`.site_paths` in `.gitlab-ci.yml`) runs no job.
+The infra team runs a scheduled BuildKit prune that bounds the build cache.
+
+Jobs that build or deploy carry `tags: [raptors]`: an untagged job may land on
+another runner, which has no env file and cannot reach the deploy host.
+
+## The first deploy is manual
+
+`sites` is `when: manual` until the host names are settled and a first deploy has
+been checked by hand: the image is built on every site change, and someone starts
+`sites` from the pipeline. After the first validated deploy, a follow-up PR
+removes `when: manual` so a push to `main` deploys on its own.
 
 ## Recovering
 
@@ -30,14 +41,26 @@ job. `buildkit-prune`, on a schedule, bounds the build cache.
 - **Roll back by hand** (the manual `rollback` job does the same):
 
   ```bash
-  IMAGE_TAG=previous docker compose -p rwire-sites -f deploy/compose.prod.yml \
-    --env-file <env file> up -d --wait
+  IMAGE_TAG=previous ENV_FILE=<env file> docker compose -p rwire-sites \
+    -f deploy/compose.prod.yml --env-file <env file> up -d --wait
   ```
 
 ## What the host provides
 
-Set by the infra team, never in this repository: the env file (the keys of
-`.env.example`, plus `WEBSITE_HOST`, `DOCS_HOST`, `DESIGN_SYSTEM_HOST`,
-`EXAMPLES_HOST` and `PROXY_NETWORK`), its path in the protected CI variable
-`ENV_FILE`, `BUILDKIT_KEEP_STORAGE`, the Traefik routes and certificate resolver,
-and the digest of the Docker client image (`DOCKER_CLI_IMAGE` in `.gitlab-ci.yml`).
+Set by the infra team, never in this repository:
+
+- **The env file.** Its keys:
+  - `WEBSITE_HOST`, `DOCS_HOST`, `DESIGN_SYSTEM_HOST`, `EXAMPLES_HOST`: the
+    Traefik host rule of each site;
+  - `WEBSITE_URL`, `DOCS_URL`, `DESIGN_SYSTEM_URL`, `EXAMPLES_URL`: read by the
+    other sites for their cross links (see `.env.example`);
+  - `PROXY_NETWORK`: the external network of the host's Traefik;
+  - `CERT_RESOLVER`: its certificate resolver;
+  - `TLS_ENTRYPOINT`: its TLS entrypoint (name to be confirmed by the infra team).
+- **Protected CI variables** (the mirror's `main` is protected, or they are not
+  injected):
+  - `RWIRE_SITES_ENV_FILE`: the env file's path as the job sees it;
+  - `RWIRE_SITES_HOST_ROOT`: the host-side root of the deployment. Not read yet:
+    nothing in this deployment binds a host path.
+- **The Traefik routes**, the resource group `rwire-sites` and the BuildKit prune
+  schedule.
