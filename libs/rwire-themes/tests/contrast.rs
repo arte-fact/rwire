@@ -31,6 +31,11 @@ const PAIRS: &[(St, St)] = &[
     // Ordinary text on the accent-subtle ground (a selected row).
     (St::TextDefault, St::BgAccentSubtle),
     (St::TextHigh, St::BgAccentSubtle),
+    // The muted text (secondary text, help, breadcrumbs) on the plain grounds.
+    (St::TextMuted, St::BgApp),
+    (St::TextMuted, St::BgSubtle),
+    (St::TextMuted, St::BgSurface),
+    (St::TextMuted, St::BgSurfaceRaised),
     // Ordinary text on the plain subtle ground.
     (St::TextDefault, St::BgSubtle),
     (St::TextHigh, St::BgSubtle),
