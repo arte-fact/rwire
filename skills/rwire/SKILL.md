@@ -49,8 +49,8 @@ prose.
 
 Quick index by need, full table and the theming API in `references/components-theme.md`.
 
-⚠️ Do not quote a component count from memory: the README says "90+", `catalog.rs` holds 69
-records (five of them guide pages), `lib.rs` has 71 `pub use` lines. Count in the code if the number
+⚠️ Do not quote a component count from memory: the README says "90+", `catalog.rs` holds 70
+`ComponentEntry` records, `lib.rs` has 72 `pub use` lines. Count in the code if the number
 matters.
 
 ## Recipes
@@ -73,8 +73,8 @@ pane owes before a merge. `references/pitfalls.md` — each entry ends with wher
 
 ## Verify, then pin
 
-`cargo test` (the `no_free_css` guard), the parity and capture scripts, and how to pin rwire by
-`rev` rather than by version: `references/verification.md`.
+The consuming app's `cargo test` (its `no_free_css` guard), the parity and capture scripts, and how
+to pin rwire by `rev` rather than by version: `references/verification.md`.
 
 ## Reference map
 
