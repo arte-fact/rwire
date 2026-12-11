@@ -8,16 +8,24 @@ order: 1
 rwire gives you URL-based navigation without full page reloads: route changes travel over the
 existing WebSocket, the browser updates the URL bar, and the server sends the new content.
 
-There are **two routing models**. Pick one — mixing them breaks navigation.
+**Use model A, `Router` + `outlet()`.** It is the recommended model: the framework matches
+the path, extracts the params, renders the matched view in the outlet, serves `not_found`,
+and keeps the built-in `CurrentRoute` state. You write pages, not routing code.
 
-| Model | You write | Best for |
+Model B, `on_route` + a root re-render, is the exception: use it only when one renderer
+already owns the whole page and the route is just a field of its state, as on the docs and
+design-system sites (the page is the selected doc or component). Pick one model per page
+tree; mixing them breaks navigation.
+
+| Model | You write | Use it when |
 |-------|-----------|----------|
-| **A. Router + `outlet()`** | `.routes(Router::new()…)` and an `outlet()` in your shell | true SPA view-swapping; the framework owns the swap |
-| **B. `on_route` + root re-render** | `.on_route(handler)` that updates your own state; your `root` renderer rebuilds the page | when one renderer already owns the whole layout |
+| **A. Router + `outlet()`** (recommended) | `.routes(Router::new()…)` and an `outlet()` in your shell | by default: distinct pages, route params, a persistent shell |
+| **B. `on_route` + root re-render** | `.on_route(handler)` that updates your own state; your `root` renderer rebuilds the page | one renderer owns the whole layout and the route is a field of its state |
 
-> ⚠️ Installing a `Router` (`.routes(...)`) **without** an `outlet()` in the tree freezes the
-> page: navigation updates the route but nothing re-renders. Likewise, don't add `.routes(...)`
-> to an app that drives navigation through `.on_route` + a root renderer.
+> ⚠️ A `Router` (`.routes(...)`) **without** an `outlet()` anywhere in the page tree makes
+> `run()` refuse to start (`ROUTER_WITHOUT_OUTLET`): the page's navigation would otherwise
+> freeze. Don't add `.routes(...)` to an app that drives navigation through `.on_route` + a
+> root renderer.
 
 ## Model A — Router + `outlet()`
 

@@ -42,8 +42,8 @@ Every rwire app starts with `Server::bind()`. The builder pattern configures the
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     Server::bind("127.0.0.1:9000")?
         .persist_interval(Duration::from_millis(100)) // flush rate (set before .root)
-        .root(app)                                    // Root UI function
-        .on_route(handle_navigation_spec())                // Client-side route handler
+        .root(app)                                    // Root UI function (holds an `outlet()`)
+        .routes(Router::new().page("/", |_| home()))  // Pages, rendered in the outlet
         .capsule_config(CapsuleConfig::new())         // fonts + capsule options
         .theme(app_theme())                           // theme (from a #[theme] function)
         .run()
@@ -53,7 +53,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 - **`.persist_interval(duration)`** -- How often dirty persisted state is flushed to the store. Set this on the builder *before* `.root(...)`.
 - **`.root(app)`** -- The function called to build the initial DOM for each connection. It receives no arguments and returns an `ElementBuilder`.
-- **`.on_route(handler)`** -- Called when the browser navigates to a new URL (via `Link::to()` or browser back/forward). The handler receives the path as `ctx.text()`. See the [Router](/docs/05-advanced/router) page for the two navigation models.
+- **`.routes(router)`** -- The app's pages: each path renders its view in the `outlet()` of the root layout, on `Link::to()` clicks and browser back/forward, without a page reload. This is the recommended routing model; the other one, `.on_route(handler)` with a root renderer that owns the whole page, replaces it for that case only (see the [Router](/docs/05-advanced/router) page).
 - **`.capsule_config(config)`** -- Configures fonts and capsule-level options. Theme and colors are set separately via `.theme()`.
 - **`.theme(theme)`** -- The app theme, typically from a `#[theme]` function; drives the reactive CSS variables.
 

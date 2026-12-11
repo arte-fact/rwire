@@ -31,10 +31,16 @@ WebSocket upgrade — requires it. `GET /logout` clears it. For local tooling,
 
 Run behind TLS: the gate is only as good as the transport.
 
-## Who is this connection? `ctx.session_id()`
+## Who is calling? The browser, the tab, the user
 
-Handlers on `#[storage(shared)]` state serve *every* connection, and the
-event itself carries no identity. The connection's session id does:
+Handlers on `#[storage(shared)]` state serve *every* connection, and the event
+itself carries no identity. Three ids tell callers apart, at three scopes:
+
+| Id | Scope | Stable across |
+|---|---|---|
+| `ctx.session_id()` | **the browser**: the `rwire_sid` cookie, shared by every tab | reconnects, for the cookie's lifetime |
+| `rwire::ext_socket::current_connection()` → `connection_id` | **the tab**: one page socket | nothing: a reconnect gets a new one |
+| `ctx.identity()` | **the user**, under delegated auth | sessions and devices |
 
 ```rust
 #[handler]
@@ -42,12 +48,28 @@ fn join_room(room: &mut Room, ctx: &EventContext) {
     let Some(sid) = ctx.session_id() else { return };
     room.members.insert(sid.to_string(), display_name);
 }
+
+#[handler]
+fn start_typing(room: &mut Room) {
+    // Which tab is typing: two tabs of one browser are two writers.
+    let Some(tab) = rwire::ext_socket::current_connection() else { return };
+    room.typing.insert(tab.connection_id, now());
+}
 ```
 
-The id is stable across reconnects for the cookie's lifetime, so it works as
-a per-user key for presence, membership, rate limiting, and authorization
-maps. It is an opaque random id — map it to your own user model; don't parse
-it.
+Which one to use:
+
+- **Per person in a browser** (membership, presence, rate limits, authorization
+  maps): `session_id()`. It is an opaque random id: map it to your own user
+  model, and don't parse it.
+- **Per tab** (that tab's cursor, its selection in a shared view, "typing…"):
+  `current_connection()`. It is available while a handler or a render runs on
+  the page connection, and `None` elsewhere (a background task, work spawned
+  from `ctx.defer()`, a unit test). It also carries `session` and `identity`.
+  Prefer a `#[storage(memory)]` state for per-tab data: it is per connection
+  by construction and goes away with it, while a table keyed by
+  `connection_id` has to be pruned by hand.
+- **Per signed-in user** across browsers: `ctx.identity()`.
 
 ## Where authorization lives
 

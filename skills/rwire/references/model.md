@@ -125,8 +125,10 @@ Router::new()
 ```
 
 `Router::page(pattern, view)` / `Router::not_found` (`libs/rwire/src/router.rs`), with
-`RouteParams::get` and `::wildcard` read from the context. One routing model per page tree —
-`on_route`, or `routes` + `outlet()`; a `Router` without an `outlet()` anywhere in the page tree
+`RouteParams::get` and `::wildcard` read from the context. One routing model per page tree:
+`routes` + `outlet()` by default; `on_route` + a root re-render only when one renderer owns the
+whole page and the route is a field of its state (the docs and design-system sites,
+`apps/rwire-docs/docs/05-advanced/router.md`). A `Router` without an `outlet()` anywhere in the page tree
 makes `run()` refuse to start (`ROUTER_WITHOUT_OUTLET`) rather than serve a page whose navigation
 silently freezes.
 
@@ -225,8 +227,9 @@ breakpoint) keeps its box in both renders (`pitfalls.md` §6). A region holds on
 | Call | Gives you |
 |---|---|
 | `ctx.item_ref::<T>()` | the `ItemRef<T>` bound by `on_ref(…)` — type-safe row identity |
-| `ctx.item_index()` | the row index, for positional payloads |
-| `ctx.session_id()` | the connection's session id — **the key for any per-user side table** |
+| `ctx.item_index()` | the raw index, untyped: only for a positional payload that is not a row (e.g. `StreamedContent`'s load-more count); for rows use `item_ref::<T>()` |
+| `ctx.session_id()` | the browser's session (the cookie, shared by its tabs) — **the key for a per-user side table** |
+| `rwire::ext_socket::current_connection()` | the page connection, one per tab: `connection_id`, `session`, `identity`; `None` outside the connection's task (background or deferred work) |
 | `ctx.identity()` | the `Identity` installed by the auth gate (`delegated_auth`), or `None` |
 | `ctx.text()` | the payload string of the control |
 | `ctx.navigate(url)` | push `url` onto the browser's history (back returns here) |

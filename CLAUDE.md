@@ -220,6 +220,10 @@ fn toggle_item(state: &mut TodoState, ctx: &EventContext) {
 }
 ```
 
+Read rows with `ctx.item_ref::<T>()`, not the untyped `ctx.item_index()`: keep that one for a
+positional payload that is not a row (`StreamedContent`'s load-more count), and give a packed
+param its own marker type (`ItemRef<Marker>`).
+
 **Key benefits:**
 - No data attributes or string parsing
 - Type-safe: ItemRef<T> ensures you access the right collection
@@ -245,9 +249,12 @@ struct UserData { name: String }
 ### Multiplayer: shared state + per-connection identity
 
 Handlers take exactly one state (renderers may read several: `fn pane(route: &CurrentRoute,
-fleet: &Fleet)`) and `EventContext` carries no session id, so a multi-user app identifies the
-caller itself (see `empire-web` in the sibling `../empire`
-workspace, the reference implementation of this pattern):
+fleet: &Fleet)`), so a handler on the shared state cannot read the caller's per-connection state.
+It can name the caller: `ctx.session_id()` is the browser (the cookie, shared by its tabs),
+`rwire::ext_socket::current_connection()` the tab (one page connection, new on reconnect), and
+`ctx.identity()` the signed-in user (`apps/rwire-docs/docs/05-advanced/auth.md`, "Who is
+calling?"). `empire-web` in the sibling `../empire` workspace, the reference implementation of
+this pattern, predates them and mints its own per-connection token:
 
 1. A `#[storage(shared)]` state holds the whole table (one instance for the process; every
    connection that renders it is subscribed and re-rendered on change).
@@ -335,7 +342,7 @@ CSS uses short variable names for minimal wire size. Semantic variables are defi
 | `--l` | text-high | `oklch(0.25 0 0)` |
 | `--n1`..`--n12` | accent scale | resolved from palette |
 | `--r`/`--s` | surface bg/hover | |
-| `--v`/`--w` | primary bg/hover | |
+| `--v`/`--x`/`--w` | primary bg / hover / text on it | `--w` computed: ≥ 4.5:1 on both fills (`on_primary`) |
 | `--o`/`--p`/`--q` | success/warning/error fill | brand step of the scale |
 | `--o3`/`--p3`/`--q3` | success/warning/error **text** | computed: ≥ 4.5:1 on app and subtle bg |
 | `--M`,`--N`,`--O`,`--P`,`--I`,`--y` + `--M1`…`--z` | subtle bg + its text | computed in `subtle_pairs` (theme.rs) |
