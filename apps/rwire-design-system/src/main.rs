@@ -6,11 +6,12 @@ use rwire::capsule_gen::{CapsuleConfig, FontFace};
 use rwire::icons::{icon, Icon};
 use rwire::router::Link;
 use rwire::style_tokens::St;
-use rwire::theme::{Density, Theme, ThemeStyle};
+use rwire::theme::{Density, IntoPalette, Theme, ThemeStyle};
 use rwire::{el, handler, renderer, theme, At, Av, El, ElementBuilder, Ev, Server, State};
 use rwire_components::catalog::{self, Category, ComponentEntry};
 use rwire_components::*;
 use rwire_markdown::Markdown;
+use rwire_themes::palettes::Palette;
 use rwire_themes::{palettes, styles};
 
 // ============================================================================
@@ -289,16 +290,7 @@ fn theme_panel() -> ElementBuilder {
 
 #[renderer]
 fn render_style_switcher(theme: &Theme) -> ElementBuilder {
-    let palette = if theme
-        .palette_ref()
-        .is_some_and(|p| p.accent.step(8) == "#5E81AC")
-    {
-        "Nord"
-    } else if theme.palette_ref().is_some() {
-        "Indigo"
-    } else {
-        "Default"
-    };
+    let palette = current_palette(theme).map_or("Default", |p| p.label());
     let density = match theme.current_density() {
         Density::Compact => "Compact",
         Density::Comfortable => "Comfortable",
@@ -1132,21 +1124,55 @@ fn toggle_density(theme: &mut Theme) {
     *theme = theme.clone().density(next);
 }
 
+/// The preset the theme's palette is, if any.
+fn current_palette(theme: &Theme) -> Option<Palette> {
+    let palette = theme.palette_ref()?;
+    Palette::ALL.iter().copied().find(|preset| {
+        let preset = preset.into_palette();
+        preset.accent.steps() == palette.accent.steps()
+            && preset.neutral.steps() == palette.neutral.steps()
+    })
+}
+
+/// Every palette in turn, then the framework default, like the style.
 #[handler]
 fn cycle_palette(theme: &mut Theme) {
-    // Cycle: Indigo → Nord → default (no palette)
-    let is_nord = theme
-        .palette_ref()
-        .is_some_and(|p| p.accent.step(8) == "#5E81AC");
-    let is_indigo = theme
-        .palette_ref()
-        .is_some_and(|p| p.accent.step(8) == "#3730A3");
-    if is_indigo {
-        theme.set_palette(palettes::nord());
-    } else if is_nord {
-        theme.clear_palette();
-    } else {
-        theme.set_palette(palettes::nord());
+    let next = match current_palette(theme) {
+        None => Palette::ALL.first().copied(),
+        Some(current) => Palette::ALL
+            .iter()
+            .skip_while(|p| **p != current)
+            .nth(1)
+            .copied(),
+    };
+    match next {
+        Some(palette) => theme.set_palette(palette),
+        None => theme.clear_palette(),
+    }
+}
+
+#[cfg(test)]
+mod palette_tests {
+    use super::*;
+
+    #[test]
+    fn the_palette_preview_visits_every_palette_then_the_default() {
+        let mut theme = Theme::default();
+        let mut seen = vec![current_palette(&theme)];
+        for _ in 0..Palette::ALL.len() {
+            cycle_palette(&mut theme);
+            seen.push(current_palette(&theme));
+        }
+        let mut expected = vec![None];
+        expected.extend(Palette::ALL.iter().copied().map(Some));
+        assert_eq!(seen, expected);
+        cycle_palette(&mut theme);
+        assert_eq!(current_palette(&theme), None, "back to the default");
+    }
+
+    #[test]
+    fn the_sites_nord_palette_is_recognised() {
+        assert_eq!(current_palette(&app_theme().init()), Some(Palette::Nord));
     }
 }
 

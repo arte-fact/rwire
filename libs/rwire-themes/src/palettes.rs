@@ -340,6 +340,7 @@ pub enum Palette {
     TokyoNight,
     RosePine,
     OneDark,
+    Cloth,
 }
 
 impl Palette {
@@ -354,6 +355,7 @@ impl Palette {
         Palette::TokyoNight,
         Palette::RosePine,
         Palette::OneDark,
+        Palette::Cloth,
     ];
 
     /// Get the human-readable label.
@@ -368,6 +370,7 @@ impl Palette {
             Palette::TokyoNight => "Tokyo Night",
             Palette::RosePine => "Rose Pine",
             Palette::OneDark => "One Dark",
+            Palette::Cloth => "Cloth",
         }
     }
 
@@ -383,6 +386,7 @@ impl Palette {
             Palette::TokyoNight => "tokyo-night",
             Palette::RosePine => "rose-pine",
             Palette::OneDark => "one-dark",
+            Palette::Cloth => "cloth",
         }
     }
 }
@@ -399,6 +403,7 @@ impl IntoPalette for Palette {
             Palette::TokyoNight => tokyo_night(),
             Palette::RosePine => rose_pine(),
             Palette::OneDark => one_dark(),
+            Palette::Cloth => cloth(),
         }
     }
 }
