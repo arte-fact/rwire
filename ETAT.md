@@ -8,8 +8,8 @@ Step 1 (empty the PR queue) is done. rwire is feature-frozen: it only takes chan
 
 ## Main
 
-Upstream (GitHub) main is **feead26**; CI green on that commit (`rust` and `runtime`
-check runs: success). Merged since 107d9cd:
+Upstream (GitHub) main is **23aaa09** (`rust` and `runtime` check runs on it: see the
+Actions tab; its parent feead26 is green). Merged since 107d9cd:
 
 - #49 — this status at 107d9cd, the owner's standing directives.
 - #51 — `.env.production` / `.env.local` untracked, `.env.example` shipped.
@@ -29,6 +29,9 @@ check runs: success). Merged since 107d9cd:
 - #106 — a free-CSS guard over `apps/` and `examples/` (#99).
 - #108 — muted text reads at AA in every theme.
 - #109 — navigation text reads at AA in every theme.
+- #110 — rows read with `item_ref::<T>()`, `item_index()` kept for positional payloads (#95).
+- #111 — `Router` + `outlet()` recommended, `on_route` the exception (#100).
+- #112 — a size budget for the default capsule (#101).
 
 Merged before 107d9cd:
 
@@ -50,21 +53,36 @@ Up to four at a time. Each description carries a "Merge order" line.
 
 | PR | Ticket | Subject | Merge order |
 |---|---|---|---|
-| #110 | #95 | rows read with `item_ref::<T>()`, `item_index()` kept for positional payloads | any order |
-| #111 | #100 | `Router` + `outlet()` recommended, `on_route` the exception (draft: re-check) | any order |
-| #112 | #101 | a size budget for the default capsule | any order; a PR that grows the capsule past it raises it |
+| #113 | #83 (part) | rwire.dev in Nord; public headers keep only the mode toggle (design) | after #103, #108, #109 (merged) |
+| #114 | #74 | where the `no_free_css` guard runs, and the current counts in the skill | independent |
+| #115 | #76 | the API/DX/UX audit doc | independent |
+| this one | — | this status update | independent |
 
 ## Queue (branches ready, PR opened as a slot frees)
 
 In this order:
 
-1. This status update.
-2. #74 — skill drift fixes.
-3. #76 — the API/DX audit doc (its optimisations are tickets #92–#101).
-4. #82 docs copy fixes, one PR each: docs 03 (components pages), docs 04–05 (theming and
+1. #82 docs copy fixes, one PR each: docs 03 (components pages), docs 04–05 (theming and
    advanced), the component pages (`libs/rwire-components/docs`), and the examples gallery.
    Docs 01–02 + docs shell + README, the website and the design-system counts are the design
    teammate's.
+
+## Deploy
+
+rwire.dev is live. The four sites deploy from the newest main commit whose pipeline is green
+(#53, #56).
+
+## Waiting for the owner
+
+- #57 — publish rwire 0.1 on crates.io and announce.
+- Code gaps found by the #82 content audit: #85 (Tabs and Pagination bind no events), #86
+  (overlays: no Escape, no focus trap), #87 (FormField ARIA), #88 (accessible names), #89
+  (`idle_timeout` / `state_memory_limit` never enforced), #90 (auth cookie `Secure`,
+  `TextareaSize` export).
+- API changes from the #76 audit, beyond the freeze: #93 (persistence by derive), #92 (handlers
+  read the connection's own state), #96 (one form system), #97 (typed app configuration), #98
+  (shared site chrome).
+- #107 — keep the text hierarchy (default > muted > faint) once all three are contrast-computed.
 
 
 ## Standing directives (the owner, 2026-12-11)
