@@ -237,8 +237,7 @@ rwire/
 │   ├── rwire-website/       # Marketing landing page
 │   ├── rwire-docs/          # Documentation site
 │   ├── rwire-design-system/ # Component catalog / showcase
-│   ├── rwire-examples/      # Examples gallery
-│   └── llama-modnitor/      # Real-world consumer: live hardware monitor dashboard
+│   └── rwire-examples/      # Examples gallery
 ├── examples/
 │   ├── chat/                # Multi-tab chatroom on shared state (ChatItem + broadcast)
 │   ├── editor/              # File explorer + view/edit: dirty marks, gated save, resizable split, vim mode

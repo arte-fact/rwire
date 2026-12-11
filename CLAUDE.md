@@ -69,7 +69,6 @@ rwire/
 ├── bench/
 │   └── conn-memory/         # Server memory per live connection (the figure the website quotes)
 ├── apps/
-│   ├── llama-modnitor/      # LLM launcher + hardware monitor (real-world app; runtime data gitignored)
 │   ├── rwire-website/       # Marketing landing page
 │   ├── rwire-docs/          # Documentation site
 │   ├── rwire-design-system/ # Component showcase
@@ -477,8 +476,8 @@ Don't refactor:
 ### Deprecation Process
 
 - We are in an experimental phase; breaking changes are allowed.
-- Consumers: the in-workspace apps/examples (covered by `cargo test --workspace`,
-  including `apps/llama-modnitor`) and the out-of-tree projects. Do breaking changes,
+- Consumers: the in-workspace apps/examples (covered by `cargo test --workspace`)
+  and the out-of-tree projects. Do breaking changes,
   then fix consumers using compiler errors as guidance. The per-change check for
   out-of-tree projects is in `docs/downstream.md`; the team keeps their inventory
   internally.
