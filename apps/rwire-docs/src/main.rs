@@ -438,43 +438,64 @@ fn build_doc_page(site: &DocSite, path: &str) -> ElementBuilder {
 
     let prev_next_nav = build_prev_next_nav(prev_page, next_page);
 
-    el(El::Div).st([St::DisplayFlex, St::GapXl]).append([
-        el(El::Div).st([St::Flex1, St::MinW0]).append([
-            // Breadcrumb (hidden on mobile)
-            el(El::Div)
-                .st([
-                    St::DisplayNone,
-                    St::ItemsCenter,
-                    St::GapXs,
-                    St::TextSm,
-                    St::TextMuted,
-                    St::MbLg,
-                ])
-                .md([St::DisplayFlex])
-                .append([
-                    Link::to("/", "Docs")
-                        .st([St::NoDecoration, St::CursorPointer, St::TextMuted])
-                        .hover([St::TextDefault]),
-                    el(El::Span).text("/"),
-                    el(El::Span).text(&title_case(&strip_section_prefix(&page.section))),
-                    el(El::Span).text("/"),
-                    el(El::Span).st([St::TextDefault]).text(&page.title),
-                ]),
-            parsed.content,
-            prev_next_nav,
-        ]),
-        // Table of contents: hidden on mobile, visible at lg+
+    let column = reading_column(vec![
+        // Breadcrumb (hidden on mobile)
         el(El::Div)
             .st([
                 St::DisplayNone,
-                St::FlexShrink0,
-                St::PositionSticky,
-                St::TopHeader,
+                St::ItemsCenter,
+                St::GapXs,
+                St::TextSm,
+                St::TextMuted,
+                St::MbLg,
             ])
-            .lg([St::DisplayBlock])
-            .st([St::W220px, St::SelfStart])
-            .append([toc.build()]),
-    ])
+            .md([St::DisplayFlex])
+            .append([
+                Link::to("/", "Docs")
+                    .st([St::NoDecoration, St::CursorPointer, St::TextMuted])
+                    .hover([St::TextDefault]),
+                el(El::Span).text("/"),
+                el(El::Span).text(&title_case(&strip_section_prefix(&page.section))),
+                el(El::Span).text("/"),
+                el(El::Span).st([St::TextDefault]).text(&page.title),
+            ]),
+        parsed.content,
+        prev_next_nav,
+    ]);
+    // Table of contents: hidden on mobile, visible at lg+
+    let toc_pane = el(El::Div)
+        .st([
+            St::DisplayNone,
+            St::FlexShrink0,
+            St::PositionSticky,
+            St::TopHeader,
+        ])
+        .lg([St::DisplayBlock])
+        .st([St::W220px, St::SelfStart])
+        .append([toc.build()]);
+    content_row(column, toc_pane)
+}
+
+/// The middle pane's content: the reading column, then the table of contents.
+///
+/// The column carries no `St::Flex1`. It is `WFull` up to `MaxWProse` (65ch),
+/// and `St::JustifyCenter` spreads what the pane has left on both sides, so
+/// the text sits in the middle instead of against the sidebar with one wide
+/// gap before the contents. Below `lg` the contents are hidden and the column
+/// takes the whole pane once the pane is narrower than the cap.
+/// The reading column: `WFull` up to the prose cap, so a page of five lines
+/// keeps the width of the column instead of shrinking to its text, and no
+/// `St::Flex1`, so it never swallows the pane's free width.
+fn reading_column(content: Vec<ElementBuilder>) -> ElementBuilder {
+    el(El::Div)
+        .st([St::WFull, St::MaxWProse, St::MinW0])
+        .append(content)
+}
+
+fn content_row(column: ElementBuilder, toc: ElementBuilder) -> ElementBuilder {
+    el(El::Div)
+        .st([St::DisplayFlex, St::GapXl, St::JustifyCenter])
+        .append([column, toc])
 }
 
 fn build_prev_next_nav(prev: Option<&DocPage>, next: Option<&DocPage>) -> ElementBuilder {
@@ -653,5 +674,37 @@ mod shell_link_tests {
         let html = root().to_static_html();
         assert!(html.contains("href=\"https://github.com/arte-fact/rwire\""));
         assert!(!html.contains("discord.gg"));
+    }
+}
+
+#[cfg(test)]
+mod layout_tests {
+    use rwire::Read;
+
+    use super::*;
+
+    /// The CSS a tree's style keys generate.
+    fn css(tree: &ElementBuilder) -> String {
+        let (_, keys) = tree.to_static_html_and_styles(&|_: &Read| None);
+        keys.iter().filter_map(|key| key.to_css_rule()).collect()
+    }
+
+    /// The middle pane centres its content, and the column keeps its width:
+    /// a page of five lines must not shrink to its text and jump to the middle.
+    #[test]
+    fn the_middle_pane_centres_its_content() {
+        let row = css(&content_row(
+            reading_column(vec![]),
+            el(El::Div).st([St::W220px]),
+        ));
+        assert!(row.contains("justify-content:center"), "{row}");
+
+        let column = css(&reading_column(vec![]));
+        assert!(column.contains("width:100%"), "{column}");
+        assert!(column.contains("max-width:65ch"), "{column}");
+        assert!(
+            !column.contains("flex:1"),
+            "a growing column takes all the free width: {column}"
+        );
     }
 }
