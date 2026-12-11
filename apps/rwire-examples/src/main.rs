@@ -249,8 +249,13 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     println!("Open http://127.0.0.1:9003 in your browser");
     println!();
 
-    let capsule_config =
-        CapsuleConfig::new().font(FontFace::google("Quicksand", &[300, 400, 600, 700]));
+    let capsule_config = CapsuleConfig::new()
+        .font(FontFace::google("Quicksand", &[300, 400, 600, 700]))
+        .title("rwire examples")
+        .lang("en")
+        .description(
+            "Runnable rwire example apps, with their source and the command that starts each one.",
+        );
 
     Server::bind(&config.bind_addr)?
         .root(root)
@@ -554,7 +559,7 @@ fn build_footer() -> ElementBuilder {
             FooterColumn::new("Community")
                 .external_link("GitHub", "https://github.com/arte-fact/rwire"),
         )
-        .copyright("\u{00a9} 2026 rwire contributors. MIT License.")
+        .copyright("\u{00a9} 2026 rwire contributors. MIT or Apache-2.0.")
         .build()
 }
 

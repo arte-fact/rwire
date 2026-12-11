@@ -1233,8 +1233,8 @@ fn generic_chain(entry: &ComponentEntry, c: &CodeCtx) -> Vec<String> {
     }
     for (i, prop) in entry.bool_props.iter().enumerate() {
         let checked = c.bools.get(i).copied().unwrap_or(prop.default);
-        if checked != prop.default {
-            lines.push(format!("    .{}({})", prop.name, checked));
+        if let Some(line) = bool_line(entry.slug, prop, checked) {
+            lines.push(line);
         }
     }
     // Numeric + text params are the meaningful content of these demos, so always show them.
@@ -1249,6 +1249,44 @@ fn generic_chain(entry: &ComponentEntry, c: &CodeCtx) -> Vec<String> {
         }
     }
     lines
+}
+
+/// The snippet line for a bool prop of the playground, if it has one: most are a
+/// builder method of the same name; some take a value instead of a bool; a few
+/// only switch the demo's content (no builder call to show).
+fn bool_line(slug: &str, prop: &BoolProp, checked: bool) -> Option<String> {
+    let when_on = |line: &str| checked.then(|| format!("    {line}"));
+    match (slug, prop.name) {
+        ("status-dot", "label") => when_on(".label(\"Online\")"),
+        ("typing-indicator", "label") => when_on(".label(\"claw is typing…\")"),
+        ("chat-transcript", "writing") => when_on(".writing(Some(\"claw is typing…\".into()))"),
+        ("file-tree", "selected") => when_on(".selected(Some(0))"),
+        ("code-editor", "dirty") => when_on(".dirty_lines(&[false, true])"),
+        // Demo content only: the playground fills the component differently.
+        ("chat", "writing")
+        | ("tree-view", "selected")
+        | ("streamed-content", "loading")
+        | ("chat-calls", "failed")
+        | ("document-view", "editing") => None,
+        _ => (checked != prop.default).then(|| format!("    .{}({})", prop.name, checked)),
+    }
+}
+
+/// The first line of a snippet: the component's constructor, with illustrative
+/// arguments where it takes some (the snippets assume `use rwire::{el, El};`).
+fn constructor(entry: &ComponentEntry) -> String {
+    let args = match entry.slug {
+        "chat-scroll" | "chat" => "el(El::Div)",
+        "streamed-content" => "\"answer\"",
+        "file-tree" => "&[]",
+        "split-pane" => "el(El::Div), el(El::Div)",
+        "code-editor" => "\"editor\", \"fn main() {}\"",
+        "document-view" => "\"Notes\", el(El::P).text(\"…\")",
+        "chat-entry" => "ChatAuthor::user(\"you\"), el(El::P).text(\"Ship it?\")",
+        "chip" => "\"claude\"",
+        _ => "",
+    };
+    format!("{}::new({args})", entry.name)
 }
 
 /// Representative child lines for composite components, so the snippet mirrors the preview
@@ -1342,6 +1380,35 @@ fn composite_children(slug: &str) -> &'static [&'static str] {
 /// Composite components additionally emit representative children via [`composite_children`].
 pub fn generate_code(entry: &ComponentEntry, c: &CodeCtx) -> String {
     let lines: Vec<String> = match entry.slug {
+        "shell" => {
+            let mut l = vec![
+                "AppShell::new()".to_string(),
+                "    .sidebar(el(El::Div).text(\"Sessions\"))".to_string(),
+                "    .main(el(El::Div).text(\"Chat\"))".to_string(),
+            ];
+            l.push(if cb(c, 1) {
+                "    .panel(None)".to_string()
+            } else {
+                "    .panel(Some(el(El::Div).text(\"Details\")))".to_string()
+            });
+            if cb(c, 0) {
+                l.push("    .collapsed(true)".to_string());
+            }
+            if cb(c, 2) {
+                l.push("    .mobile(MobilePane::Main)".to_string());
+            }
+            l
+        }
+        "navigation" => vec![
+            "NavList::new()".into(),
+            "    .group(".into(),
+            "        NavGroup::new(\"host\")".into(),
+            format!("            .folded({})", cb(c, 0)),
+            "            .row(NavRow::new(\"/s/1\").title(\"claude\", \"@host\").current(true))"
+                .into(),
+            "            .row(NavRow::new(\"/s/2\").title(\"vibe\", \"@host\"))".into(),
+            "    )".into(),
+        ],
         "tones" => vec![
             "// Theme::new().palette(palettes::nord()) gives the six categorical colors".into(),
             "Stack::row()".into(),
@@ -1561,13 +1628,22 @@ pub fn generate_code(entry: &ComponentEntry, c: &CodeCtx) -> String {
             l
         }
         _ => {
-            let mut l = vec![format!("{}::new()", entry.name)];
+            let mut l = vec![constructor(entry)];
             l.extend(composite_children(entry.slug).iter().map(|s| s.to_string()));
             l.extend(generic_chain(entry, c));
             l
         }
     };
-    format!("{}\n    .build()", lines.join("\n"))
+    // The imports a snippet needs beyond `rwire_components::*` and `rwire::{el, El}`.
+    let body = lines.join("\n");
+    let mut uses = String::new();
+    if body.contains("Icon::") {
+        uses.push_str("use rwire::icons::Icon;\n");
+    }
+    if body.contains("Tone::") {
+        uses.push_str("use rwire::Tone;\n");
+    }
+    format!("{uses}{body}\n    .build()")
 }
 
 // ============================================================================
@@ -1801,11 +1877,13 @@ fn button_demo(variants: &[usize], bools: &[bool]) -> ElementBuilder {
         1 => ButtonIntent::Secondary,
         2 => ButtonIntent::Ghost,
         3 => ButtonIntent::Destructive,
+        4 => ButtonIntent::Outline,
         _ => ButtonIntent::Primary,
     };
     let size = match v(variants, 1) {
-        0 => ButtonSize::Sm,
-        2 => ButtonSize::Lg,
+        0 => ButtonSize::Xs,
+        1 => ButtonSize::Sm,
+        3 => ButtonSize::Lg,
         _ => ButtonSize::Md,
     };
     let mut btn = Button::new()
@@ -3653,6 +3731,10 @@ const BUTTON_VARIANTS: &[VariantAxis] = &[
                 label: "Destructive",
                 rust_expr: "ButtonIntent::Destructive",
             },
+            VariantValue {
+                label: "Outline",
+                rust_expr: "ButtonIntent::Outline",
+            },
         ],
         default_index: 0,
     },
@@ -3661,6 +3743,10 @@ const BUTTON_VARIANTS: &[VariantAxis] = &[
         display_name: "Size",
         rust_type: "ButtonSize",
         values: &[
+            VariantValue {
+                label: "Xs",
+                rust_expr: "ButtonSize::Xs",
+            },
             VariantValue {
                 label: "Sm",
                 rust_expr: "ButtonSize::Sm",
@@ -3674,13 +3760,13 @@ const BUTTON_VARIANTS: &[VariantAxis] = &[
                 rust_expr: "ButtonSize::Lg",
             },
         ],
-        default_index: 1,
+        default_index: 2,
     },
 ];
 
 const INPUT_VARIANTS: &[VariantAxis] = &[
     VariantAxis {
-        name: "type",
+        name: "input_type",
         display_name: "Type",
         rust_type: "InputType",
         values: &[
@@ -4583,7 +4669,7 @@ const ENTRIES: &[ComponentEntry] = &[
     ComponentEntry {
         name: "Button",
         slug: "button",
-        description: "Trigger actions with primary, secondary, ghost, and destructive variants.",
+        description: "Trigger actions with primary, secondary, ghost, destructive and outline variants.",
         category: Category::Forms,
         kind: EntryKind::Component,
         order: 200,
