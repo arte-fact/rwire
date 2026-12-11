@@ -176,17 +176,41 @@ fn vars(css: &str) -> HashMap<String, String> {
 
 /// A variable's color as `#rrggbb`, following `var(--x)` indirections.
 fn resolve(vars: &HashMap<String, String>, name: &str) -> String {
-    let mut v = vars
+    let value = vars
         .get(name)
         .unwrap_or_else(|| panic!("--{name} is not defined"))
         .clone();
+    resolve_value(vars, &value)
+}
+
+/// A declaration's color as `#rrggbb`, following `var(--x)` indirections and a
+/// fallback the mode leaves undefined (`var(--n11a,var(--n11))` in dark mode,
+/// which declares no `--n11a`).
+fn resolve_value(vars: &HashMap<String, String>, value: &str) -> String {
+    let mut v = value.to_string();
     for _ in 0..8 {
-        match v.strip_prefix("var(--").and_then(|r| r.strip_suffix(')')) {
-            Some(inner) => v = vars[inner].clone(),
-            None => break,
-        }
+        let Some(inner) = v.strip_prefix("var(--").and_then(|r| r.strip_suffix(')')) else {
+            break;
+        };
+        let (wanted, fallback) = match inner.split_once(',') {
+            Some((wanted, fallback)) => (wanted, Some(fallback)),
+            None => (inner, None),
+        };
+        v = match (vars.get(wanted), fallback) {
+            (Some(value), _) => value.clone(),
+            (None, Some(fallback)) => fallback.to_string(),
+            (None, None) => panic!("--{wanted} is not defined"),
+        };
     }
     css_color_to_hex(&v)
+}
+
+/// The color a token paints, resolved from what it declares rather than from the
+/// variable it names: a token may name a fallback (`color:var(--n11a,var(--n11))`).
+fn resolve_token(vars: &HashMap<String, String>, token: St) -> String {
+    let css = token.css();
+    let value = css.split_once(':').map_or(css, |(_, value)| value);
+    resolve_value(vars, value)
 }
 
 /// Every (palette, style, mode, pair) below the AA ratio.
@@ -607,11 +631,12 @@ const ACCENT_TEXT_ON_PLAIN: [(St, St); 8] = [
     (St::TextAccent12, St::BgSurfaceRaised),
 ];
 
-/// `--n11` on the accent grounds a primary tag and an active step set it on
-/// (`--n4`, `--n3`).
+/// The accent text on the accent fills a primary tag and an active step paint it
+/// on (`--n4`, `--n3`): `St::TextAccentOnFill`, which is `--n11a` in light mode
+/// and falls back to `--n11` in dark mode.
 const ACCENT_TEXT_ON_ACCENT: [(St, St); 2] = [
-    (St::TextAccent11, St::BgAccent4),
-    (St::TextAccent11, St::BgAccent3),
+    (St::TextAccentOnFill, St::BgAccent4),
+    (St::TextAccentOnFill, St::BgAccent3),
 ];
 
 /// Every (palette, style, pair) of `pairs` below AA in one mode.
@@ -625,7 +650,7 @@ fn accent_text_failures(dark: bool, pairs: &[(St, St)]) -> Vec<String> {
             }
             let v = vars(&generate_theme_css(&theme));
             for &(text, ground) in pairs {
-                let (t, g) = (resolve(&v, var_of(text)), resolve(&v, var_of(ground)));
+                let (t, g) = (resolve_token(&v, text), resolve(&v, var_of(ground)));
                 let r = contrast_ratio(&t, &g);
                 if r < MIN_TEXT_CONTRAST {
                     out.push(format!(
@@ -656,13 +681,13 @@ fn accent_text_reads_at_aa_in_dark_mode() {
 }
 
 /// Light mode: accent text reads at AA on the plain grounds and on the accent
-/// grounds, in every built-in theme. The light text steps were the palette's
-/// steps as given, and some fall short: Nord's step 11 (`#4c6b94`) is 4.49:1 on
-/// the subtle ground of a code block, where rwire-markdown sets its keywords.
-/// The accent grounds of a primary tag and an active step (`--n4`, `--n3`) are
-/// the palette's own steps in light mode and are far from the text step: Nord's
-/// `--n11` reads 3.15:1 on `--n4`, cloth's 1.10:1, and a palette whose accent
-/// ground is dark cannot be served by darkening the text alone.
+/// fills, in every built-in theme. The light text steps were the palette's steps
+/// as given, and some fall short: Nord's step 11 (`#4c6b94`) is 4.49:1 on the
+/// subtle ground of a code block, where rwire-markdown sets its keywords. On the
+/// accent fills (`--n4`, `--n3`) the link step cannot serve at all: those grounds
+/// are the palette's own steps, and several are dark — Nord's `--n11` reads
+/// 3.15:1 on `--n4`, cloth's 1.10:1 — so light mode gives that text its own step,
+/// `--n11a`, which may go lighter as well as darker.
 #[test]
 fn accent_text_reads_at_aa_in_light_mode() {
     let pairs = [&ACCENT_TEXT_ON_PLAIN[..], &ACCENT_TEXT_ON_ACCENT[..]].concat();
@@ -670,6 +695,47 @@ fn accent_text_reads_at_aa_in_light_mode() {
     assert!(
         out.is_empty(),
         "{} below AA:\n{}",
+        out.len(),
+        out.join("\n")
+    );
+}
+
+/// The accent text step never rewrites an accent fill: `--n3` and `--n4` are
+/// declared once and for all, by the palette in light mode and by the brand step
+/// laid over the background in dark mode.
+///
+/// Serving the text by moving those fills is not a fix: a tag and an active step
+/// are *seen* by their fill, and the palettes' fills are already as faint as a
+/// tint can be against the page (tokyo_night's `--n3` is 1.02:1 on the app
+/// ground, its `--n8` border 2.12:1), so a fill pushed further toward the
+/// background stops being a shape at all (WCAG 1.4.11). The text has to move
+/// instead: `--n11a`, which may go lighter as well as darker.
+#[test]
+fn the_accent_text_step_never_moves_an_accent_fill() {
+    let mut out = Vec::new();
+    for (palette_name, palette) in palettes() {
+        for (style_name, style) in styles() {
+            for dark in [false, true] {
+                let mut theme = if dark { Theme::dark() } else { Theme::light() }.style(style);
+                if let Some(p) = palette.clone() {
+                    theme = theme.palette(p);
+                }
+                let css = generate_theme_css(&theme);
+                for fill in ["n3", "n4"] {
+                    let declared = css.matches(&format!("--{fill}:")).count();
+                    if declared != 1 {
+                        out.push(format!(
+                            "{palette_name}/{style_name}/{}: --{fill} declared {declared} times",
+                            if dark { "dark" } else { "light" }
+                        ));
+                    }
+                }
+            }
+        }
+    }
+    assert!(
+        out.is_empty(),
+        "{} accent fills moved after the palette:\n{}",
         out.len(),
         out.join("\n")
     );

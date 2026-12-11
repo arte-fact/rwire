@@ -791,7 +791,7 @@ define_token_enum! {
         StepLine = 0x2F6 => "flex:1;height:2px;background:var(--h)",
         StepLineActive = 0x2F7 => "flex:1;height:2px;background:var(--n8)",
         StepCircle = 0x2F8 => "width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:2px solid var(--h);background:var(--a);font-size:var(--T2);font-weight:500",
-        StepCircleActive = 0x2F9 => "width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:2px solid var(--n8);background:var(--n3);color:var(--n11);font-size:var(--T2);font-weight:500",
+        StepCircleActive = 0x2F9 => "width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:2px solid var(--n8);background:var(--n3);color:var(--n11a,var(--n11));font-size:var(--T2);font-weight:500",
         StepCircleDone = 0x2FA => "width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:2px solid var(--n8);background:var(--n9);color:white;font-size:var(--T2);font-weight:500",
 
         // Prose heading spacing (0x2FB-0x2FE)
@@ -1310,6 +1310,12 @@ define_token_enum! {
         /// mode). After `BorderField` in code order, so it wins over it (`BorderRed8` comes
         /// before both border tokens fields use).
         BorderFieldInvalid = 0x40A => "border-color:var(--qb)",
+        /// The accent text step for a ground that is itself an accent fill: the fill of a
+        /// primary tag (`BgAccent4`) and the circle of an active step (`BgAccent3`). In light
+        /// mode those grounds are the palette's own steps and some are dark, where the link
+        /// step `--n11` cannot read; the theme declares `--n11a` for them there. Dark mode
+        /// declares no `--n11a` and falls back to `--n11`, which it checks on those grounds.
+        TextAccentOnFill = 0x40B => "color:var(--n11a,var(--n11))",
     }
 }
 
