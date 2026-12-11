@@ -1,6 +1,7 @@
-//! Size budget of a minimal app's capsule: the first page a browser downloads,
-//! built exactly as the server builds it (`generate_capsule_css` +
-//! `generate_styled_capsule`, `server.rs`) for the default `CapsuleConfig`.
+//! Size budget of the capsule for the default config, no theme: the first page
+//! a browser downloads, built exactly as the server builds it
+//! (`generate_capsule_css` + `generate_styled_capsule`, `server.rs`) for
+//! `CapsuleConfig::new()`.
 //!
 //! The runtime's own budget lives in `runtime/test/size.test.ts`; this one covers
 //! the whole capsule (runtime + global CSS + page shell) and runs in the
@@ -16,7 +17,7 @@ const MAX_RAW: usize = 31_000;
 const MAX_GZIP: usize = 11_200;
 
 #[test]
-fn a_minimal_capsule_stays_within_the_size_budget() {
+fn the_default_capsule_stays_within_the_size_budget() {
     let config = CapsuleConfig::new();
     let css = generate_capsule_css(&config);
     let capsule = generate_styled_capsule(&config, &css);
