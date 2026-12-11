@@ -252,9 +252,6 @@ rwire/
 
 rwire is dogfooded by real applications, not just examples:
 
-- **[llama-modnitor](apps/llama-modnitor/)** (in-workspace) — a live hardware monitor
-  dashboard: CPU/memory/GPU readings pushed over the wire, with a planned LLM
-  launcher UI. A background thread mutates shared state; rwire diffs and pushes.
 - **The rwire apps themselves** — the [website](apps/rwire-website/),
   [docs site](apps/rwire-docs/), [design system](apps/rwire-design-system/), and
   [examples gallery](apps/rwire-examples/) are all built with rwire.

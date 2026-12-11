@@ -336,12 +336,12 @@ mod tests {
 
     #[test]
     fn trailing_renders_at_the_header_right() {
-        let entry = ChatEntry::new(ChatAuthor::agent("claw"), el(El::P).text("hi"))
+        let entry = ChatEntry::new(ChatAuthor::agent("assistant"), el(El::P).text("hi"))
             .time("12:00")
             .trailing(el(El::Span).text("✓ pass"))
             .build();
         let texts = header_texts(&entry);
-        assert!(texts.contains(&"claw"));
+        assert!(texts.contains(&"assistant"));
         assert!(
             texts.contains(&"✓ pass"),
             "trailing shows in the header: {texts:?}"
@@ -350,8 +350,8 @@ mod tests {
 
     #[test]
     fn no_trailing_by_default() {
-        let entry = ChatEntry::new(ChatAuthor::agent("claw"), el(El::P).text("hi")).build();
-        assert_eq!(header_texts(&entry), vec!["claw"]);
+        let entry = ChatEntry::new(ChatAuthor::agent("assistant"), el(El::P).text("hi")).build();
+        assert_eq!(header_texts(&entry), vec!["assistant"]);
     }
 
     #[test]

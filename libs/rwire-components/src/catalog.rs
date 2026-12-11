@@ -1258,8 +1258,8 @@ fn bool_line(slug: &str, prop: &BoolProp, checked: bool) -> Option<String> {
     let when_on = |line: &str| checked.then(|| format!("    {line}"));
     match (slug, prop.name) {
         ("status-dot", "label") => when_on(".label(\"Online\")"),
-        ("typing-indicator", "label") => when_on(".label(\"claw is typing…\")"),
-        ("chat-transcript", "writing") => when_on(".writing(Some(\"claw is typing…\".into()))"),
+        ("typing-indicator", "label") => when_on(".label(\"assistant is typing…\")"),
+        ("chat-transcript", "writing") => when_on(".writing(Some(\"assistant is typing…\".into()))"),
         ("file-tree", "selected") => when_on(".selected(Some(0))"),
         ("code-editor", "dirty") => when_on(".dirty_lines(&[false, true])"),
         // Demo content only: the playground fills the component differently.
@@ -2727,7 +2727,7 @@ fn typing_indicator_demo(_variants: &[usize], bools: &[bool]) -> ElementBuilder 
     use crate::TypingIndicator;
     let mut t = TypingIndicator::new();
     if b(bools, 0) {
-        t = t.label("claw is typing…");
+        t = t.label("assistant is typing…");
     }
     t.build()
 }
@@ -2736,7 +2736,7 @@ fn chat_entry_demo(_variants: &[usize], bools: &[bool]) -> ElementBuilder {
     use crate::{ChatAuthor, ChatDetail, ChatEntry, ChatTag};
     use rwire::St;
     ChatEntry::new(
-        ChatAuthor::agent("claw"),
+        ChatAuthor::agent("assistant"),
         el(El::P)
             .st([St::TextSm])
             .text("Ran the checks — everything is green."),
@@ -2788,7 +2788,7 @@ fn chat_transcript_demo(_variants: &[usize], bools: &[bool]) -> ElementBuilder {
         .time("14:30")
         .build(),
         ChatEntry::new(
-            ChatAuthor::agent("claw"),
+            ChatAuthor::agent("assistant"),
             el(El::P)
                 .st([St::TextSm])
                 .text("Checks are green — shipping."),
@@ -2800,7 +2800,7 @@ fn chat_transcript_demo(_variants: &[usize], bools: &[bool]) -> ElementBuilder {
     if b(bools, 0) {
         rows.push(
             crate::TypingIndicator::new()
-                .label("claw is typing…")
+                .label("assistant is typing…")
                 .build(),
         );
     }
@@ -2817,7 +2817,7 @@ fn chat_demo(_variants: &[usize], bools: &[bool]) -> ElementBuilder {
         .style(rwire::style::Style::new().set("height", "20rem"))
         .st([St::DisplayFlex, St::FlexCol])
         .append([Chat::new(transcript)
-            .composer(Composer::new().placeholder("Message claw…").build())
+            .composer(Composer::new().placeholder("Message the assistant…").build())
             .build()])
 }
 

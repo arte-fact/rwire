@@ -11,7 +11,7 @@
 //!     ChatTranscript::new()
 //!         .items(state.messages.iter_with_ref())
 //!         .on_load_older(load_older_spec(), state.window_start as u32, state.window_start > 0)
-//!         .writing(state.sending.then(|| "claw is typing…".into()))
+//!         .writing(state.sending.then(|| "assistant is typing…".into()))
 //!         .build(),
 //! )
 //! .error(state.error.as_deref().map(error_banner))
