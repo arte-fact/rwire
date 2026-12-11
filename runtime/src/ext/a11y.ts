@@ -12,21 +12,38 @@
 //   choice takes the same path as a click. Escape is the core's `data-kbd`.
 
 /** Version stamp logged by the loader. */
-export const v = 2;
+export const v = 3;
 
 const KEY = "__rwA11y";
 
-interface Focus {
-  /** The open trap or menu that holds the focus, if any. */
-  cur: HTMLElement | null;
-  /** What had the focus before it opened. */
+/** An open trap or menu, and what had the focus before it opened. Overlays
+ * nest (a menu in a dialog), so they stack: each gives the focus back to its
+ * own opener. */
+interface Layer {
+  el: HTMLElement;
   opener: HTMLElement | null;
 }
 
 /** Install the document listeners once per document. */
 export function i(doc: Document): void {
   if ((doc as any)[KEY]) return;
-  (doc as any)[KEY] = { cur: null, opener: null } as Focus;
+  (doc as any)[KEY] = [] as Layer[];
+  // Escape with several overlays open closes the innermost: the last
+  // [data-kbd="escape"] in document order (a nested overlay renders after its
+  // host). Capture phase, ahead of the core's hook, which clicks the first.
+  doc.addEventListener(
+    "keydown",
+    (e) => {
+      const k = e as KeyboardEvent;
+      if (k.key !== "Escape") return;
+      const all = doc.querySelectorAll('[data-kbd="escape"]');
+      if (all.length < 2) return;
+      k.preventDefault();
+      if (k.stopImmediatePropagation) k.stopImmediatePropagation();
+      (all[all.length - 1] as HTMLElement).click();
+    },
+    true,
+  );
   doc.addEventListener("keydown", (e) => {
     const k = e as KeyboardEvent;
     const t = k.target as HTMLElement | null;
@@ -46,26 +63,28 @@ export function i(doc: Document): void {
   sync(doc);
 }
 
-/** Follow the open trap or menu: focus into one that appeared, give the focus
- * back to its opener when it went away. Called on every DOM change. */
+/** Follow the open traps and menus: focus into one that appeared, give the
+ * focus back to its opener when it went away. Called on every DOM change. */
 export function sync(doc: Document): void {
-  const f = (doc as any)[KEY] as Focus | undefined;
-  if (!f) return;
-  const open =
-    (doc.querySelector("[data-trap]") as HTMLElement | null) ||
-    (doc.querySelector("[data-focus-first]") as HTMLElement | null);
-  if (open && open !== f.cur) {
-    if (!f.cur) f.opener = doc.activeElement as HTMLElement | null;
-    f.cur = open;
-    const first = open.hasAttribute("data-trap")
-      ? focusables(open)[0] || open
-      : peersIn(open, "menuitem")[0];
+  const stack = (doc as any)[KEY] as Layer[] | undefined;
+  if (!stack) return;
+  const open = [
+    ...Array.from(doc.querySelectorAll("[data-trap]")),
+    ...Array.from(doc.querySelectorAll("[data-focus-first]")),
+  ] as HTMLElement[];
+  // Closed layers leave the stack; the innermost one gives its focus back.
+  for (let k = stack.length - 1; k >= 0; k--) {
+    if (open.includes(stack[k].el)) continue;
+    const [gone] = stack.splice(k, 1);
+    if (k === stack.length && gone.opener && gone.opener.isConnected) gone.opener.focus();
+  }
+  for (const el of open) {
+    if (stack.some((l) => l.el === el)) continue;
+    stack.push({ el, opener: doc.activeElement as HTMLElement | null });
+    const first = el.hasAttribute("data-trap")
+      ? focusables(el)[0] || el
+      : peersIn(el, "menuitem")[0];
     if (first) first.focus();
-  } else if (!open && f.cur) {
-    f.cur = null;
-    const back = f.opener;
-    f.opener = null;
-    if (back && back.isConnected) back.focus();
   }
 }
 
@@ -116,17 +135,28 @@ function menuKey(k: KeyboardEvent, t: HTMLElement): void {
 
 const FOCUSABLE = ["BUTTON", "INPUT", "SELECT", "TEXTAREA"];
 
-/** The tab stops inside `root`, in document order. */
+/** The tab stops inside `root`, in document order: not disabled, not a hidden
+ * input, not inside an inert, hidden or aria-hidden subtree, and rendered (a
+ * `display:none` element has no client rects). */
 function focusables(root: HTMLElement): HTMLElement[] {
   const out: HTMLElement[] = [];
   const walk = (el: HTMLElement): void => {
     for (const c of Array.from(el.children as unknown as ArrayLike<HTMLElement>)) {
+      if (
+        c.hasAttribute("inert") ||
+        c.hasAttribute("hidden") ||
+        c.getAttribute("aria-hidden") === "true"
+      )
+        continue;
       const tab = c.getAttribute("tabindex");
       const stop =
-        tab !== null
+        (tab !== null
           ? tab !== "-1"
-          : (FOCUSABLE.includes(c.tagName) && !c.hasAttribute("disabled")) ||
-            (c.tagName === "A" && c.hasAttribute("href"));
+          : (FOCUSABLE.includes(c.tagName) &&
+              !c.hasAttribute("disabled") &&
+              !(c.tagName === "INPUT" && c.getAttribute("type") === "hidden")) ||
+            (c.tagName === "A" && c.hasAttribute("href"))) &&
+        (!c.getClientRects || c.getClientRects().length > 0);
       if (stop) out.push(c);
       walk(c);
     }
@@ -138,9 +168,10 @@ function focusables(root: HTMLElement): HTMLElement[] {
 /** In an open dialog, Tab past the last stop (or Shift+Tab before the first)
  * wraps around instead of leaving it. */
 function trapTab(doc: Document, k: KeyboardEvent, t: HTMLElement): void {
-  const f = (doc as any)[KEY] as Focus;
-  if (!f.cur || !f.cur.hasAttribute("data-trap")) return;
-  const stops = focusables(f.cur);
+  const stack = (doc as any)[KEY] as Layer[];
+  const top = stack[stack.length - 1];
+  if (!top || !top.el.hasAttribute("data-trap")) return;
+  const stops = focusables(top.el);
   if (!stops.length) {
     k.preventDefault();
     return;

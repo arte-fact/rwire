@@ -149,3 +149,62 @@ test("an opened menu focuses its first item; Up and Down move between items", ()
   press(items[2], "Home");
   assert.equal(doc.activeElement, items[0]);
 });
+
+test("the trap skips hidden inputs and anything inert, hidden or without a box", () => {
+  const { box, items } = dialog();
+  const hiddenInput = doc.createElement("input");
+  hiddenInput.setAttribute("type", "hidden");
+  box.appendChild(hiddenInput);
+  for (const attr of ["inert", "hidden", "aria-hidden"]) {
+    const wrap = doc.createElement("div");
+    wrap.setAttribute(attr, attr === "aria-hidden" ? "true" : "");
+    wrap.appendChild(doc.createElement("button"));
+    box.appendChild(wrap);
+  }
+  const boxless = doc.createElement("button") as any;
+  boxless.getClientRects = () => [];
+  box.appendChild(boxless);
+  doc.body.appendChild(box);
+  sync(doc as any);
+  press(items[2], "Tab");
+  assert.equal(doc.activeElement, items[0], "the last real stop is the third button");
+  press(items[0], "Tab", { shiftKey: true });
+  assert.equal(doc.activeElement, items[2]);
+});
+
+test("a nested overlay gives the focus back to its own opener", () => {
+  const { opener, box, items } = dialog();
+  opener.focus();
+  doc.body.appendChild(box);
+  sync(doc as any);
+  assert.equal(doc.activeElement, items[0]);
+  // A menu opens from the dialog's second button.
+  items[1].focus();
+  const m = doc.createElement("div");
+  m.setAttribute("role", "menu");
+  m.setAttribute("data-focus-first", "");
+  const item = doc.createElement("button");
+  item.setAttribute("role", "menuitem");
+  m.appendChild(item);
+  box.appendChild(m);
+  sync(doc as any);
+  assert.equal(doc.activeElement, item);
+  m.removeAttribute("data-focus-first");
+  sync(doc as any);
+  assert.equal(doc.activeElement, items[1], "the menu returns focus inside the dialog");
+  box.removeAttribute("data-trap");
+  sync(doc as any);
+  assert.equal(doc.activeElement, opener, "the dialog returns focus to its opener");
+});
+
+test("Escape closes the innermost overlay", () => {
+  const clicked: string[] = [];
+  for (const name of ["modal-close", "menu-backdrop"]) {
+    const b = doc.createElement("button");
+    b.setAttribute("data-kbd", "escape");
+    b.addEventListener("click", () => clicked.push(name));
+    doc.body.appendChild(b);
+  }
+  assert.ok(press(doc.body as any, "Escape"));
+  assert.deepEqual(clicked, ["menu-backdrop"], "the later (nested) overlay closes first");
+});
