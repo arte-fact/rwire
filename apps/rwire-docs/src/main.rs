@@ -169,10 +169,10 @@ fn root(state: &DocsState) -> ElementBuilder {
             St::PyMd,
         ])
         .md([St::DisplayBlock])
-        .attr(
-            "style",
-            "position:sticky;top:56px;height:calc(100vh - 56px);width:260px;flex-shrink:0",
-        )
+        .st([St::PositionSticky, St::TopHeader, St::FlexShrink0])
+        // Left inline: the height is the documented `calc()`/`vh` exception (#80), and 260 px
+        // has no token.
+        .attr("style", "height:calc(100vh - 56px);width:260px")
         .append([sidebar]);
 
     let body = el(El::Div).st([St::DisplayFlex, St::MinHScreen]).append([

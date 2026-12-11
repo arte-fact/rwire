@@ -180,10 +180,10 @@ fn root(state: &DesignSystemState) -> ElementBuilder {
                 St::PyMd,
             ])
             .md([St::DisplayBlock])
-            .attr(
-                "style",
-                "position:sticky;top:56px;height:calc(100vh - 56px);width:260px;flex-shrink:0",
-            )
+            .st([St::PositionSticky, St::TopHeader, St::FlexShrink0])
+            // Left inline: the height is the documented `calc()`/`vh` exception (#80), and
+            // 260 px has no token.
+            .attr("style", "height:calc(100vh - 56px);width:260px")
             .append([build_sidebar(slug_str)]);
 
         // Main content
