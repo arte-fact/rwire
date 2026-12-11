@@ -2133,6 +2133,18 @@ fn forwarded_https(request: &str) -> bool {
     false
 }
 
+/// The `Set-Cookie` value of the login cookie: `Secure` when the client-facing
+/// connection is HTTPS (the same rule as the session cookie), else the browser
+/// would send it over plain HTTP too. `max_age` 0 clears it (logout).
+fn auth_cookie(token: &str, max_age: u64, secure: bool) -> String {
+    let mut cookie =
+        format!("{AUTH_COOKIE}={token}; Path=/; HttpOnly; SameSite=Strict; Max-Age={max_age}");
+    if secure {
+        cookie.push_str("; Secure");
+    }
+    cookie
+}
+
 /// Build the capsule config used to render the static login page: the app theme
 /// (for `:root` vars) plus the composite classes, so the login uses the design
 /// system. Cheap enough to build per login-page render (a rare request).
@@ -2411,10 +2423,8 @@ async fn handle_client<F>(
             }
             if let Some(token) = gate.login(request_body(&request)) {
                 println!("[{peer_addr}] login OK");
-                let cookie = format!(
-                    "{AUTH_COOKIE}={token}; Path=/; HttpOnly; SameSite=Strict; Max-Age={}",
-                    AUTH_TTL.as_secs()
-                );
+                let secure = config.secure_cookies || forwarded_https(&request);
+                let cookie = auth_cookie(&token, AUTH_TTL.as_secs(), secure);
                 let _ = capsule::serve_redirect(stream, "/", Some(&cookie)).await;
             } else {
                 println!("[{peer_addr}] login failed");
@@ -2441,7 +2451,8 @@ async fn handle_client<F>(
                     break;
                 }
             }
-            let expired = format!("{AUTH_COOKIE}=; Path=/; HttpOnly; SameSite=Strict; Max-Age=0");
+            let secure = config.secure_cookies || forwarded_https(&peek_str);
+            let expired = auth_cookie("", 0, secure);
             let _ = capsule::serve_redirect(stream, "/", Some(&expired)).await;
             return;
         }

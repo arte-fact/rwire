@@ -72,8 +72,8 @@ pub struct ServerConfig {
     /// domain embedding this app). Default: empty.
     pub allowed_origins: Vec<String>,
 
-    /// Force the `Secure` attribute on the session cookie regardless of the
-    /// request scheme. Default: false.
+    /// Force the `Secure` attribute on the session and login cookies regardless
+    /// of the request scheme. Default: false.
     ///
     /// Normally this is unnecessary: the server auto-detects HTTPS from the
     /// proxy's `X-Forwarded-Proto` header and marks the cookie `Secure` then,
@@ -154,8 +154,8 @@ impl ServerConfig {
         self
     }
 
-    /// Force the `Secure` attribute on the session cookie even without an
-    /// `X-Forwarded-Proto: https` header (which is otherwise auto-detected).
+    /// Force the `Secure` attribute on the session and login cookies even without
+    /// an `X-Forwarded-Proto: https` header (which is otherwise auto-detected).
     pub fn secure_cookies(mut self, secure: bool) -> Self {
         self.secure_cookies = secure;
         self
