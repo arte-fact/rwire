@@ -91,6 +91,22 @@ Compare this to the JSON-in-data-attribute approach (`data-id="some-uuid"`), whi
 
 `ItemRef<T>` is generic over the collection item type. Attempting to use an `ItemRef<TodoItem>` with a `Vec<User>` is a compile-time error. This prevents a class of bugs where the wrong collection is indexed at runtime.
 
+### `item_ref`, not `item_index`
+
+`ctx.item_index()` returns the same number without its type. Read rows with
+`ctx.item_ref::<T>()` and `get` / `get_mut`: the type ties the param to its list, and the
+lookup handles a row removed between render and click. Keep `item_index()` for a positional
+payload that is not a row (a count, like `StreamedContent`'s load-more sentinel). If a param
+packs several positions into one number, give it a marker type and read it with
+`ctx.item_ref::<Marker>()`, so it cannot be mistaken for a row of another list:
+
+```rust
+pub struct FlagRow;
+pub fn flag_ref(node: usize, row: usize) -> ItemRef<FlagRow> {
+    ItemRef::new(node * FLAG_STRIDE + row)
+}
+```
+
 
 ## Keyed lists
 
