@@ -1,4 +1,5 @@
-# Reads .env.local, which is not tracked: create it on the host from .env.example.
+# Reads .env.local, which is not tracked: create it from .env.example. Run:
+#   docker compose --env-file .env.local -f docker-compose.local.yml up -d
 services:
   rwire-website:
     build:
