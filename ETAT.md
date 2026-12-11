@@ -67,22 +67,20 @@ Up to four at a time. Each description carries a "Merge order" line.
 |---|---|---|---|
 | #126 | #83 (part) | page title, lang and meta description on the four sites (design) | independent |
 | #127 | #82, #90 (part) | every design-system snippet compiles; `TextareaSize` exported (design) | independent |
+| #128 | #79 | the `sites` deploy becomes automatic; never go back; DNS before the router (draft: infra read) | independent |
+| #129 | — | `multi_state_pattern` takes a free port, not 19201 (test only) | independent |
 | this one | — | this status update | independent |
 
 ## Queue (branches ready, PR opened as a slot frees)
 
-In this order:
-
-1. `multi_state_pattern` takes a free port instead of the fixed 19201 (test only).
-2. #79 — the `sites` deploy becomes automatic, plus the DNS-before-router rule in
-   `deploy/README.md` (read by the infra team before merge).
+Empty.
 
 The #82 docs copy fixes are all merged (#117–#124); #127 is the last #82 PR.
 
 ## Deploy
 
 rwire.dev is live. The four sites deploy from the newest main commit whose pipeline is green
-(#53, #56); `sites` is still a manual job until #79 lands.
+(#53, #56); `sites` is still a manual job until #128 (#79) lands.
 
 ## Waiting for the owner
 
@@ -109,7 +107,7 @@ rwire.dev is live. The four sites deploy from the newest main commit whose pipel
    every change against them, and open update MRs or issues in each after a release.
 3. **Continuous deployment** of the rwire sites to raptors (#47).
 
-## Waiting branches (no PR; 1 to 5 unique commits each, 256 commits behind main)
+## Waiting branches (no PR; 1 to 5 unique commits each)
 
 Triaged at 84e2256; re-check (merge-tree) before reviving. None of their content is
 on main; none is deleted. Verdicts are measured against the feature freeze (provisional,
