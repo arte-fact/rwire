@@ -11,7 +11,7 @@ Step 1 (empty the PR queue) is done. rwire is feature-frozen: it only takes chan
 
 ## Main
 
-Upstream (GitHub) main is **da113ae**. Merged since 107d9cd:
+Upstream (GitHub) main is **76030bf**. Merged since 107d9cd:
 
 - #49 — this status at 107d9cd, the owner's standing directives.
 - #51 — `.env.production` / `.env.local` untracked, `.env.example` shipped.
@@ -61,6 +61,9 @@ Upstream (GitHub) main is **da113ae**. Merged since 107d9cd:
 - #134 — components accessibility: accessible names (#88), FormField ARIA (#87), Tabs and
   Pagination events and keys (#85), overlays with Escape, focus trap and focus return (#86),
   through the new lazy `a11y` runtime extension.
+- #136 — below 640 px a current-site switch replaces the sites' header links (part of #83).
+- #137 — P7 batch: one code block, readable on-accent text and badges, ordered inks; #107 (text
+  hierarchy default > muted > faint) done (part of #83).
 
 The #82 content audit is closed: every copy fix is merged (#117–#124, #127), and the code gaps it
 found are fixed (#85–#90, in #133 and #134).
@@ -85,12 +88,7 @@ Up to four at a time. Each description carries a "Merge order" line.
 
 | PR | Ticket | Subject | Merge order |
 |---|---|---|---|
-| this one | — | this status update | after #136 and #137 |
-
-In progress (#83 design PRs), opened by the design teammate:
-
-- P7 (Closes #107) — keep the text hierarchy (default > muted > faint) once all three are
-  contrast-computed; the owner approved P7 with accent (a).
+| this one | — | this status update | independent |
 
 ## Queue (branches ready, PR opened as a slot frees)
 
