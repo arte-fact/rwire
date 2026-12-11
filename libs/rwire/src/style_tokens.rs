@@ -1294,6 +1294,8 @@ define_token_enum! {
         PxSidebarHead = 0x404 => "padding-inline:14px",
         /// A sidebar header's bottom padding: 10 px.
         PbSidebarHead = 0x405 => "padding-bottom:10px",
+        /// Undoes `SrOnly`'s clip, for an element shown on focus (a skip link).
+        ClipAuto = 0x406 => "clip:auto",
     }
 }
 

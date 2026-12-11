@@ -198,9 +198,11 @@ fn root() -> ElementBuilder {
     el(El::Div)
         .st([St::BgApp, St::TextDefault, St::MinHScreen])
         .append([
+            rwire_components::Link::skip_to("main").build(),
             build_header(),
-            build_hero(),
-            render_gallery(),
+            el(El::Main)
+                .attr("id", "main")
+                .append([build_hero(), render_gallery()]),
             build_footer(),
         ])
 }
@@ -228,26 +230,30 @@ fn build_header() -> ElementBuilder {
         .gap(Gap::Sm)
         .align(StackAlign::Center)
         .children([
-            el(El::A)
-                .attr("href", docs_url())
-                .st([
-                    St::TextSm,
-                    St::TextMuted,
-                    St::NoDecoration,
-                    St::CursorPointer,
-                ])
-                .hover([St::TextDefault])
-                .text("Docs"),
-            el(El::A)
-                .attr("href", design_system_url())
-                .st([
-                    St::TextSm,
-                    St::TextMuted,
-                    St::NoDecoration,
-                    St::CursorPointer,
-                ])
-                .hover([St::TextDefault])
-                .text("Components"),
+            el(El::Nav)
+                .st([St::DisplayFlex, St::ItemsCenter, St::GapSm])
+                .append([
+                    el(El::A)
+                        .attr("href", docs_url())
+                        .st([
+                            St::TextSm,
+                            St::TextMuted,
+                            St::NoDecoration,
+                            St::CursorPointer,
+                        ])
+                        .hover([St::TextDefault])
+                        .text("Docs"),
+                    el(El::A)
+                        .attr("href", design_system_url())
+                        .st([
+                            St::TextSm,
+                            St::TextMuted,
+                            St::NoDecoration,
+                            St::CursorPointer,
+                        ])
+                        .hover([St::TextDefault])
+                        .text("Components"),
+                ]),
             el(El::Div)
                 .st([St::DisplayNone])
                 .md([St::DisplayFlex])

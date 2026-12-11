@@ -168,13 +168,20 @@ fn root(state: &DocsState) -> ElementBuilder {
     let body = el(El::Div).st([St::DisplayFlex, St::MinHScreen]).append([
         desktop_sidebar,
         el(El::Main)
+            .attr("id", "main")
             .st([St::Flex1, St::MinW0, St::PMd])
             .append([main_content]),
     ]);
 
     el(El::Div)
         .st([St::BgApp, St::TextDefault, St::MinHScreen])
-        .append([build_header(), mobile_drawer, body, build_footer()])
+        .append([
+            rwire_components::Link::skip_to("main").build(),
+            build_header(),
+            mobile_drawer,
+            body,
+            build_footer(),
+        ])
 }
 
 // ============================================================================
