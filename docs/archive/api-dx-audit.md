@@ -26,7 +26,7 @@ builder tree, one `#[renderer]`, and two `#[handler]`s bound as `.on(Ev::Click, 
 2. a binary protocol with symbol interning;
 3. "Tree shaking at startup".
 
-**The developer experience as the comparative study framed it** (`docs/archive/comparative-study.md`
+**The developer experience as the comparative study framed it** (`comparative-study.md`
 §5, :196-305):
 
 > rwire defines UI entirely in Rust — there is no template language, no HTML strings, no JSX-like
@@ -35,7 +35,7 @@ builder tree, one `#[renderer]`, and two `#[handler]`s bound as `.on(Ev::Click, 
 It claims type safety for UI, handlers and state (:200-206), and less boilerplate than LiveView,
 Blazor and Leptos (:233-292).
 
-**Styling** (`docs/archive/theming-study.md:381`): the goal "is not to expose more raw CSS, but to
+**Styling** (`theming-study.md:381`): the goal "is not to expose more raw CSS, but to
 expand the semantic vocabulary".
 
 In short, the vision is: all state on the server, typed end to end, pure-Rust builders, a tiny
