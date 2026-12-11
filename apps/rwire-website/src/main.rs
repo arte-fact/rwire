@@ -269,7 +269,7 @@ fn section_stats() -> ElementBuilder {
     let stats = [
         ("~12KB", "Client, gzipped (runtime + styles)"),
         ("~30 bytes", "Per UI update"),
-        ("70", "Components & patterns"),
+        ("65", "Components + 5 guides"),
         ("~42KB", "Server memory per connection"),
     ];
 
@@ -395,7 +395,7 @@ fn section_features() -> ElementBuilder {
         ),
         (
             Icon::Palette,
-            "Batteries: 70 Components & Patterns",
+            "Batteries: 65 Components",
             "Chat surfaces with seamless history, file trees, a code editor with dirty tracking, streamed content \u{2014} typed, themed, catalogued.",
         ),
         (
