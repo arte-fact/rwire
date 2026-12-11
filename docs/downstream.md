@@ -17,11 +17,11 @@ The inventory of downstream projects (pins, owners) is kept in the team's intern
    `[patch]` that points its rwire crates at the change's worktree, then run its own
    checks.
 
-   The `[patch]` source key must match the project's dependency URL **exactly**;
-   otherwise Cargo ignores the patch without a warning (it prints `Patch … was not
-   used`) and builds the pinned rev.
+   The `[patch]` source key must name the same repository as the project's dependency.
+   Otherwise Cargo only warns that the patch was not used in the crate graph, and builds
+   the pinned rev; check for that warning.
 
-   - A project that depends on `https://github.com/arte-fact/rwire` (no `.git`):
+   - A project that depends on `https://github.com/arte-fact/rwire`:
 
      ```toml
      [patch."https://github.com/arte-fact/rwire"]
@@ -30,11 +30,10 @@ The inventory of downstream projects (pins, owners) is kept in the team's intern
      # …one line per rwire crate the project uses
      ```
 
-   - A project that depends on `https://github.com/arte-fact/rwire.git` (with `.git`)
-     needs `[patch."https://github.com/arte-fact/rwire.git"]`. If it already has a
-     `[patch]` section for that URL, edit its paths instead of adding a second one.
-   - A project that depends on a mirror or a fork of rwire needs that URL as the key,
-     exactly as its `Cargo.toml` writes it.
+   - A project that already has a `[patch]` section for rwire: edit its paths instead of
+     adding a second one.
+   - A project that depends on a mirror or a fork of rwire (another host or repository)
+     needs that URL as the key, as its `Cargo.toml` writes it.
    - A project that depends on rwire by `path` needs no `[patch]`: it builds with the
      change once the rwire checkout it points at is on the change's branch.
 

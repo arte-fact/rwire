@@ -32,9 +32,9 @@ docker compose --env-file .env.local -f docker-compose.local.yml up -d
 
 ## Downstream projects
 
-Projects outside this repository depend on rwire; `docs/downstream.md` lists them with
-their pins, and gives the check to run on each change and the "Downstream impact"
-section every PR carries.
+Projects outside this repository depend on rwire. `docs/downstream.md` gives the
+procedure: the check to run on each change, and the "Downstream impact" section every PR
+carries. The team keeps the inventory of those projects internally.
 
 ## The JS runtime
 
