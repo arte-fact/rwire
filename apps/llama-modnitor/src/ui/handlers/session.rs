@@ -3,7 +3,7 @@
 
 // Rust guideline compliant 2026-02-21
 
-use super::{App, handler, launcher};
+use super::{App, LlmNode, handler, launcher};
 
 use crate::snapshot::ChatTurn;
 use crate::ui::short_path;
@@ -11,8 +11,10 @@ use crate::ui::short_path;
 /// Toggle the server-log block; pulls fresh logs when opening it.
 #[handler]
 pub fn toggle_logs(app: &mut App, ctx: &EventContext) {
-    let Some(idx) = ctx.item_index() else { return };
-    if let Some(node) = app.nodes.get_mut(idx) {
+    let Some(node_ref) = ctx.item_ref::<LlmNode>() else {
+        return;
+    };
+    if let Some(node) = node_ref.get_mut(&mut app.nodes) {
         node.view.logs = !node.view.logs;
         if node.view.logs {
             node.log_tail = launcher::log_tail(node.id, 8192);
@@ -23,8 +25,8 @@ pub fn toggle_logs(app: &mut App, ctx: &EventContext) {
 /// Toggle the test-chat block.
 #[handler]
 pub fn toggle_chat(app: &mut App, ctx: &EventContext) {
-    if let Some(idx) = ctx.item_index()
-        && let Some(node) = app.nodes.get_mut(idx)
+    if let Some(node_ref) = ctx.item_ref::<LlmNode>()
+        && let Some(node) = node_ref.get_mut(&mut app.nodes)
     {
         node.view.chat = !node.view.chat;
     }
@@ -33,8 +35,10 @@ pub fn toggle_chat(app: &mut App, ctx: &EventContext) {
 /// Reload a node's server-log tail.
 #[handler]
 pub fn refresh_logs(app: &mut App, ctx: &EventContext) {
-    let Some(idx) = ctx.item_index() else { return };
-    if let Some(node) = app.nodes.get_mut(idx) {
+    let Some(node_ref) = ctx.item_ref::<LlmNode>() else {
+        return;
+    };
+    if let Some(node) = node_ref.get_mut(&mut app.nodes) {
         node.log_tail = launcher::log_tail(node.id, 8192);
     }
 }
@@ -42,9 +46,11 @@ pub fn refresh_logs(app: &mut App, ctx: &EventContext) {
 /// Update the test-chat prompt input.
 #[handler]
 pub fn update_chat_input(app: &mut App, ctx: &EventContext) {
-    let Some(idx) = ctx.item_index() else { return };
+    let Some(node_ref) = ctx.item_ref::<LlmNode>() else {
+        return;
+    };
     let Some(text) = ctx.text() else { return };
-    if let Some(node) = app.nodes.get_mut(idx) {
+    if let Some(node) = node_ref.get_mut(&mut app.nodes) {
         node.chat_input = text.to_string();
     }
 }
@@ -54,8 +60,10 @@ pub fn update_chat_input(app: &mut App, ctx: &EventContext) {
 /// asynchronously.
 #[handler]
 pub fn send_chat(app: &mut App, ctx: &EventContext) {
-    let Some(idx) = ctx.item_index() else { return };
-    if let Some(node) = app.nodes.get_mut(idx) {
+    let Some(node_ref) = ctx.item_ref::<LlmNode>() else {
+        return;
+    };
+    if let Some(node) = node_ref.get_mut(&mut app.nodes) {
         let prompt = node.chat_input.trim().to_string();
         if prompt.is_empty() || node.port == 0 {
             return;
@@ -78,8 +86,8 @@ pub fn send_chat(app: &mut App, ctx: &EventContext) {
 /// Clear a node's test-chat conversation.
 #[handler]
 pub fn clear_chat(app: &mut App, ctx: &EventContext) {
-    if let Some(idx) = ctx.item_index()
-        && let Some(node) = app.nodes.get_mut(idx)
+    if let Some(node_ref) = ctx.item_ref::<LlmNode>()
+        && let Some(node) = node_ref.get_mut(&mut app.nodes)
     {
         node.chat_log.clear();
         node.chat_input.clear();
@@ -89,8 +97,8 @@ pub fn clear_chat(app: &mut App, ctx: &EventContext) {
 /// Toggle the benchmark block.
 #[handler]
 pub fn toggle_bench(app: &mut App, ctx: &EventContext) {
-    if let Some(idx) = ctx.item_index()
-        && let Some(node) = app.nodes.get_mut(idx)
+    if let Some(node_ref) = ctx.item_ref::<LlmNode>()
+        && let Some(node) = node_ref.get_mut(&mut app.nodes)
     {
         node.view.bench = !node.view.bench;
     }
@@ -100,8 +108,10 @@ pub fn toggle_bench(app: &mut App, ctx: &EventContext) {
 /// deferred action (spins until the suite finishes).
 #[handler]
 pub fn run_bench(app: &mut App, ctx: &EventContext) {
-    let Some(idx) = ctx.item_index() else { return };
-    if let Some(node) = app.nodes.get_mut(idx) {
+    let Some(node_ref) = ctx.item_ref::<LlmNode>() else {
+        return;
+    };
+    if let Some(node) = node_ref.get_mut(&mut app.nodes) {
         if node.port == 0 {
             return;
         }

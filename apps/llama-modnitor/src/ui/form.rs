@@ -6,9 +6,9 @@
 // Rust guideline compliant 2026-02-21
 
 use super::handlers::{
-    add_flag_spec, flag_ref, launch_node_spec, remove_flag_spec, save_node_spec, set_engine_spec,
-    set_flag_spec, set_flag_text_spec, set_value_spec, set_value_text_spec, toggle_autofit_spec,
-    toggle_device_spec, update_ctx_spec, update_model_spec, update_port_spec,
+    FlagRow, add_flag_spec, flag_ref, launch_node_spec, remove_flag_spec, save_node_spec,
+    set_engine_spec, set_flag_spec, set_flag_text_spec, set_value_spec, set_value_text_spec,
+    toggle_autofit_spec, toggle_device_spec, update_ctx_spec, update_model_spec, update_port_spec,
     update_profile_name_spec, update_vram_target_spec,
 };
 use super::{CUSTOM, input_box, input_box_w, text_field_w};
@@ -651,7 +651,7 @@ pub fn flag_dropdown(
     ri: usize,
     entry: &FlagEntry,
     all_flags: &[FlagEntry],
-    rref: rwire::ItemRef<LlmNode>,
+    rref: rwire::ItemRef<FlagRow>,
 ) -> ElementBuilder {
     // Flags already chosen in other rows are hidden so each flag is added once.
     let taken = |flag: &str| {
@@ -704,7 +704,7 @@ pub fn value_cell(
     engine: EngineKind,
     ri: usize,
     entry: &FlagEntry,
-    rref: rwire::ItemRef<LlmNode>,
+    rref: rwire::ItemRef<FlagRow>,
 ) -> ElementBuilder {
     let id = format!("val-{node_id}-{ri}");
 
