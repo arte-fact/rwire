@@ -17,6 +17,47 @@ Nothing is merged without approval of these screenshots. Each proposal is one sm
 | **P9** | **Input borders at 3:1.** Inputs, selects and text areas take `BorderEmphasis`, checked at 3:1 against the app and surface grounds. Decorative dividers keep `BorderDefault`. | B (input boundaries 1.1–1.7:1; WCAG 1.4.11) | S | to do with the PR |
 | **P10** | **The wordmark without Google Fonts.** Serve Quicksand from the sites themselves (`ServerWithRoot::asset`), or set the wordmark in the display face. | C6 (a third-party request on every page view, for five letters) | S | not visual if self-hosted |
 
+## P11 · #80: the sites' constant inline styles (decided case by case)
+
+Token ladder: theme → component → existing token → new token. Inline styles are only for dynamic values.
+Lines refer to `origin/main` 2308273.
+
+| Where | Inline style | Decision | Look |
+|---|---|---|---|
+| design-system `:627`, `:761` (variant and text labels) | `min-width:64px` | **new `St::MinW6rem`**, the same for every label column of the playground | the controls line up across all row types (they did not: 64 vs 88 px) |
+| design-system `:686` (number labels) | `min-width:88px` | `St::MinW6rem` (same token) | as above |
+| design-system `:702` (slider readout) | `min-width:36px;text-align:right` | existing `St::W2_5rem` + `St::TextRight` | no visible change |
+| design-system `:709` (number field) | `width:96px` | **new `St::W6rem`** | none |
+| design-system `:855` ("Close demo") | `position:fixed;top:1rem;right:1rem;z-index:9999` | existing `PositionFixed` `TopSm` `RightSm` `Z9999` | moves from 16 to 8 px off the corner, the same offset as the approved skip link (#84) |
+| docs `:318` (search results) | `top:100%;margin-top:4px;max-height:400px` | **new `St::TopFull`** (`top:100%`) + existing `MtXs` + `MaxH96` (24rem) | the list is 16 px shorter at most |
+| website `:526` (editor demo) | `max-height:14rem` | **remove**: the demo has 4 lines, so the cap never applies | none |
+| the wordmark, 10 places | `font-family:'Quicksand'…;font-weight:300;letter-spacing:0.02em` | **theme display face**: `Fonts::display(stack)` (new, sets `--Qfd`), read by the existing `St::FontDisplay`. **New `St::FontLight`** (300), existing `TrackingWide` (0.025em). No component uses `FontDisplay` today, so nothing else changes. Folds into P3 (one site chrome). | none (0.02 → 0.025em tracking) |
+| `dropdown.rs:198` (library) | `top:100%;margin-top:4px;min-width:160px` | `TopFull` + `MtXs` + existing `MinW…`: nearest is a new `MinW10rem`, or drop it (the items set the width) | to check with the PR |
+| `slider.rs:221` (library) | `top:50%;left:0;right:0;transform:translateY(-50%)` | new `St::CenterY` (`top:50%;transform:translateY(-50%)`) + existing `Left0` `Right0` | none |
+
+New tokens: `MinW6rem`, `W6rem`, `TopFull`, `FontLight`, `CenterY` (+ maybe `MinW10rem`), and one theme API, `Fonts::display`.
+Mockup of the only visible change: [sheet-80](sheets/sheet-80.png).
+
+## P12 · #71: llama-modnitor's inline styles
+
+This is from my own reading of `apps/llama-modnitor/src/ui/`. The implementer's assessment is not on the ticket; to be merged with it.
+
+| Where | Today | Decision |
+|---|---|---|
+| `mod.rs:279` `field_style()` and every field built on it | hand-styled inputs and selects | the **`Input` / `Select` components** (as the ticket says) |
+| `cards.rs:23`, `dashboard.rs:169,296`, `form.rs:637,640`, `mod.rs:126` | tiles in a wrapping flex row, `flex:1 1 Nrem` | **`Grid::auto()`** (existing `GridColsAuto`) instead of hand-made flex bases; the tile itself is a `Card` (`BgSubtle`/`BgApp`, `BorderSubtle`) or a `Stat` |
+| `cards.rs:44` | `font-weight:600;min-width:0` | `FontSemibold` + `MinW0` |
+| `cards.rs:103`, `form.rs:243`, `mod.rs:154` | `color:var(--i)` / `var(--j)`, sizes .75/.78/.8rem | `TextMuted` + `TextXs`. `--i` is a **border** colour used as text: a contrast fix as well |
+| `dashboard.rs:110`, `mod.rs:168` | warning and error banners with raw scale borders (`--A10`, `--O10`) | **`Alert`** (warning / error) |
+| `dashboard.rs:223`, `mod.rs:261`, `dashboard.rs:328` (border by state) | borders | `BorderSubtle`, or the status border tokens chosen by state |
+| `dashboard.rs:244`, `:328` | `max-height:22rem` / `16rem` | existing `MaxH96` (24rem) for both |
+| `form.rs:189` | `border-top` + `padding-top` | existing `BorderTSubtle` + `PtMd` |
+| `form.rs:484` | `max-width:18rem` | existing `MaxW280px` (17.5rem) |
+| `mod.rs:217,222` (selected or dimmed card) | ring 3px `--n9`, radius, `opacity:.4` | `RingAccent` + `RoundedLg`; `Opacity50` (0.5, nearest existing) |
+| `form.rs:526-555` (VRAM bar) | dynamic segment widths (allowed) + constant height and colours | the widths stay inline; the constants become tokens (`BgMuted`, `BgEmphasis`, height via a new `H2_5`/`H10px` or a `Meter` component later) |
+
+Screenshots come with the PR: the app needs its probes running to render.
+
 ## Intentions from the archived roadmaps worth finishing
 
 These are ranked; the full table is in the step-1 audit, section F.
@@ -32,7 +73,7 @@ Not worth it now: Lighthouse (F8; the sites have bigger issues first), and the s
 
 ## Suggested order
 
-P1a (ready, right after #84) → P2 → P4 + P5 (one PR: the contrast of the navigation) → P6 → P1b → P8 → P3 → P7 → P9 → P10.
+P1a (ready, right after #84) → P2 → P4 + P5 → P11 (#80) (one PR: the contrast of the navigation) → P6 → P1b → P8 → P3 → P7 → P9 → P10.
 Visual PRs go one at a time, each with its before/after sheet.
 
 ## Decisions for the owner
