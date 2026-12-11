@@ -8,7 +8,7 @@ Step 1 (empty the PR queue) is done. rwire is feature-frozen: it only takes chan
 
 ## Main
 
-Upstream (GitHub) main is **6756048**; CI green on that commit (`rust` and `runtime`
+Upstream (GitHub) main is **724d2ef**; CI green on that commit (`rust` and `runtime`
 check runs: success). Merged since 107d9cd:
 
 - #49 — this status at 107d9cd, the owner's standing directives.
@@ -44,6 +44,11 @@ check runs: success). Merged since 107d9cd:
 - #123 — the component pages match the components (part of #82).
 - #124 — the examples gallery lists all 11 examples (part of #82).
 - #125 — form fields have a 3:1 border; toggles show the invalid state.
+- #126 — page title, lang and meta description on the four sites (part of #83).
+- #127 — every design-system snippet compiles; `TextareaSize` exported (part of #82 and #90).
+- #129 — `multi_state_pattern` takes a free port, not 19201 (test only).
+
+The #82 content audit is closed: every copy fix is merged (#117–#124, #127).
 
 Merged before 107d9cd:
 
@@ -65,17 +70,13 @@ Up to four at a time. Each description carries a "Merge order" line.
 
 | PR | Ticket | Subject | Merge order |
 |---|---|---|---|
-| #126 | #83 (part) | page title, lang and meta description on the four sites (design) | independent |
-| #127 | #82, #90 (part) | every design-system snippet compiles; `TextareaSize` exported (design) | independent |
-| #128 | #79 | the `sites` deploy becomes automatic; never go back; DNS before the router (draft: infra read) | independent |
-| #129 | — | `multi_state_pattern` takes a free port, not 19201 (test only) | independent |
+| #128 | #79 | the `sites` deploy becomes automatic (tip-of-`main` guard); DNS before the router. **Held:** a site change can go undeployed when a non-site merge lands during its build; waiting for the infra team (always build and deploy on `main`, or a site-path diff guard; `git` in the `docker:cli` image) | independent |
 | this one | — | this status update | independent |
 
 ## Queue (branches ready, PR opened as a slot frees)
 
-Empty.
-
-The #82 docs copy fixes are all merged (#117–#124); #127 is the last #82 PR.
+Empty. Design: proposal P3 of #83 is being reworked at the owner's request (harmonise the
+four sites).
 
 ## Deploy
 
@@ -87,8 +88,8 @@ rwire.dev is live. The four sites deploy from the newest main commit whose pipel
 - #57 — publish rwire 0.1 on crates.io and announce.
 - Code gaps found by the #82 content audit: #85 (Tabs and Pagination bind no events), #86
   (overlays: no Escape, no focus trap), #87 (FormField ARIA), #88 (accessible names), #89
-  (`idle_timeout` / `state_memory_limit` never enforced), #90 (auth cookie `Secure`,
-  `TextareaSize` export).
+  (`idle_timeout` / `state_memory_limit` never enforced), #90 (auth cookie `Secure`; its
+  `TextareaSize` part landed in #127).
 - API changes from the #76 audit, beyond the freeze: #93 (persistence by derive), #92 (handlers
   read the connection's own state), #96 (one form system), #97 (typed app configuration), #98
   (shared site chrome).
