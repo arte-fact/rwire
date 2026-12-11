@@ -655,16 +655,18 @@ fn accent_text_reads_at_aa_in_dark_mode() {
     );
 }
 
-/// Light mode: accent text reads at AA on the plain grounds, in every built-in
-/// theme. The light text steps were the palette's steps as given, and some fall
-/// short: Nord's step 11 (`#4c6b94`) is 4.49:1 on the subtle ground of a code
-/// block, where rwire-markdown sets its keywords. The accent grounds of a
-/// primary tag and an active step (`--n4`, `--n3`) are the palette's own steps
-/// in light mode, and `--n11` does not read on all of them (Nord: 3.15:1 on
-/// `--n4`); that takes a choice of ground colors and is left to its own fix.
+/// Light mode: accent text reads at AA on the plain grounds and on the accent
+/// grounds, in every built-in theme. The light text steps were the palette's
+/// steps as given, and some fall short: Nord's step 11 (`#4c6b94`) is 4.49:1 on
+/// the subtle ground of a code block, where rwire-markdown sets its keywords.
+/// The accent grounds of a primary tag and an active step (`--n4`, `--n3`) are
+/// the palette's own steps in light mode and are far from the text step: Nord's
+/// `--n11` reads 3.15:1 on `--n4`, cloth's 1.10:1, and a palette whose accent
+/// ground is dark cannot be served by darkening the text alone.
 #[test]
 fn accent_text_reads_at_aa_in_light_mode() {
-    let out = accent_text_failures(false, &ACCENT_TEXT_ON_PLAIN);
+    let pairs = [&ACCENT_TEXT_ON_PLAIN[..], &ACCENT_TEXT_ON_ACCENT[..]].concat();
+    let out = accent_text_failures(false, &pairs);
     assert!(
         out.is_empty(),
         "{} below AA:\n{}",

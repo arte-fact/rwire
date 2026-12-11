@@ -1586,14 +1586,19 @@ const DARK_ACCENT_GROUNDS: [f64; 5] = [0.06, 0.1, 0.15, 0.22, 0.3];
 /// The accent text steps, `--n11` (`St::TextAccent`: rwire-markdown's links and
 /// code keywords, a primary tag) and `--n12` (the active entry of a sidebar, a
 /// tree or a table of contents), readable at [`MIN_TEXT_CONTRAST`] on the plain
-/// grounds as the style left them, `--n12` also on the selected-row ground `--n0`.
-/// Called after the style.
+/// grounds as the style left them, `--n12` also on the selected-row ground `--n0`,
+/// `--n11` also on the accent grounds a tag and a stepper set it on (`--n3`,
+/// `--n4`), in both modes. Called after the style.
 ///
 /// Light mode: the palette's steps 11 and 12, kept as written where they read,
 /// else the nearest darker color that does. Dark mode: the palette's darkest
 /// steps were made for a light ground, so each starts from a pale step (6, 4)
-/// and takes the nearest lighter color that reads, `--n11` also on the accent
-/// grounds a tag and a stepper set it on (`--n3`, `--n4`).
+/// and takes the nearest lighter color that reads.
+///
+/// A light palette whose accent ground is darker than the text can be (cloth's
+/// `--n4` is `#74591f`) leaves no darker color to reach AA with: the text keeps
+/// reading on the plain grounds and the ground itself becomes the tint the text
+/// reads on.
 fn accent_text(css: &mut String, rp: &ResolvedPalette, is_dark: bool) {
     use crate::tokens::palette::css_color_to_hex as hex;
     let grounds = |css: &str, names: &[&str]| -> Vec<String> {
@@ -1604,16 +1609,28 @@ fn accent_text(css: &mut String, rp: &ResolvedPalette, is_dark: bool) {
             .collect()
     };
     if !is_dark {
-        let n11_grounds = grounds(css, &["a", "b", "r", "t"]);
+        let (step11, step12) = (&rp.accent[10], &rp.accent[11]);
+        let plain = grounds(css, &["a", "b", "r", "t"]);
         let n12_grounds = grounds(css, &["a", "b", "r", "t", "n0"]);
-        for (name, step, on) in [
-            ("n11", &rp.accent[10], &n11_grounds),
-            ("n12", &rp.accent[11], &n12_grounds),
-        ] {
-            let given = hex(step);
-            let readable = nearest_readable(&given, "#000000", on);
-            css_var(css, name, if readable == given { step } else { &readable });
+        let accent_grounds = grounds(css, &["n3", "n4"]);
+        let mut n11_grounds = plain.clone();
+        n11_grounds.extend(accent_grounds.iter().cloned());
+        let given = hex(step11);
+        let mut n11 = nearest_readable(&given, "#000000", &n11_grounds);
+        if !reaches(&n11, &accent_grounds) {
+            // A ground darker than any dark text reads on becomes the tint.
+            n11 = nearest_readable(&given, "#000000", &plain);
+            for (name, ground) in ["n3", "n4"].iter().zip(accent_grounds.iter()) {
+                if contrast_ratio(&n11, ground) < MIN_TEXT_CONTRAST {
+                    let tint = nearest_readable(ground, "#ffffff", &[n11.clone()]);
+                    css_var(css, name, &tint);
+                }
+            }
         }
+        css_var(css, "n11", if n11 == given { step11 } else { &n11 });
+        let given = hex(step12);
+        let n12 = nearest_readable(&given, "#000000", &n12_grounds);
+        css_var(css, "n12", if n12 == given { step12 } else { &n12 });
         return;
     }
     let n11 = nearest_readable(
@@ -1643,6 +1660,13 @@ fn nearest_reaching(preferred: &str, toward: &str, grounds: &[String], min: f64)
         .chain((1..=100).map(|i| mix(toward, preferred, f64::from(i) * 0.01)))
         .find(|c| grounds.iter().all(|g| contrast_ratio(c, g) >= min))
         .unwrap_or_else(|| toward.to_string())
+}
+
+/// Whether `color` reaches [`MIN_TEXT_CONTRAST`] on every ground in `grounds`.
+fn reaches(color: &str, grounds: &[String]) -> bool {
+    grounds
+        .iter()
+        .all(|g| contrast_ratio(color, g) >= MIN_TEXT_CONTRAST)
 }
 
 /// The last value declared for `--name` in `css`, when it is a plain color
