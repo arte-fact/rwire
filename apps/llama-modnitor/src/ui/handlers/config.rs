@@ -4,7 +4,8 @@
 // Rust guideline compliant 2026-02-21
 
 use super::{
-    App, EngineKind, FlagEntry, MaterialClass, NodePhase, handler, launcher, refresh_budgets,
+    App, EngineKind, FlagEntry, LlmNode, MaterialClass, NodePhase, handler, launcher,
+    refresh_budgets,
 };
 
 use crate::launcher::LaunchSpec;
@@ -16,10 +17,12 @@ use crate::ui::{effective_ctx, node_model, resolved_port};
 /// (engine compatibility is class-specific); otherwise it toggles, keeping ≥1.
 #[handler]
 pub fn toggle_device(app: &mut App, ctx: &EventContext) {
-    let Some(idx) = ctx.item_index() else { return };
+    let Some(node_ref) = ctx.item_ref::<LlmNode>() else {
+        return;
+    };
     let Some(key) = ctx.data("dev") else { return };
     let class = crate::snapshot::class_of_key(key);
-    if let Some(node) = app.nodes.get_mut(idx) {
+    if let Some(node) = node_ref.get_mut(&mut app.nodes) {
         if class != node.material {
             // Class switch: start a fresh device set + clear engine-specific config.
             node.material = class;
@@ -43,11 +46,11 @@ pub fn toggle_device(app: &mut App, ctx: &EventContext) {
 /// Set a node's engine from its item reference + `data-engine`.
 #[handler]
 pub fn set_engine(app: &mut App, ctx: &EventContext) {
-    let Some(idx) = ctx.item_index() else {
+    let Some(node_ref) = ctx.item_ref::<LlmNode>() else {
         return;
     };
     let engine = ctx.data("engine").and_then(EngineKind::from_tag);
-    if let (Some(node), Some(engine)) = (app.nodes.get_mut(idx), engine) {
+    if let (Some(node), Some(engine)) = (node_ref.get_mut(&mut app.nodes), engine) {
         // Switching engines invalidates the model (format differs) and the flag
         // rows (the catalog is per-engine), so reset them — but keep one empty
         // "new row" so the + Add affordance is always present.
@@ -62,9 +65,11 @@ pub fn set_engine(app: &mut App, ctx: &EventContext) {
 /// Update a node's transient "save as" profile-name field.
 #[handler]
 pub fn update_profile_name(app: &mut App, ctx: &EventContext) {
-    let Some(idx) = ctx.item_index() else { return };
+    let Some(node_ref) = ctx.item_ref::<LlmNode>() else {
+        return;
+    };
     let Some(text) = ctx.text() else { return };
-    if let Some(node) = app.nodes.get_mut(idx) {
+    if let Some(node) = node_ref.get_mut(&mut app.nodes) {
         node.profile_name = text.to_string();
     }
 }
@@ -73,8 +78,10 @@ pub fn update_profile_name(app: &mut App, ctx: &EventContext) {
 /// saved-profile list. Ignores a blank name.
 #[handler]
 pub fn save_node(app: &mut App, ctx: &EventContext) {
-    let Some(idx) = ctx.item_index() else { return };
-    let Some(node) = app.nodes.get(idx) else {
+    let Some(node_ref) = ctx.item_ref::<LlmNode>() else {
+        return;
+    };
+    let Some(node) = node_ref.get(&app.nodes) else {
         return;
     };
     let name = node.profile_name.trim();
@@ -105,9 +112,11 @@ pub fn load_profile(app: &mut App, ctx: &EventContext) {
 /// Update a node's model field from its item reference + input text.
 #[handler]
 pub fn update_model(app: &mut App, ctx: &EventContext) {
-    let Some(idx) = ctx.item_index() else { return };
+    let Some(node_ref) = ctx.item_ref::<LlmNode>() else {
+        return;
+    };
     let Some(text) = ctx.text() else { return };
-    if let Some(node) = app.nodes.get_mut(idx) {
+    if let Some(node) = node_ref.get_mut(&mut app.nodes) {
         node.model = text.to_string();
     }
 }
@@ -115,9 +124,11 @@ pub fn update_model(app: &mut App, ctx: &EventContext) {
 /// Update a node's context-length field from its item reference + input text.
 #[handler]
 pub fn update_ctx(app: &mut App, ctx: &EventContext) {
-    let Some(idx) = ctx.item_index() else { return };
+    let Some(node_ref) = ctx.item_ref::<LlmNode>() else {
+        return;
+    };
     let Some(text) = ctx.text() else { return };
-    if let Some(node) = app.nodes.get_mut(idx) {
+    if let Some(node) = node_ref.get_mut(&mut app.nodes) {
         node.ctx = text.to_string();
     }
 }
@@ -125,9 +136,11 @@ pub fn update_ctx(app: &mut App, ctx: &EventContext) {
 /// Update a node's configured-port field from its item reference + input text.
 #[handler]
 pub fn update_port(app: &mut App, ctx: &EventContext) {
-    let Some(idx) = ctx.item_index() else { return };
+    let Some(node_ref) = ctx.item_ref::<LlmNode>() else {
+        return;
+    };
     let Some(text) = ctx.text() else { return };
-    if let Some(node) = app.nodes.get_mut(idx) {
+    if let Some(node) = node_ref.get_mut(&mut app.nodes) {
         node.port_cfg = text.to_string();
     }
 }
@@ -135,9 +148,11 @@ pub fn update_port(app: &mut App, ctx: &EventContext) {
 /// Update a node's VRAM target percent from the slider (clamped 10–100).
 #[handler]
 pub fn update_vram_target(app: &mut App, ctx: &EventContext) {
-    let Some(idx) = ctx.item_index() else { return };
+    let Some(node_ref) = ctx.item_ref::<LlmNode>() else {
+        return;
+    };
     let Some(text) = ctx.text() else { return };
-    if let (Some(node), Ok(v)) = (app.nodes.get_mut(idx), text.trim().parse::<u8>()) {
+    if let (Some(node), Ok(v)) = (node_ref.get_mut(&mut app.nodes), text.trim().parse::<u8>()) {
         node.vram_target = v.clamp(10, 100);
     }
 }
@@ -145,8 +160,8 @@ pub fn update_vram_target(app: &mut App, ctx: &EventContext) {
 /// Toggle a node's autofit mode (context follows the VRAM target when on).
 #[handler]
 pub fn toggle_autofit(app: &mut App, ctx: &EventContext) {
-    if let Some(idx) = ctx.item_index()
-        && let Some(node) = app.nodes.get_mut(idx)
+    if let Some(node_ref) = ctx.item_ref::<LlmNode>()
+        && let Some(node) = node_ref.get_mut(&mut app.nodes)
     {
         node.autofit = !node.autofit;
     }
@@ -156,14 +171,16 @@ pub fn toggle_autofit(app: &mut App, ctx: &EventContext) {
 /// supervisor to spawn the engine process.
 #[handler]
 pub fn launch_node(app: &mut App, ctx: &EventContext) {
-    let Some(idx) = ctx.item_index() else { return };
+    let Some(node_ref) = ctx.item_ref::<LlmNode>() else {
+        return;
+    };
     // When autofit is on, resolve the fitted context first (needs model meta,
     // an immutable borrow) before taking the mutable node borrow.
-    let fitted = app.nodes.get(idx).filter(|n| n.autofit).map(|n| {
+    let fitted = node_ref.get(&app.nodes).filter(|n| n.autofit).map(|n| {
         let meta = node_model(n, &app.models).and_then(|m| m.meta.as_ref());
         effective_ctx(n, meta)
     });
-    let Some(node) = app.nodes.get_mut(idx) else {
+    let Some(node) = node_ref.get_mut(&mut app.nodes) else {
         return;
     };
     if node.engine.is_none() || node.model.is_empty() {
