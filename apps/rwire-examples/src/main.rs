@@ -2,7 +2,7 @@
 //!
 //! Gallery website showcasing all rwire example projects.
 
-use rwire::capsule_gen::{CapsuleConfig, FontFace};
+use rwire::capsule_gen::CapsuleConfig;
 use rwire::style_tokens::St;
 use rwire::theme::Theme;
 use rwire::{el, handler, renderer, theme, At, Av, El, ElementBuilder, Server, State};
@@ -232,7 +232,9 @@ struct GalleryState {
 
 #[theme]
 fn site_theme() -> Theme {
-    Theme::default().palette(palettes::nord())
+    Theme::default()
+        .palette(palettes::nord())
+        .fonts(site_chrome::fonts())
 }
 
 #[tokio::main]
@@ -249,8 +251,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     println!("Open http://127.0.0.1:9003 in your browser");
     println!();
 
-    let capsule_config = CapsuleConfig::new()
-        .font(FontFace::google("Quicksand", &[300, 400, 600, 700]))
+    let capsule_config = site_chrome::wordmark_font_face(CapsuleConfig::new())
         .title("rwire examples")
         .lang("en")
         .description(
@@ -259,6 +260,11 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     Server::bind(&config.bind_addr)?
         .root(root)
+        .asset(
+            site_chrome::WORDMARK_FONT_PATH,
+            "font/woff2",
+            site_chrome::WORDMARK_FONT,
+        )
         .capsule_config(capsule_config)
         .theme(site_theme())
         .run()

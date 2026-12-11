@@ -347,7 +347,7 @@ impl Density {
     }
 }
 
-/// The theme's three font stacks, each a CSS `font-family` list. A stack left
+/// The theme's four font stacks, each a CSS `font-family` list. A stack left
 /// `None` keeps the style's (or the browser's) default.
 ///
 /// | Stack | Variable | Read by |
@@ -355,6 +355,7 @@ impl Density {
 /// | `ui` | `--Qft` | `body`: the whole interface |
 /// | `read` | `--Qfr` | `St::FontRead`: long-form reading (a reply, an article) |
 /// | `mono` | `--Qm` | `St::FontMono`, code |
+/// | `display` | `--Qfd` | `St::FontDisplay`: a wordmark, titles |
 ///
 /// ```ignore
 /// Theme::new().fonts(
@@ -375,6 +376,8 @@ pub struct Fonts {
     pub read: Option<String>,
     /// The monospace face (`--Qm`, [`St::FontMono`](crate::St::FontMono)).
     pub mono: Option<String>,
+    /// The display face (`--Qfd`, [`St::FontDisplay`](crate::St::FontDisplay)).
+    pub display: Option<String>,
 }
 
 impl Fonts {
@@ -401,10 +404,22 @@ impl Fonts {
         self
     }
 
-    /// `--Qft` / `--Qfr` / `--Qm` for the stacks set. A stack's own `;`, `{`
-    /// or `}` would end the declaration: they are dropped.
+    /// The display stack (`--Qfd`): unset, [`St::FontDisplay`](crate::St::FontDisplay)
+    /// inherits the surrounding face.
+    pub fn display(mut self, stack: impl Into<String>) -> Self {
+        self.display = Some(stack.into());
+        self
+    }
+
+    /// `--Qft` / `--Qfr` / `--Qm` / `--Qfd` for the stacks set. A stack's own
+    /// `;`, `{` or `}` would end the declaration: they are dropped.
     fn css(&self, css: &mut String) {
-        for (var, stack) in [("Qft", &self.ui), ("Qfr", &self.read), ("Qm", &self.mono)] {
+        for (var, stack) in [
+            ("Qft", &self.ui),
+            ("Qfr", &self.read),
+            ("Qm", &self.mono),
+            ("Qfd", &self.display),
+        ] {
             if let Some(stack) = stack {
                 let clean: String = stack
                     .chars()
@@ -457,7 +472,7 @@ impl Theme {
         }
     }
 
-    /// Set the interface, reading and monospace font stacks (see [`Fonts`]).
+    /// Set the interface, reading, monospace and display font stacks (see [`Fonts`]).
     /// They win over a style's own (`flat`'s monospace UI, for one).
     pub fn fonts(mut self, fonts: Fonts) -> Self {
         self.fonts = fonts;
@@ -1816,12 +1831,14 @@ mod tests {
     }
 
     #[test]
-    fn fonts_feed_the_ui_read_and_mono_variables() {
+    fn fonts_feed_the_ui_read_mono_and_display_variables() {
         let fonts = Fonts::new()
             .ui("Inter, system-ui, sans-serif")
             .read("'Source Serif 4', Georgia, serif")
-            .mono("'JetBrains Mono', ui-monospace, monospace");
+            .mono("'JetBrains Mono', ui-monospace, monospace")
+            .display("Quicksand, sans-serif");
         let css = generate_theme_css(&Theme::new().fonts(fonts.clone()));
+        assert!(css.contains("--Qfd:Quicksand, sans-serif;"), "{css}");
         assert!(css.contains("--Qft:Inter, system-ui, sans-serif;"), "{css}");
         assert!(
             css.contains("--Qfr:'Source Serif 4', Georgia, serif;"),

@@ -2,7 +2,7 @@
 //!
 //! Auto-generated component documentation site driven by the component catalog.
 
-use rwire::capsule_gen::{CapsuleConfig, FontFace};
+use rwire::capsule_gen::CapsuleConfig;
 use rwire::icons::{icon, Icon};
 use rwire::router::Link;
 use rwire::style_tokens::St;
@@ -81,7 +81,9 @@ struct DesignSystemState {
 #[theme]
 fn app_theme() -> Theme {
     // The same theme as the other sites; the "Preview theme" panel switches it.
-    Theme::default().palette(palettes::nord())
+    Theme::default()
+        .palette(palettes::nord())
+        .fonts(site_chrome::fonts())
 }
 
 #[tokio::main]
@@ -115,14 +117,18 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     // freezing the page. Element/event maps ship whole and St-token CSS is delivered
     // lazily over the wire, so component-page demos need no startup tree-shaking.)
     let capsule_config =
-        CapsuleConfig::new()
-        .font(FontFace::google("Quicksand", &[300, 400, 600, 700]))
+        site_chrome::wordmark_font_face(CapsuleConfig::new())
         .title("rwire design system")
         .lang("en")
         .description("The rwire component catalogue: live components and guides, with their variants, props and theme support.");
 
     Server::bind(&config.bind_addr)?
         .root(root)
+        .asset(
+            site_chrome::WORDMARK_FONT_PATH,
+            "font/woff2",
+            site_chrome::WORDMARK_FONT,
+        )
         .on_route(on_route_change_spec())
         .capsule_config(capsule_config)
         .theme(app_theme())

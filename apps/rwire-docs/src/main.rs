@@ -3,7 +3,7 @@
 //! The official rwire documentation site.
 //! Built with rwire itself, demonstrating the framework's capabilities.
 
-use rwire::capsule_gen::{CapsuleConfig, FontFace};
+use rwire::capsule_gen::CapsuleConfig;
 use rwire::icons::{icon, Icon};
 use rwire::router::Link;
 use rwire::style_tokens::St;
@@ -82,7 +82,9 @@ fn examples_url() -> &'static str {
 
 #[theme]
 fn site_theme() -> Theme {
-    Theme::default().palette(palettes::nord())
+    Theme::default()
+        .palette(palettes::nord())
+        .fonts(site_chrome::fonts())
 }
 
 #[tokio::main]
@@ -107,14 +109,18 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     // a router would route navigation through the outlet swap instead, which this
     // app has no outlet for, freezing the page.)
     let capsule_config =
-        CapsuleConfig::new()
-        .font(FontFace::google("Quicksand", &[300, 400, 600, 700]))
+        site_chrome::wordmark_font_face(CapsuleConfig::new())
         .title("rwire docs")
         .lang("en")
         .description("Documentation for rwire: getting started, state, handlers and renderers, components, theming, and the binary protocol.");
 
     Server::bind(&config.bind_addr)?
         .root(root)
+        .asset(
+            site_chrome::WORDMARK_FONT_PATH,
+            "font/woff2",
+            site_chrome::WORDMARK_FONT,
+        )
         .on_route(on_route_change_spec())
         .capsule_config(capsule_config)
         .theme(site_theme())

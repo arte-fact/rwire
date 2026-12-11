@@ -30,14 +30,9 @@ const BUDGET: &[(&str, &str, usize)] = &[
     ("apps/llama-modnitor/src/ui/mod.rs", "style_new", 7),
     // Not CSS: `GpuCard::class()` (the material class of a GPU card).
     ("apps/llama-modnitor/src/ui/mod.rs", "class", 1),
-    // The four sites' constant inline styles (#80); the logo font is now set once,
-    // in the shared header and footer.
+    // The four sites' constant inline styles (#80).
     ("apps/rwire-design-system/src/main.rs", "attr_style", 7),
     ("apps/rwire-docs/src/main.rs", "attr_style", 2),
-    ("apps/rwire-website/src/main.rs", "attr_style", 1),
-    // The wordmark's font, set once for the header and footer and once for the
-    // home pages' title (#80, P11: the theme's display face replaces both).
-    ("apps/site-chrome/src/lib.rs", "attr_style", 2),
     ("apps/rwire-website/src/main.rs", "style", 1),
     ("apps/rwire-website/src/main.rs", "style_new", 1),
 ];

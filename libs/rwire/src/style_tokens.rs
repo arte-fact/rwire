@@ -1310,6 +1310,8 @@ define_token_enum! {
         /// mode). After `BorderField` in code order, so it wins over it (`BorderRed8` comes
         /// before both border tokens fields use).
         BorderFieldInvalid = 0x40A => "border-color:var(--qb)",
+        /// A light weight, for a display face set large (a wordmark).
+        FontLight = 0x40B => "font-weight:300",
     }
 }
 

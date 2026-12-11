@@ -3,7 +3,7 @@
 //! The official rwire marketing landing page.
 //! Built with rwire itself, demonstrating the framework's capabilities.
 
-use rwire::capsule_gen::{CapsuleConfig, FontFace};
+use rwire::capsule_gen::CapsuleConfig;
 use rwire::icons::{icon, Icon};
 use rwire::style_tokens::St;
 use rwire::theme::Theme;
@@ -60,7 +60,9 @@ fn examples_url() -> &'static str {
 
 #[theme]
 fn site_theme() -> Theme {
-    Theme::default().palette(palettes::nord())
+    Theme::default()
+        .palette(palettes::nord())
+        .fonts(site_chrome::fonts())
 }
 
 #[tokio::main]
@@ -79,14 +81,18 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     println!();
 
     let capsule_config =
-        CapsuleConfig::new()
-        .font(FontFace::google("Quicksand", &[300, 400, 600, 700]))
+        site_chrome::wordmark_font_face(CapsuleConfig::new())
         .title("rwire: server-side UI for Rust over a binary protocol")
         .lang("en")
         .description("rwire is a Rust UI framework: the server owns the state and renders the DOM over a compact binary WebSocket protocol, with a small runtime in the browser.");
 
     Server::bind(&config.bind_addr)?
         .root(root)
+        .asset(
+            site_chrome::WORDMARK_FONT_PATH,
+            "font/woff2",
+            site_chrome::WORDMARK_FONT,
+        )
         .capsule_config(capsule_config)
         .theme(site_theme())
         .run()
@@ -173,10 +179,7 @@ fn section_hero() -> ElementBuilder {
         .append([
             // Title
             el(El::H1)
-                .attr(
-                    "style",
-                    "font-family:'Quicksand',sans-serif;font-weight:300;letter-spacing:0.02em",
-                )
+                .st([St::FontDisplay, St::FontLight, St::TrackingWide])
                 .st([St::Text3xl, St::LeadingTight, St::TextHigh, St::MbMd])
                 .md([St::Text5xl])
                 .text("rwire"),
