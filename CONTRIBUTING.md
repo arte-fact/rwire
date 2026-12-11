@@ -17,6 +17,12 @@ crates): the wire round-trip harness runs the real browser runtime against
 Rust-encoded fixtures, and skips silently when Node is absent — so install it,
 or you are not running the whole suite.
 
+## Running the sites with Docker
+
+`docker-compose.local.yml` and `docker-compose.production.yml` run the website, docs,
+design-system and examples apps. They read `.env.local` and `.env.production`, which are
+not tracked: copy `.env.example` to the one you need and fill it in on that machine.
+
 ## The JS runtime
 
 The browser runtime is TypeScript at `runtime/` and is embedded into the

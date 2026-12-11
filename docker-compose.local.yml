@@ -1,3 +1,4 @@
+# Reads .env.local, which is not tracked: create it on the host from .env.example.
 services:
   rwire-website:
     build:

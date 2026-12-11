@@ -1,3 +1,4 @@
+# Reads .env.production, which is not tracked: create it on the host from .env.example.
 services:
   traefik:
     image: traefik:v3.2

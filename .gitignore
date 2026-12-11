@@ -1,7 +1,9 @@
 /target
 
-# Local env file (the checked-in template is .env.local)
+# Env files live on the host, never in the repo (template: .env.example)
 /.env
+/.env.local
+/.env.production
 
 # SQLite database files
 *.db
