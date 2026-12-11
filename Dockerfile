@@ -20,7 +20,7 @@ RUN --mount=type=cache,target=/usr/local/cargo/registry \
 FROM debian:bookworm-slim
 # Lets deploy.sh prune this image's dangling predecessors, and nothing else.
 LABEL rwire.sites=1
-# curl: the container health check calls /ready.
+# curl: the container health check (/health) and the deploy gate (/ready).
 RUN apt-get update \
     && apt-get install -y --no-install-recommends ca-certificates curl \
     && rm -rf /var/lib/apt/lists/*

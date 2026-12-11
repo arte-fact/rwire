@@ -73,4 +73,4 @@ docker image ls "$image" --filter "before=$image:$IMAGE_TAG" --format '{{.Tag}}'
     done
 # An image that lost its last tag (an earlier `previous`, retagged above) is
 # now dangling: remove those, and only those of this deployment.
-docker image prune -f --filter label=rwire.sites=1 >/dev/null
+docker image prune -f --filter label=rwire.sites=1 >/dev/null || true
