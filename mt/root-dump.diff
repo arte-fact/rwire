@@ -1,0 +1,192 @@
+90c90
+< default/soft/light --j=oklch(0.55 0 0)
+---
+> default/soft/light --j=#707070
+217c217
+< default/soft/dark --j=oklch(0.87 0 0)
+---
+> default/soft/dark --j=#dfdfdf
+345c345
+< default/flat/light --j=oklch(0.55 0 0)
+---
+> default/flat/light --j=#707070
+473c473
+< default/flat/dark --j=oklch(0.87 0 0)
+---
+> default/flat/dark --j=#dfdfdf
+601c601
+< default/solid/light --j=oklch(0.55 0 0)
+---
+> default/solid/light --j=#707070
+857c857
+< default/brutalist/light --j=oklch(0.55 0 0)
+---
+> default/brutalist/light --j=#707070
+1113c1113
+< default/minimal/light --j=oklch(0.55 0 0)
+---
+> default/minimal/light --j=#707070
+1369c1369
+< default/glass/light --j=oklch(0.55 0 0)
+---
+> default/glass/light --j=#707070
+1625c1625
+< default/neon/light --j=oklch(0.55 0 0)
+---
+> default/neon/light --j=#707070
+1883c1883
+< default/cloth/light --j=oklch(0.55 0 0)
+---
+> default/cloth/light --j=#707070
+2013c2013
+< default/cloth/dark --j=oklch(0.87 0 0)
+---
+> default/cloth/dark --j=#dfdfdf
+2146c2146
+< default/studio/light --j=oklch(0.70 0 0)
+---
+> default/studio/light --j=#6a6a6a
+2279c2279
+< default/studio/dark --j=oklch(0.94 0 0)
+---
+> default/studio/dark --j=#f6f6f6
+6778c6778
+< catppuccin/studio/light --j=#6C6F85
+---
+> catppuccin/studio/light --j=#5f6276
+9354c9354
+< solarized/soft/light --j=#586E75
+---
+> solarized/soft/light --j=#576c73
+9481c9481
+< solarized/soft/dark --j=#B8B09A
+---
+> solarized/soft/dark --j=#d2cec2
+9609c9609
+< solarized/flat/light --j=#586E75
+---
+> solarized/flat/light --j=#576c73
+9737c9737
+< solarized/flat/dark --j=#B8B09A
+---
+> solarized/flat/dark --j=#d2cec2
+9865c9865
+< solarized/solid/light --j=#586E75
+---
+> solarized/solid/light --j=#576c73
+10121c10121
+< solarized/brutalist/light --j=#586E75
+---
+> solarized/brutalist/light --j=#576c73
+10377c10377
+< solarized/minimal/light --j=#586E75
+---
+> solarized/minimal/light --j=#576c73
+10633c10633
+< solarized/glass/light --j=#586E75
+---
+> solarized/glass/light --j=#576c73
+10889c10889
+< solarized/neon/light --j=#586E75
+---
+> solarized/neon/light --j=#576c73
+11147c11147
+< solarized/cloth/light --j=#586E75
+---
+> solarized/cloth/light --j=#576c73
+11277c11277
+< solarized/cloth/dark --j=#B8B09A
+---
+> solarized/cloth/dark --j=#d2cec2
+11410c11410
+< solarized/studio/light --j=#657B83
+---
+> solarized/studio/light --j=#4e6066
+11543c11543
+< solarized/studio/dark --j=#DDD6C1
+---
+> solarized/studio/dark --j=#eeebe2
+11797c11797
+< gruvbox/soft/dark --j=#A89984
+---
+> gruvbox/soft/dark --j=#aea08e
+12053c12053
+< gruvbox/flat/dark --j=#A89984
+---
+> gruvbox/flat/dark --j=#aea08e
+13593c13593
+< gruvbox/cloth/dark --j=#A89984
+---
+> gruvbox/cloth/dark --j=#aea08e
+13726c13726
+< gruvbox/studio/light --j=#665C54
+---
+> gruvbox/studio/light --j=#5a514a
+14113c14113
+< tokyo_night/soft/dark --j=#787C99
+---
+> tokyo_night/soft/dark --j=#979aae
+14369c14369
+< tokyo_night/flat/dark --j=#787C99
+---
+> tokyo_night/flat/dark --j=#979aae
+14625c14625
+< tokyo_night/solid/dark --j=#787C99
+---
+> tokyo_night/solid/dark --j=#8c8fa6
+14881c14881
+< tokyo_night/brutalist/dark --j=#787C99
+---
+> tokyo_night/brutalist/dark --j=#8c8fa6
+15137c15137
+< tokyo_night/minimal/dark --j=#787C99
+---
+> tokyo_night/minimal/dark --j=#8c8fa6
+15393c15393
+< tokyo_night/glass/dark --j=#787C99
+---
+> tokyo_night/glass/dark --j=#8c8fa6
+15649c15649
+< tokyo_night/neon/dark --j=#787C99
+---
+> tokyo_night/neon/dark --j=#8c8fa6
+15909c15909
+< tokyo_night/cloth/dark --j=#787C99
+---
+> tokyo_night/cloth/dark --j=#979aae
+16429c16429
+< rose_pine/soft/dark --j=#908CAA
+---
+> rose_pine/soft/dark --j=#928eab
+16685c16685
+< rose_pine/flat/dark --j=#908CAA
+---
+> rose_pine/flat/dark --j=#928eab
+18225c18225
+< rose_pine/cloth/dark --j=#908CAA
+---
+> rose_pine/cloth/dark --j=#928eab
+18745c18745
+< one_dark/soft/dark --j=#979DA6
+---
+> one_dark/soft/dark --j=#a0a5ad
+19001c19001
+< one_dark/flat/dark --j=#979DA6
+---
+> one_dark/flat/dark --j=#a0a5ad
+20541c20541
+< one_dark/cloth/dark --j=#979DA6
+---
+> one_dark/cloth/dark --j=#a0a5ad
+23377c23377
+< cloth/soft/dark --j=#7d8797
+---
+> cloth/soft/dark --j=#848d9c
+23633c23633
+< cloth/flat/dark --j=#7d8797
+---
+> cloth/flat/dark --j=#848d9c
+25173c25173
+< cloth/cloth/dark --j=#7d8797
+---
+> cloth/cloth/dark --j=#848d9c
