@@ -66,9 +66,6 @@ pub struct ServerConfig {
     /// Default: 60 seconds (ping after 30 s of silence).
     pub idle_timeout: Duration,
 
-    /// Maximum memory per connection state in bytes. Default: 1MB
-    pub state_memory_limit: usize,
-
     /// Extra origins allowed to open WebSocket connections, as full origin
     /// strings (e.g. `https://app.example.com`). Same-origin requests (the
     /// `Origin` header's host matching the request `Host`) are always allowed,
@@ -104,7 +101,6 @@ impl Default for ServerConfig {
             max_connections: 10_000,
             max_connections_per_ip: 100,
             idle_timeout: Duration::from_secs(60),
-            state_memory_limit: 1024 * 1024, // 1MB
             allowed_origins: Vec::new(),
             secure_cookies: false,
             proxy: None,
@@ -153,12 +149,6 @@ impl ServerConfig {
         self
     }
 
-    /// Set the maximum memory per connection state.
-    pub fn state_memory_limit(mut self, limit: usize) -> Self {
-        self.state_memory_limit = limit;
-        self
-    }
-
     /// Force the `Secure` attribute on the session and login cookies even without
     /// an `X-Forwarded-Proto: https` header (which is otherwise auto-detected).
     pub fn secure_cookies(mut self, secure: bool) -> Self {
@@ -184,7 +174,6 @@ mod tests {
         assert_eq!(config.max_connections, 10_000);
         assert_eq!(config.max_connections_per_ip, 100);
         assert_eq!(config.idle_timeout, Duration::from_secs(60));
-        assert_eq!(config.state_memory_limit, 1024 * 1024);
     }
 
     #[test]
@@ -192,12 +181,10 @@ mod tests {
         let config = ServerConfig::new()
             .max_connections(5000)
             .max_connections_per_ip(50)
-            .idle_timeout(Duration::from_secs(120))
-            .state_memory_limit(512 * 1024);
+            .idle_timeout(Duration::from_secs(120));
 
         assert_eq!(config.max_connections, 5000);
         assert_eq!(config.max_connections_per_ip, 50);
         assert_eq!(config.idle_timeout, Duration::from_secs(120));
-        assert_eq!(config.state_memory_limit, 512 * 1024);
     }
 }
