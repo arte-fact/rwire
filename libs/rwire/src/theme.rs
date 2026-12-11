@@ -943,6 +943,7 @@ fn root_block(theme: &Theme, is_dark: bool) -> String {
     readable_on_fill(&mut css, &rp, ["G", "F", "H"]);
     readable_on_fill(&mut css, &rp, ["m", "n9", "n10"]);
     muted_text(&mut css, is_dark);
+    ink_order(&mut css, is_dark);
     focus_ring(&mut css, is_dark);
     field_border(&mut css, &rp, is_dark);
     field_invalid_border(&mut css, is_dark);
@@ -1474,6 +1475,48 @@ fn muted_text(css: &mut String, is_dark: bool) {
     let readable = nearest_readable(&given, toward, &grounds);
     if readable != given {
         css_var(css, "j", &readable);
+    }
+}
+
+/// How much stronger each ink reads than the one below it, as a ratio of their
+/// contrasts on the app ground: faint (`--j2`) < muted (`--j`) < default (`--k`).
+pub const INK_STEP: f64 = 1.1;
+
+/// Keeps the three text inks in order once each reads on its own (#107): the
+/// faint ink (`--j2`) reads quieter than the muted one (`--j`), which reads
+/// quieter than the default text (`--k`), each by [`INK_STEP`] on the app
+/// ground. Faint that is too strong drops to the palest color that still reads
+/// on every plain ground; muted and default only ever get stronger. Called after
+/// [`muted_text`] and the faint ink.
+fn ink_order(css: &mut String, is_dark: bool) {
+    use crate::tokens::palette::css_color_to_hex as hex;
+    let color = |css: &str, name| declared_color(css, name).map(|c| hex(&c));
+    let (Some(app), Some(mut muted), Some(mut faint)) =
+        (color(css, "a"), color(css, "j"), color(css, "j2"))
+    else {
+        return;
+    };
+    let grounds: Vec<String> = ["a", "b", "r", "t"]
+        .iter()
+        .filter_map(|n| color(css, n))
+        .collect();
+    let toward = if is_dark { "#ffffff" } else { "#000000" };
+    let on_app = |c: &str| contrast_ratio(c, &app);
+    if on_app(&faint) * INK_STEP > on_app(&muted) {
+        faint = nearest_readable(&app, toward, &grounds);
+        css_var(css, "j2", &faint);
+    }
+    let floor = on_app(&faint) * INK_STEP;
+    if on_app(&muted) < floor {
+        muted = nearest_reaching(&muted, toward, std::slice::from_ref(&app), floor);
+        css_var(css, "j", &muted);
+    }
+    if let Some(text) = color(css, "k") {
+        let floor = on_app(&muted) * INK_STEP;
+        if on_app(&text) < floor {
+            let text = nearest_reaching(&text, toward, std::slice::from_ref(&app), floor);
+            css_var(css, "k", &text);
+        }
     }
 }
 
