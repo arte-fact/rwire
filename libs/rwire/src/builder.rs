@@ -1442,6 +1442,31 @@ impl ElementBuilder {
         self.attr("id", id)
     }
 
+    /// Whether the attribute `key` is set on this element, typed or raw (a
+    /// wrapper that adds an attribute only when the caller has not).
+    pub fn has_attr(&self, key: At) -> bool {
+        self.typed_attrs.iter().any(|ta| match ta {
+            TypedAttr::Enum(k, _) | TypedAttr::Bool(k) | TypedAttr::KeySym(k, _) => *k == key,
+        }) || self.attrs.iter().any(|(k, _)| k == key.name())
+    }
+
+    /// The value of the string attribute `key`, if set (typed via `at_str`, or
+    /// raw under the same name).
+    pub fn attr_value(&self, key: At) -> Option<&str> {
+        self.typed_attrs
+            .iter()
+            .find_map(|ta| match ta {
+                TypedAttr::KeySym(k, v) if *k == key => Some(v.as_str()),
+                _ => None,
+            })
+            .or_else(|| {
+                self.attrs
+                    .iter()
+                    .find(|(k, _)| k == key.name())
+                    .map(|(_, v)| v.as_str())
+            })
+    }
+
     /// The element's `id` attribute, if one was set (raw or via `At::Id`).
     pub fn element_id(&self) -> Option<&str> {
         self.typed_attrs
@@ -2630,6 +2655,11 @@ impl ElementBuilder {
     /// Get the events.
     pub fn events(&self) -> &[(Ev, HandlerSpec)] {
         &self.events
+    }
+
+    /// The lazy runtime extensions this element hints (see [`Self::ext`]).
+    pub fn extensions(&self) -> &[&'static str] {
+        &self.exts
     }
 
     /// Get the style utility tokens.

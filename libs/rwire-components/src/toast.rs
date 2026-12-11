@@ -135,9 +135,13 @@ impl Toast {
 
     /// Build the toast into an ElementBuilder.
     pub fn build(self) -> ElementBuilder {
-        let mut toast = el(El::Div)
-            .st(self.compute_tokens())
-            .at(At::Role, Av::RoleAlert);
+        // Information and success are announced politely; a warning or an
+        // error interrupts (assertive).
+        let role = match self.intent {
+            ToastIntent::Info | ToastIntent::Success => Av::RoleStatus,
+            ToastIntent::Warning | ToastIntent::Error => Av::RoleAlert,
+        };
+        let mut toast = el(El::Div).st(self.compute_tokens()).at(At::Role, role);
 
         if let Some(ref extra) = self.extra_class {
             toast = toast.class(extra.as_ref());

@@ -112,13 +112,13 @@ Tabs::new()
     .build()
 ```
 
-Tab buttons use `role="tab"` and panels use `role="tabpanel"`. The active tab shows an accent-colored bottom border. Connect `.active()` to server state. The tab buttons bind no event yet ([#85](https://github.com/arte-fact/rwire/issues/85)), so switching tabs needs controls of your own that set that state.
+Tab buttons use `role="tab"` and panels use `role="tabpanel"`. The active tab shows an accent-colored bottom border. Connect `.active()` to server state and `.on_select(spec)` to a handler: each tab sends its 0-based index, read with `ctx.item_index()`. Left/Right, Home and End move between tabs from the keyboard.
 
 ---
 
 ## Pagination
 
-Page navigation with Previous/Next buttons and page numbers. It is display-only today: the buttons bind no event and `max_visible` is not applied yet ([#85](https://github.com/arte-fact/rwire/issues/85)).
+Page navigation with Previous/Next buttons and page numbers. `.on_page(spec)` makes every button send its 1-based page, read with `ctx.item_index()`.
 
 ```rust
 use rwire_components::Pagination;
@@ -127,7 +127,8 @@ Pagination::new()
     .current_page(3)
     .total_pages(10)
     .max_visible(5)
+    .on_page(go_to_page_spec())
     .build()
 ```
 
-The component auto-generates page buttons with ellipsis for large ranges. The current page shows an accent background with `aria-current="page"`. Previous and Next buttons are automatically disabled at the boundaries. Pages are 1-indexed.
+The component shows at most `max_visible` page buttons (the first, the last and a window around the current page), with an ellipsis for the pages left out. The current page shows an accent background with `aria-current="page"`. Previous and Next buttons are automatically disabled at the boundaries. Pages are 1-indexed.

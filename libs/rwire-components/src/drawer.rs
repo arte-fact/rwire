@@ -188,28 +188,31 @@ impl Drawer {
 
             if let Some(handler) = self.on_close.clone() {
                 use rwire::icons::{icon, Icon};
-                header_children.push(
-                    el(El::Button)
-                        .st([
-                            St::DisplayFlex,
-                            St::ItemsCenter,
-                            St::JustifyCenter,
-                            St::BgTransparent,
-                            St::BorderNone,
-                            St::RoundedSm,
-                            St::TextMuted,
-                            St::CursorPointer,
-                            St::TransitionColors,
-                            St::W2rem,
-                            St::H2rem,
-                            St::P0,
-                        ])
-                        .hover([St::BgHover])
-                        .at(At::Type, Av::Button)
-                        .at_str(At::AriaLabel, "Close drawer")
-                        .on(Ev::Click, handler)
-                        .append([icon(Icon::Close)]),
-                );
+                let mut close = el(El::Button)
+                    .st([
+                        St::DisplayFlex,
+                        St::ItemsCenter,
+                        St::JustifyCenter,
+                        St::BgTransparent,
+                        St::BorderNone,
+                        St::RoundedSm,
+                        St::TextMuted,
+                        St::CursorPointer,
+                        St::TransitionColors,
+                        St::W2rem,
+                        St::H2rem,
+                        St::P0,
+                    ])
+                    .hover([St::BgHover])
+                    .at(At::Type, Av::Button)
+                    .at_str(At::AriaLabel, "Close drawer")
+                    .on(Ev::Click, handler)
+                    .append([icon(Icon::Close)]);
+                if self.open {
+                    // Escape clicks it (the runtime's [data-kbd] hook), only while open.
+                    close = close.data("kbd", "escape");
+                }
+                header_children.push(close);
             }
 
             panel_children.push(
@@ -252,6 +255,11 @@ impl Drawer {
         if let Some(ref extra) = self.extra_class {
             panel = panel.class(extra.as_ref());
         }
+        if self.open {
+            // The a11y extension moves focus in, keeps Tab inside, and gives it
+            // back to the opener when this goes away.
+            panel = panel.data("trap", "");
+        }
 
         // Backdrop — always present, visibility toggled
         let mut backdrop = el(El::Div).st([
@@ -270,8 +278,13 @@ impl Drawer {
             backdrop = backdrop.on(Ev::Click, handler);
         }
 
-        // Wrapper
-        el(El::Div).append([backdrop, panel])
+        // Wrapper. Closed, it stays in the DOM for the slide: out of the tree and
+        // the tab order.
+        let mut wrapper = el(El::Div).ext("a11y");
+        if !self.open {
+            wrapper = wrapper.bool_attr(At::Inert).at(At::AriaHidden, Av::True);
+        }
+        wrapper.append([backdrop, panel])
     }
 }
 

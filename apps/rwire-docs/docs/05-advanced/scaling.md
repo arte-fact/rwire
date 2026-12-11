@@ -28,6 +28,7 @@ Guard rails, all on by default:
 |---|---|---|
 | Total connections | 10,000 | `ServerConfig::max_connections` |
 | Connections per IP | 100 | `ServerConfig::max_connections_per_ip` |
+| Unresponsive peer | closed after 60 s (Ping after 30 s of silence) | `ServerConfig::idle_timeout` |
 | Inbound events per connection | 100/s (100 burst) | token bucket, built in |
 | Inbound WS frame and message | 256 KB each; 64 KB per decoded event payload | built in |
 | Disconnected-session cache | 10,000 sessions, 24 h TTL | built in |
@@ -35,9 +36,10 @@ Guard rails, all on by default:
 Over-limit connections get a `503` before the upgrade; `/health` and `/ready`
 answer even at capacity, so probes and load balancers see the truth.
 
-`ServerConfig::idle_timeout` and `ServerConfig::state_memory_limit` exist but are not
-enforced yet ([#89](https://github.com/arte-fact/rwire/issues/89)): there is no idle
-disconnect and no per-connection state ceiling.
+`idle_timeout` detects dead peers (a laptop asleep, a dropped network), not idle users:
+browsers answer the Ping on their own, so an open tab stays connected however long its
+user is away. Memory held by application state is the application's to bound; rwire
+bounds only what it owns per connection (symbol table, event rate, the session cache).
 
 ## Reconnects and deploys
 

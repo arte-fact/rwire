@@ -64,6 +64,6 @@ Modal::new()
 
 - Renders with backdrop overlay and centered dialog
 - Close button in header and backdrop click trigger `on_close`
-- Modal visibility is server-controlled via the `open` flag; a closed modal stays in the DOM, faded out (opacity 0, no pointer events)
-- The dialog carries `role="dialog"` and `aria-modal="true"`; there is no Escape handling and no focus trap yet ([#86](https://github.com/arte-fact/rwire/issues/86))
+- Modal visibility is server-controlled via the `open` flag; a closed modal stays in the DOM, faded out, `inert` and `aria-hidden`
+- The dialog carries `role="dialog"` and `aria-modal="true"`. While open, Escape closes it (it clicks the close button, so it needs `on_close`), focus moves into the dialog, Tab stays inside, and focus returns to the opener on close (the `a11y` runtime extension)
 - Use `on_close` handler to update server state

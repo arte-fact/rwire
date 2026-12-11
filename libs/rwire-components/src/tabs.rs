@@ -21,7 +21,7 @@
 
 use rwire::attr_tokens::{At, Av};
 use rwire::style_tokens::St;
-use rwire::{el, El, ElementBuilder};
+use rwire::{el, El, ElementBuilder, Ev, HandlerSpec, ItemRef};
 use std::borrow::Cow;
 
 /// A single tab with label and content.
@@ -46,6 +46,7 @@ impl Tab {
 pub struct Tabs {
     tabs: Vec<Tab>,
     active_index: usize,
+    on_select: Option<HandlerSpec>,
     extra_class: Option<Cow<'static, str>>,
 }
 
@@ -65,6 +66,14 @@ impl Tabs {
     /// Set the active tab index.
     pub fn active(mut self, index: usize) -> Self {
         self.active_index = index;
+        self
+    }
+
+    /// The handler a tab sends when chosen (click, or arrow keys in the tab
+    /// list): its 0-based index, read with `ctx.item_index()`. The app sets
+    /// `.active(..)` from it.
+    pub fn on_select(mut self, handler: HandlerSpec) -> Self {
+        self.on_select = Some(handler);
         self
     }
 
@@ -131,10 +140,22 @@ impl Tabs {
                 button = button.at(At::Tabindex, Av::MinusOne);
             }
 
+            if let Some(handler) = &self.on_select {
+                let mut index = Vec::new();
+                ItemRef::<()>::new(idx).encode(&mut index);
+                button = button
+                    .at(At::Type, Av::Button)
+                    .on(Ev::Click, handler.clone().with_param_bytes(index));
+            }
+
             tab_list = tab_list.append([button]);
         }
 
         container = container.append([tab_list]);
+        if self.on_select.is_some() {
+            // Arrow keys, Home and End move between the tabs (WAI-ARIA tabs).
+            container = container.ext("a11y");
+        }
 
         // All content panels — always rendered, visibility toggled
         for (idx, tab) in self.tabs.into_iter().enumerate() {

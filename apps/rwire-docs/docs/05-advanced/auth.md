@@ -25,7 +25,9 @@ Server::bind("0.0.0.0:9000")?
 
 With `auth` set, unauthenticated requests get a login form (a static
 pre-capsule page); a correct login sets an `HttpOnly; SameSite=Strict` token
-cookie (7-day TTL, CSPRNG, constant-time compared) and every request — including the
+cookie (7-day TTL, CSPRNG, constant-time compared; `Secure` when the request
+arrives over HTTPS, read from the proxy's `X-Forwarded-Proto: https`, or always with
+`ServerConfig::secure_cookies`) and every request — including the
 WebSocket upgrade — requires it. `GET /logout` clears it. For local tooling,
 `.dev_session("token")` pre-authorizes a fixed token.
 

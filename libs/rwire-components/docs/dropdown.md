@@ -46,7 +46,8 @@ DropdownItem::new("Save").on_click(save_handler_spec())  // with click handler
 
 - Trigger button toggles the menu open/closed
 - Menu visibility is server-controlled via the `open` flag
-- The menu is `role="menu"` with `role="menuitem"` buttons; a closed menu stays in the DOM, invisible
-- There is no arrow-key or Escape handling, and the trigger has no `aria-expanded` / `aria-haspopup` yet ([#86](https://github.com/arte-fact/rwire/issues/86))
+- The menu is `role="menu"` with `role="menuitem"` buttons; a closed menu stays in the DOM, `inert` and `aria-hidden`
+- The trigger carries `aria-haspopup="menu"` and `aria-expanded`
+- While open, the first item takes focus, Up/Down (wrapping), Home and End move between items, and Escape closes the menu (the `a11y` runtime extension)
 - Destructive items are visually marked in red
 - Dividers separate groups of related actions

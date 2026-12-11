@@ -57,5 +57,5 @@ Drawer::new()
 - Renders with backdrop overlay
 - The close button (`aria-label="Close drawer"`) renders only when `on_close` is set, and triggers it
 - Drawer visibility is server-controlled via the `open` flag; a closed drawer stays in the DOM, moved off-screen
-- The panel carries `role="dialog"` and `aria-modal="true"`, even when closed
-- There is no Escape handling and no focus trap yet ([#86](https://github.com/arte-fact/rwire/issues/86))
+- The panel carries `role="dialog"` and `aria-modal="true"`; a closed drawer is `inert` and `aria-hidden`
+- While open, Escape closes it (it clicks the close button), focus moves into the panel, Tab stays inside, and focus returns to the opener on close (the `a11y` runtime extension)

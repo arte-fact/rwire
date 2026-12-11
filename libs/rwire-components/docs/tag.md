@@ -44,4 +44,4 @@ Tag::new("Filter")
 
 ## Accessibility
 
-- Removable tags include a dismiss button showing "×". It has no `aria-label` yet, so a screen reader announces "×" ([#88](https://github.com/arte-fact/rwire/issues/88)), and Tag has no method to set one
+- Removable tags include a dismiss button showing "×", named `Remove <tag text>` (`aria-label`)

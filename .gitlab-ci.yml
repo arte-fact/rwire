@@ -33,10 +33,8 @@ default:
     - apps/rwire-docs/**/*
     - apps/rwire-design-system/**/*
     - apps/rwire-examples/**/*
-    - examples/counter/src/**/*
-    - examples/todolist/src/**/*
-    - examples/fine-grained/src/**/*
-    - examples/todo-combined/src/**/*
+    # The examples gallery embeds every example's main.rs (include_str!).
+    - examples/*/src/**/*
     - libs/**/*
     - runtime/**/*
     - Cargo.toml
@@ -107,10 +105,9 @@ sites-image:
 # push never cuts a switch or a rollback halfway. Re-run it by hand to recover
 # after a failed deploy.
 #
-# Manual for now: the mirror runs this file within minutes of a merge, and the
-# first deploy waits until the host names are settled and checked. It becomes
-# automatic in a follow-up PR, after the first validated deploy
-# (deploy/README.md).
+# Automatic since the first validated deploys (#79): each run deploys its own
+# commit's image. The mirror polls GitHub and jumps to the tip of `main`, so an
+# intermediate merge may get no pipeline of its own (deploy/README.md).
 sites:
   stage: deploy
   image: $DOCKER_CLI_IMAGE
@@ -120,11 +117,7 @@ sites:
   resource_group: rwire-sites
   rules:
     - if: $CI_PIPELINE_SOURCE == "web"
-      when: manual
-      allow_failure: true
     - changes: !reference [.site_paths, changes]
-      when: manual
-      allow_failure: true
   needs: [sites-image]
   variables:
     IMAGE_TAG: $CI_COMMIT_SHA
