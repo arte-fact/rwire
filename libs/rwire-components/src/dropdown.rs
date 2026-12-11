@@ -160,7 +160,9 @@ impl DropdownMenu {
     /// Always renders the full DOM structure. Menu visibility is toggled
     /// via opacity and pointer-events, enabling CSS transitions.
     pub fn build(self) -> ElementBuilder {
-        let mut container = el(El::Div).st([St::PositionRelative, St::DisplayInlineBlock]);
+        let mut container = el(El::Div)
+            .st([St::PositionRelative, St::DisplayInlineBlock])
+            .ext("a11y");
 
         if let Some(ref extra) = self.extra_class {
             container = container.class(extra.as_ref());
@@ -171,6 +173,15 @@ impl DropdownMenu {
             if let Some(handler) = self.on_toggle.clone() {
                 trigger = trigger.on(Ev::Click, handler);
             }
+            if !trigger.has_attr(At::AriaHaspopup) {
+                trigger = trigger.at_str(At::AriaHaspopup, "menu");
+            }
+            if !trigger.has_attr(At::AriaExpanded) {
+                trigger = trigger.at(
+                    At::AriaExpanded,
+                    if self.open { Av::True } else { Av::False },
+                );
+            }
             container = container.append([trigger]);
         }
 
@@ -178,7 +189,8 @@ impl DropdownMenu {
         if let Some(handler) = self.on_toggle.clone() {
             let mut backdrop = el(El::Div).st([St::PositionFixed, St::Inset0, St::Z40]);
             if self.open {
-                backdrop = backdrop.on(Ev::Click, handler);
+                // Escape clicks it, like a click outside (the runtime's [data-kbd] hook).
+                backdrop = backdrop.on(Ev::Click, handler).data("kbd", "escape");
             } else {
                 backdrop = backdrop.st([St::PointerEventsNone]);
             }
@@ -197,6 +209,12 @@ impl DropdownMenu {
             .st(menu_tokens)
             .attr("style", "top:100%;margin-top:4px;min-width:160px")
             .at(At::Role, Av::RoleMenu);
+        menu = if self.open {
+            // The a11y extension focuses the first item; Up/Down move between items.
+            menu.data("focus-first", "")
+        } else {
+            menu.bool_attr(At::Inert).at(At::AriaHidden, Av::True)
+        };
 
         for item in &self.items {
             if item.divider_before {

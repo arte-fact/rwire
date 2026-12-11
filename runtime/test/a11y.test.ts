@@ -4,7 +4,7 @@
 import { test, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import { makeDom, type MockDoc, type MockEl } from "./dom.ts";
-import { i as installA11y } from "../src/ext/a11y.ts";
+import { i as installA11y, sync } from "../src/ext/a11y.ts";
 
 let doc: MockDoc;
 
@@ -70,4 +70,82 @@ test("a second install handles each key once", () => {
   const { tabs, clicked } = tablist(3);
   press(tabs[0], "ArrowRight");
   assert.deepEqual(clicked, [1]);
+});
+
+/** A dialog with `data-trap` holding three buttons, after an opener button. */
+function dialog(): { opener: MockEl; box: MockEl; items: MockEl[] } {
+  const opener = doc.createElement("button");
+  doc.body.appendChild(opener);
+  const box = doc.createElement("div");
+  box.setAttribute("role", "dialog");
+  box.setAttribute("data-trap", "");
+  const items = ["a", "b", "c"].map(() => {
+    const b = doc.createElement("button");
+    box.appendChild(b);
+    return b;
+  });
+  return { opener, box, items };
+}
+
+test("an opened dialog takes focus, and gives it back when it closes", () => {
+  const { opener, box, items } = dialog();
+  opener.focus();
+  doc.body.appendChild(box);
+  sync(doc as any);
+  assert.equal(doc.activeElement, items[0], "focus moves to the first control");
+  box.removeAttribute("data-trap"); // closed: the server drops the marker
+  sync(doc as any);
+  assert.equal(doc.activeElement, opener, "focus returns to the opener");
+});
+
+test("Tab and Shift+Tab stay inside the open dialog", () => {
+  const { box, items } = dialog();
+  doc.body.appendChild(box);
+  sync(doc as any);
+  assert.ok(press(items[2], "Tab"), "Tab on the last control wraps");
+  assert.equal(doc.activeElement, items[0]);
+  assert.ok(press(items[0], "Tab", { shiftKey: true }), "Shift+Tab on the first wraps");
+  assert.equal(doc.activeElement, items[2]);
+  assert.ok(!press(items[1], "Tab"), "inside, Tab is the browser's");
+});
+
+test("a disabled control is not a tab stop of the trap", () => {
+  const { box, items } = dialog();
+  items[2].setAttribute("disabled", "");
+  doc.body.appendChild(box);
+  sync(doc as any);
+  press(items[1], "Tab");
+  assert.equal(doc.activeElement, items[0], "the last enabled control wraps");
+});
+
+/** A menu with `data-focus-first` and three items, a divider in between. */
+function menu(): MockEl[] {
+  const m = doc.createElement("div");
+  m.setAttribute("role", "menu");
+  m.setAttribute("data-focus-first", "");
+  const items = [0, 1, 2].map((k) => {
+    if (k === 2) m.appendChild(doc.createElement("hr"));
+    const b = doc.createElement("button");
+    b.setAttribute("role", "menuitem");
+    m.appendChild(b);
+    return b;
+  });
+  doc.body.appendChild(m);
+  return items;
+}
+
+test("an opened menu focuses its first item; Up and Down move between items", () => {
+  const items = menu();
+  sync(doc as any);
+  assert.equal(doc.activeElement, items[0]);
+  assert.ok(press(items[0], "ArrowDown"));
+  assert.equal(doc.activeElement, items[1]);
+  press(items[1], "ArrowDown");
+  assert.equal(doc.activeElement, items[2], "the divider is skipped");
+  press(items[2], "ArrowDown");
+  assert.equal(doc.activeElement, items[0], "Down wraps");
+  press(items[0], "ArrowUp");
+  assert.equal(doc.activeElement, items[2], "Up wraps");
+  press(items[2], "Home");
+  assert.equal(doc.activeElement, items[0]);
 });

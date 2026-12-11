@@ -1,7 +1,9 @@
 //! Modal/Dialog component for overlays and confirmations.
 //!
-//! This component creates a modal dialog with backdrop, focus management,
-//! and keyboard handling. The modal is server-controlled via state.
+//! This component creates a modal dialog with a backdrop. The modal is
+//! server-controlled via state. While open, Escape clicks the close button and
+//! the `a11y` runtime extension traps the focus inside (`data-trap`); closed, it
+//! is `inert`.
 //!
 //! The full DOM structure is always rendered regardless of open/closed state.
 //! Visibility is toggled via opacity and pointer-events CSS classes, which
@@ -211,6 +213,11 @@ impl Modal {
         if self.title.is_some() {
             modal_inner = modal_inner.at_str(At::AriaLabelledby, "modal-title");
         }
+        if self.open {
+            // The a11y extension moves focus in, keeps Tab inside, and gives it
+            // back to the opener when this goes away.
+            modal_inner = modal_inner.data("trap", "");
+        }
 
         // Backdrop — always present, visibility toggled
         let mut backdrop = el(El::Div).st([
@@ -245,7 +252,12 @@ impl Modal {
             container_tokens.extend([St::Opacity0, St::PointerEventsNone]);
         }
 
-        el(El::Div).st(container_tokens).append([
+        let mut container = el(El::Div).st(container_tokens).ext("a11y");
+        if !self.open {
+            // Kept in the DOM for the transition: out of the tree and the tab order.
+            container = container.bool_attr(At::Inert).at(At::AriaHidden, Av::True);
+        }
+        container.append([
             backdrop,
             // Panel wrapper sits above the backdrop within the container's stacking
             // context (Z1400 > backdrop Z1300); without an explicit z-index the
@@ -281,28 +293,31 @@ impl Modal {
         // Close button
         if let Some(handler) = self.on_close.clone() {
             use rwire::icons::{icon, Icon};
-            header_children.push(
-                el(El::Button)
-                    .st([
-                        St::DisplayFlex,
-                        St::ItemsCenter,
-                        St::JustifyCenter,
-                        St::BgTransparent,
-                        St::BorderNone,
-                        St::RoundedSm,
-                        St::TextMuted,
-                        St::CursorPointer,
-                        St::TransitionColors,
-                        St::W2rem,
-                        St::H2rem,
-                        St::P0,
-                    ])
-                    .hover([St::BgHover])
-                    .at(At::Type, Av::Button)
-                    .at_str(At::AriaLabel, "Close")
-                    .on(rwire::Ev::Click, handler)
-                    .append([icon(Icon::Close)]),
-            );
+            let mut close = el(El::Button)
+                .st([
+                    St::DisplayFlex,
+                    St::ItemsCenter,
+                    St::JustifyCenter,
+                    St::BgTransparent,
+                    St::BorderNone,
+                    St::RoundedSm,
+                    St::TextMuted,
+                    St::CursorPointer,
+                    St::TransitionColors,
+                    St::W2rem,
+                    St::H2rem,
+                    St::P0,
+                ])
+                .hover([St::BgHover])
+                .at(At::Type, Av::Button)
+                .at_str(At::AriaLabel, "Close")
+                .on(rwire::Ev::Click, handler)
+                .append([icon(Icon::Close)]);
+            if self.open {
+                // Escape clicks it (the runtime's [data-kbd] hook), only while open.
+                close = close.data("kbd", "escape");
+            }
+            header_children.push(close);
         }
 
         el(El::Div)
