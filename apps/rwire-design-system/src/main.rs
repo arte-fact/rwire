@@ -440,6 +440,8 @@ fn build_sidebar(active_slug: &str) -> ElementBuilder {
 
 fn build_landing() -> ElementBuilder {
     let catalog = catalog::catalog();
+    let (guides, components): (Vec<&ComponentEntry>, Vec<&ComponentEntry>) =
+        catalog.iter().partition(|e| e.is_guide());
 
     let hero = Stack::column()
         .gap(Gap::Md)
@@ -451,47 +453,70 @@ fn build_landing() -> ElementBuilder {
             el(El::P)
                 .st([St::TextLg, St::TextMuted, St::TextCenter, St::MaxWLg])
                 .text(&format!(
-                    "{} production-ready components with type-safe variants, design tokens, and theme support.",
-                    catalog::catalog().len()
+                    "{} components and {} guides, with type-safe variants, design tokens, and theme support.",
+                    components.len(),
+                    guides.len()
                 )),
         ])
         .build();
 
-    let mut cards = Vec::new();
-    for category in Category::ALL {
-        let entries: Vec<&ComponentEntry> =
-            catalog.iter().filter(|e| e.category == *category).collect();
-
-        let count = entries.len();
-        let names: Vec<&str> = entries.iter().take(5).map(|e| e.name).collect();
-        let first_slug = entries.first().map(|e| e.slug).unwrap_or("button");
-
-        let card = Link::to_with_content(
-            &format!("/components/{first_slug}"),
+    let card = |href: String, title: &str, lines: [String; 2]| {
+        Link::to_with_content(
+            &href,
             Card::new()
                 .child(
                     Stack::column()
                         .gap(Gap::Sm)
                         .children([
                             el(El::H3)
-                                .st([St::FontSemibold, St::TextLg])
-                                .text(category.label()),
-                            el(El::P)
-                                .st([St::TextSm, St::TextMuted])
-                                .text(&format!("{count} components")),
-                            el(El::P)
-                                .st([St::TextSm, St::TextMuted])
-                                .text(&names.join(", ")),
+                                .st([St::FontSemibold, St::TextLg, St::TextDefault])
+                                .text(title),
+                            el(El::P).st([St::TextSm, St::TextMuted]).text(&lines[0]),
+                            el(El::P).st([St::TextSm, St::TextMuted]).text(&lines[1]),
                         ])
                         .build(),
                 )
                 .build(),
         )
         .st([St::NoDecoration, St::CursorPointer])
-        .hover([St::BgHover]);
+        .hover([St::BgHover])
+    };
 
-        cards.push(card);
-    }
+    let category_cards: Vec<ElementBuilder> = Category::ALL
+        .iter()
+        .map(|category| {
+            let entries: Vec<&&ComponentEntry> = components
+                .iter()
+                .filter(|e| e.category == *category)
+                .collect();
+            let names: Vec<&str> = entries.iter().take(5).map(|e| e.name).collect();
+            let first_slug = entries.first().map(|e| e.slug).unwrap_or("button");
+            card(
+                format!("/components/{first_slug}"),
+                category.label(),
+                [format!("{} components", entries.len()), names.join(", ")],
+            )
+        })
+        .collect();
+
+    let guide_cards: Vec<ElementBuilder> = guides
+        .iter()
+        .map(|g| {
+            card(
+                format!("/components/{}", g.slug),
+                g.name,
+                [g.category.label().to_string(), g.description.to_string()],
+            )
+        })
+        .collect();
+
+    let grid = |cards: Vec<ElementBuilder>| {
+        el(El::Div)
+            .st([St::DisplayGrid, St::GridCols1, St::GapMd])
+            .md([St::GridCols2])
+            .lg([St::GridCols3])
+            .append(cards)
+    };
 
     Container::new()
         .centered(true)
@@ -501,11 +526,11 @@ fn build_landing() -> ElementBuilder {
                 .gap(Gap::Xl)
                 .children([
                     el(El::Div).st([St::PtXl, St::PbLg]).append([hero]),
-                    Grid::new()
-                        .columns(GridColumns::Fixed3)
-                        .gap(Gap::Md)
-                        .children(cards)
-                        .build(),
+                    grid(category_cards),
+                    el(El::H2)
+                        .st([St::Text2xl, St::FontSemibold, St::TextDefault])
+                        .text("Guides"),
+                    grid(guide_cards),
                 ])
                 .build(),
         )
