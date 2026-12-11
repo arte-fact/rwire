@@ -1,0 +1,114 @@
+# Deploying the rwire sites
+
+The four sites (website, docs, design system, examples) run from one image,
+`rwire-sites:<commit sha>`, behind the host's Traefik. The plan is
+arte-fact/rwire#47.
+
+## How a push to `main` deploys
+
+A mirror of this repository's `main` on our GitLab runs `.gitlab-ci.yml` a few
+minutes after each push:
+
+1. `rust` and `runtime`: the checks of `.github/workflows/ci.yml`.
+2. `image`: `docker build -t rwire-sites:$CI_COMMIT_SHA .` on the deploy host.
+3. `sites` (**manual for now**, see below): `deploy/deploy.sh`:
+   - each binary of the new image must answer `/ready` in a throw-away container,
+     or the running sites are left untouched (the containers' own health check is
+     `/health`: `/ready` answers 503 at capacity);
+   - the running image is tagged `rwire-sites:previous` (unless it is the same
+     commit, or nothing runs yet);
+   - `docker compose up -d --wait` switches to the new image, and rolls back to
+     `previous` if the health checks fail;
+   - images older than the deployed one are removed, except `previous`; images
+     that newer pipelines built and did not deploy yet are kept. Untagged
+     (dangling) images of this deployment, such as an earlier `previous`, are
+     pruned (`label=rwire.sites=1`).
+
+A push that changes no site path (`.site_paths` in `.gitlab-ci.yml`) runs no job.
+If GitLab cannot compare a push with the previous one (after a history rewrite on
+GitHub, which the mirror then force-pushes), run a web pipeline on `main` instead:
+it ignores the path rules.
+The infra team runs a scheduled BuildKit prune that bounds the build cache.
+
+Jobs that build or deploy carry `tags: [raptors]`: an untagged job may land on
+another runner, which has no env file and cannot reach the deploy host.
+
+## The first deploy is manual
+
+`sites` is `when: manual` until the host names are settled and a first deploy has
+been checked by hand: the image is built on every site change, and someone starts
+`sites` from the pipeline. After the first validated deploy, a follow-up PR
+removes `when: manual` so a push to `main` deploys on its own.
+
+## First switch to production
+
+Decided by the owner on #47: the first deploy goes straight to the production names
+(`rwire.dev`, `docs.rwire.dev`, `design.rwire.dev`, `examples.rwire.dev`), with no
+staging names. The switch is announced beforehand, with its time, the rollback, and
+these two points:
+
+- Lower the TTL of the four DNS records some time before the switch (at least one old
+  TTL ahead), so that the DNS rollback takes effect quickly.
+- Between the DNS switch (step 2) and the end of the `sites` run (step 3), the names
+  reach the new host before the sites run there: they answer Traefik's 404.
+
+1. **Merge** the implementation PR. `sites` stays manual, so nothing is deployed.
+2. **DNS switch, by the owner:** the four records point at the new host. The current
+   host keeps serving until then, and stays up as the fallback.
+3. **Wait** until the four names resolve to the new host (ACME HTTP-01 needs that),
+   then **run the manual `sites` job**.
+4. **Check** each name: `/ready` answers, and its certificate is a valid one for that
+   name, not Traefik's default.
+
+   ```bash
+   for host in rwire.dev docs.rwire.dev design.rwire.dev examples.rwire.dev; do
+     curl -fsS "https://$host/ready" >/dev/null && echo "$host ready"
+     echo | openssl s_client -connect "$host:443" -servername "$host" 2>/dev/null \
+       | openssl x509 -noout -subject -issuer -enddate
+   done
+   ```
+
+5. **Rollback of the switch:** point the DNS records back at the current host.
+
+## Recovering
+
+- **A deploy failed and later pushes did not touch a site path:** run a pipeline on
+  `main` from the GitLab web UI ("Run pipeline"; path rules are ignored), or re-run
+  the `sites` job of the last pipeline that built an image.
+- **Roll back by hand** (the manual `rollback` job does the same):
+
+  ```bash
+  IMAGE_TAG=previous ENV_FILE=<env file> docker compose -p rwire-sites \
+    -f deploy/compose.prod.yml --env-file <env file> up -d --wait
+  ```
+
+## What the host provides
+
+Set by the infra team, never in this repository:
+
+- **The env file.** Its keys:
+  - `WEBSITE_HOST`, `DOCS_HOST`, `DESIGN_SYSTEM_HOST`, `EXAMPLES_HOST`: the
+    Traefik host rule of each site;
+  - `WEBSITE_URL`, `DOCS_URL`, `DESIGN_SYSTEM_URL`, `EXAMPLES_URL`: read by the
+    other sites for their cross links (see `.env.example`);
+  - `PROXY_NETWORK`: the external network of the host's Traefik (also its
+    `traefik.docker.network`, so Traefik never picks another network);
+  - `CERT_RESOLVER`: its certificate resolver. Every router names it: with a bare
+    `tls`, Traefik would serve its default certificate.
+- **Protected CI variables** (the mirror's `main` is protected, or they are not
+  injected):
+  - `RWIRE_SITES_ENV_FILE`: the env file's path as the job sees it.
+- **The Traefik routes**, the resource group `rwire-sites` and the BuildKit prune
+  schedule.
+
+## Traefik and certificates
+
+Each site is one router and one service (`rwire-web`, `rwire-docs`,
+`rwire-design-system`, `rwire-examples`) on the `websecure` entrypoint; the
+entrypoint already redirects HTTP to HTTPS, so no redirect middleware. Each
+container listens on 9000.
+
+Certificates come from ACME with the HTTP-01 challenge, one per host name (no
+wildcard). A host name must already resolve to the deploy host when its first
+request arrives, or the certificate is not issued: set the DNS record before
+adding the name to the env file and deploying.

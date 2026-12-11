@@ -1,7 +1,6 @@
 target/
 .git/
 .claude/
-*.md
-!rwire-docs/docs/**/*.md
-.env*
-!.env.example
+node_modules/
+**/.env*
+!**/.env.example

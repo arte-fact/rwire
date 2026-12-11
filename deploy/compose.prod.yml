@@ -1,0 +1,99 @@
+# The four rwire sites behind the host's Traefik. Run by the `sites` CI job
+# (deploy/deploy.sh); by hand:
+#   IMAGE_TAG=<tag> ENV_FILE=<env file> docker compose -p rwire-sites \
+#     -f deploy/compose.prod.yml --env-file <env file> up -d --wait
+# Everything host-specific (host names, proxy network, certificate resolver)
+# comes from the env file, and ENV_FILE from the job's environment: no host name
+# lives in this repository. The container health check is /health (liveness);
+# /ready, which answers 503 at capacity, is the deploy gate in deploy.sh. Each
+# site has its own container, so all four listen on 9000; Traefik's `websecure`
+# entrypoint already redirects HTTP to HTTPS.
+
+x-site: &site
+  image: rwire-sites:${IMAGE_TAG:?set IMAGE_TAG}
+  pull_policy: never
+  env_file: ${ENV_FILE:?set ENV_FILE}
+  networks: [proxy]
+  restart: unless-stopped
+  logging:
+    driver: json-file
+    options: { max-size: 50m, max-file: "3" }
+
+services:
+  website:
+    <<: *site
+    command: ["rwire-website"]
+    # 0.0.0.0, or Traefik cannot reach the app. No `ports:`: Traefik only.
+    environment: { BIND_ADDR: "0.0.0.0:9000" }
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:9000/health"]
+      interval: 5s
+      timeout: 2s
+      retries: 6
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=${PROXY_NETWORK:?set PROXY_NETWORK}
+      - traefik.http.routers.rwire-web.rule=Host(`${WEBSITE_HOST:?set WEBSITE_HOST}`)
+      - traefik.http.routers.rwire-web.entrypoints=websecure
+      - traefik.http.routers.rwire-web.tls.certresolver=${CERT_RESOLVER:?set CERT_RESOLVER}
+      - traefik.http.routers.rwire-web.service=rwire-web
+      - traefik.http.services.rwire-web.loadbalancer.server.port=9000
+
+  docs:
+    <<: *site
+    command: ["rwire-docs"]
+    environment: { BIND_ADDR: "0.0.0.0:9000", DOCS_DIR: /app/docs }
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:9000/health"]
+      interval: 5s
+      timeout: 2s
+      retries: 6
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=${PROXY_NETWORK}
+      - traefik.http.routers.rwire-docs.rule=Host(`${DOCS_HOST:?set DOCS_HOST}`)
+      - traefik.http.routers.rwire-docs.entrypoints=websecure
+      - traefik.http.routers.rwire-docs.tls.certresolver=${CERT_RESOLVER}
+      - traefik.http.routers.rwire-docs.service=rwire-docs
+      - traefik.http.services.rwire-docs.loadbalancer.server.port=9000
+
+  design-system:
+    <<: *site
+    command: ["rwire-design-system"]
+    environment: { BIND_ADDR: "0.0.0.0:9000", DOCS_DIR: /app/components-docs }
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:9000/health"]
+      interval: 5s
+      timeout: 2s
+      retries: 6
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=${PROXY_NETWORK}
+      - traefik.http.routers.rwire-design-system.rule=Host(`${DESIGN_SYSTEM_HOST:?set DESIGN_SYSTEM_HOST}`)
+      - traefik.http.routers.rwire-design-system.entrypoints=websecure
+      - traefik.http.routers.rwire-design-system.tls.certresolver=${CERT_RESOLVER}
+      - traefik.http.routers.rwire-design-system.service=rwire-design-system
+      - traefik.http.services.rwire-design-system.loadbalancer.server.port=9000
+
+  examples:
+    <<: *site
+    command: ["rwire-examples"]
+    environment: { BIND_ADDR: "0.0.0.0:9000" }
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:9000/health"]
+      interval: 5s
+      timeout: 2s
+      retries: 6
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=${PROXY_NETWORK}
+      - traefik.http.routers.rwire-examples.rule=Host(`${EXAMPLES_HOST:?set EXAMPLES_HOST}`)
+      - traefik.http.routers.rwire-examples.entrypoints=websecure
+      - traefik.http.routers.rwire-examples.tls.certresolver=${CERT_RESOLVER}
+      - traefik.http.routers.rwire-examples.service=rwire-examples
+      - traefik.http.services.rwire-examples.loadbalancer.server.port=9000
+
+networks:
+  proxy:
+    external: true
+    name: ${PROXY_NETWORK}
