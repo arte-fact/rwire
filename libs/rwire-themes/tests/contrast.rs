@@ -25,6 +25,9 @@ const PAIRS: &[(St, St)] = &[
     (St::TextOnInfoSubtle, St::BgInfoSubtle),
     (St::TextOnDestructiveSubtle, St::BgDestructiveSubtle),
     (St::TextOnPrimarySubtle, St::BgPrimarySubtle),
+    // The text on the solid primary fill (buttons, the skip link) and on its hover.
+    (St::TextOnPrimary, St::BgPrimary),
+    (St::TextOnPrimary, St::BgPrimaryHover),
     // Ordinary text on the accent-subtle ground (a selected row).
     (St::TextDefault, St::BgAccentSubtle),
     (St::TextHigh, St::BgAccentSubtle),
