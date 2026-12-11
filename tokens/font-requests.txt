@@ -1,0 +1,65 @@
+Font and page requests per page view
+Captured with chrome-headless-shell over CDP: one fresh browser session per shot, cache
+disabled, the rw_mode cookie set before the first request. Full request logs for each
+shot are the .net.json files produced next to the captures.
+
+after · design/tokens-batch 783fba5
+  rwire.dev   light (3 requests)
+      http://127.0.0.1:9100/fonts/quicksand-latin.woff2
+      → Google Fonts: none
+  rwire.dev   dark  (3 requests)
+      http://127.0.0.1:9100/fonts/quicksand-latin.woff2
+      → Google Fonts: none
+  docs        light (3 requests)
+      http://127.0.0.1:9101/fonts/quicksand-latin.woff2
+      → Google Fonts: none
+  docs        dark  (3 requests)
+      http://127.0.0.1:9101/fonts/quicksand-latin.woff2
+      → Google Fonts: none
+  components  light (3 requests)
+      http://127.0.0.1:9102/fonts/quicksand-latin.woff2
+      → Google Fonts: none
+  components  dark  (3 requests)
+      http://127.0.0.1:9102/fonts/quicksand-latin.woff2
+      → Google Fonts: none
+  examples    light (3 requests)
+      http://127.0.0.1:9103/fonts/quicksand-latin.woff2
+      → Google Fonts: none
+  examples    dark  (3 requests)
+      http://127.0.0.1:9103/fonts/quicksand-latin.woff2
+      → Google Fonts: none
+
+before · main 76030bf
+  rwire.dev   light (4 requests)
+      https://fonts.googleapis.com/css2?family=Quicksand:wght@300;400;600;700&display=swap
+      https://fonts.gstatic.com/s/quicksand/v37/6xKtdSZaM9iE8KbpRA_hK1QN.woff2
+      → Google Fonts: YES (2)
+  rwire.dev   dark  (4 requests)
+      https://fonts.googleapis.com/css2?family=Quicksand:wght@300;400;600;700&display=swap
+      https://fonts.gstatic.com/s/quicksand/v37/6xKtdSZaM9iE8KbpRA_hK1QN.woff2
+      → Google Fonts: YES (2)
+  docs        light (4 requests)
+      https://fonts.googleapis.com/css2?family=Quicksand:wght@300;400;600;700&display=swap
+      https://fonts.gstatic.com/s/quicksand/v37/6xKtdSZaM9iE8KbpRA_hK1QN.woff2
+      → Google Fonts: YES (2)
+  docs        dark  (4 requests)
+      https://fonts.googleapis.com/css2?family=Quicksand:wght@300;400;600;700&display=swap
+      https://fonts.gstatic.com/s/quicksand/v37/6xKtdSZaM9iE8KbpRA_hK1QN.woff2
+      → Google Fonts: YES (2)
+  components  light (4 requests)
+      https://fonts.googleapis.com/css2?family=Quicksand:wght@300;400;600;700&display=swap
+      https://fonts.gstatic.com/s/quicksand/v37/6xKtdSZaM9iE8KbpRA_hK1QN.woff2
+      → Google Fonts: YES (2)
+  components  dark  (4 requests)
+      https://fonts.googleapis.com/css2?family=Quicksand:wght@300;400;600;700&display=swap
+      https://fonts.gstatic.com/s/quicksand/v37/6xKtdSZaM9iE8KbpRA_hK1QN.woff2
+      → Google Fonts: YES (2)
+  examples    light (4 requests)
+      https://fonts.googleapis.com/css2?family=Quicksand:wght@300;400;600;700&display=swap
+      https://fonts.gstatic.com/s/quicksand/v37/6xKtdSZaM9iE8KbpRA_hK1QN.woff2
+      → Google Fonts: YES (2)
+  examples    dark  (4 requests)
+      https://fonts.googleapis.com/css2?family=Quicksand:wght@300;400;600;700&display=swap
+      https://fonts.gstatic.com/s/quicksand/v37/6xKtdSZaM9iE8KbpRA_hK1QN.woff2
+      → Google Fonts: YES (2)
+
