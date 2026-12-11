@@ -36,7 +36,7 @@ The `Ev` enum covers common DOM events:
 | `MouseMove` | Mouse pointer moves |
 | `Scroll` | Element scrolled |
 
-Like element types, event types are single bytes on the wire and tree-shaken from the runtime.
+Like element types, event types are single bytes on the wire; their names are sent lazily (`MAP_DEF`) the first time a connection uses them.
 
 ## Server Round-Trip Events
 

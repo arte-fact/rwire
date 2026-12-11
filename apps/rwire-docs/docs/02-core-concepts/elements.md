@@ -34,16 +34,15 @@ The `El` enum covers standard HTML elements:
 | List | `Ul`, `Ol`, `Li` |
 | Other | `Hr`, `Svg`, `Path` |
 
-Each element type is a single byte on the wire. Only the types your app actually uses are included in the generated JavaScript runtime.
+Each element type is a single byte on the wire. Its name is sent to the browser (`MAP_DEF`) the first time a connection uses it.
 
 ## Builder Methods
 
 ```rust
 el(El::Input)
     .class("search-input")          // CSS class
-    .text("placeholder text")        // textContent
-    .attr("type", "text")            // HTML attribute (string)
-    .at(At::Placeholder, Av::None)   // Binary-encoded attribute
+    .attr("placeholder", "Search…")  // HTML attribute, by name (string)
+    .at(At::Type, Av::Text)          // Binary-encoded attribute (type="text")
     .on(Ev::Input, handle_input_spec())   // Event handler
     .append([child1, child2])        // Child elements
 ```
@@ -75,7 +74,7 @@ el(El::Button)
     .focus([St::RingFocus, St::OutlineNone])
 ```
 
-Each pseudo-class group generates a CSS rule (e.g. `.h1u772:hover { ... }`), delivered lazily over the wire the first time it's used.
+Each pseudo-class group generates a CSS rule (e.g. `.h0u774:hover { ... }` for `.hover([St::BgPrimaryHover])`), delivered lazily over the wire the first time it's used.
 
 ## Appending Children
 

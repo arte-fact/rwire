@@ -64,8 +64,8 @@ The capsule ships only the runtime and global CSS. Two things stream over the wi
 each deduped per connection:
 
 - **`STYLE_DEF` (`0x87`)** — utility/pseudo/breakpoint CSS rules, sent the first time a class is
-  referenced: `[STYLE_DEF, count, (rule_len, rule_utf8)…]`. The client appends each to a dedicated
-  stylesheet.
+  referenced: `[STYLE_DEF, count, (order, rule_len, rule_utf8)…]`. The client inserts each into a
+  dedicated stylesheet at the place its `order` gives it (code order).
 - **`MAP_DEF` (`0x88`)** — element/event/attribute/style-token **names**, sent the first time a
   code is referenced: `[MAP_DEF, count, (kind, code, name_len, name_utf8)…]`. The client fills the
   matching lookup map (`E`/`V`/`AT`/`AV`/`P`/`Y`; kind 6 also marks SVG elements). Definitions
@@ -92,7 +92,7 @@ A button click that updates a counter:
 
 | Protocol | Bytes |
 |----------|-------|
-| rwire binary (`SET_TEXT_INT` + ref) | ~4 bytes |
+| rwire binary (the region re-sent: `SET_TEXT` + symbol) | ~18–24 bytes |
 | JSON patch `{"op":"replace","path":"/count","value":42}` | ~50 bytes |
 | React-style VDOM diff (JSON) | ~200+ bytes |
 

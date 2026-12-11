@@ -20,18 +20,19 @@ cargo new my-app
 cd my-app
 ```
 
-Add rwire and the async runtime to your `Cargo.toml`:
+Add rwire and the async runtime to your `Cargo.toml`. rwire is not on crates.io yet: it
+installs from its repository.
 
 ```toml
 [dependencies]
-rwire = "0.1"
+rwire = { git = "https://github.com/arte-fact/rwire" }
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 ```
 
 Or use cargo-add:
 
 ```bash
-cargo add rwire
+cargo add --git https://github.com/arte-fact/rwire rwire
 cargo add tokio --features macros,rt-multi-thread
 ```
 
@@ -68,7 +69,7 @@ Open [http://127.0.0.1:9000](http://127.0.0.1:9000) in your browser.
 
 When you open that URL, here is the sequence:
 
-1. The server responds to the HTTP request with a **capsule** -- a small HTML page containing the generated JavaScript runtime plus global CSS (a minimal app is around ~17KB total: ~13KB runtime + ~4KB globals). There is no application HTML in this initial page.
+1. The server responds to the HTTP request with a **capsule** -- a small HTML page containing the JavaScript runtime (~22KB, ~8KB gzipped). With `.capsule_config(CapsuleConfig::new())` and a theme it also carries the global CSS (reset, theme variables): about 30–33KB, ~11–12KB gzipped as served. There is no application HTML in this initial page.
 2. The browser executes the capsule JS, which opens a WebSocket connection back to the server.
 3. The server calls your `root` function to build the element tree, encodes it as **binary opcodes** (CREATE element, SET_TEXT, APPEND child, etc.), and sends the bytes over the WebSocket.
 4. The capsule JS executes those opcodes against the real DOM, and your UI appears.
@@ -82,7 +83,7 @@ No virtual DOM, no hydration, no client-side framework. The server owns the stat
 Markdown rendering lives in a separate crate, `rwire-markdown`. Add it alongside `rwire`:
 
 ```toml
-rwire-markdown = "0.1"
+rwire-markdown = { git = "https://github.com/arte-fact/rwire" }
 ```
 
 Markdown is treated as untrusted content:
