@@ -438,7 +438,7 @@ fn build_doc_page(site: &DocSite, path: &str) -> ElementBuilder {
 
     let prev_next_nav = build_prev_next_nav(prev_page, next_page);
 
-    let column = el(El::Div).st([St::MinW0]).append([
+    let column = reading_column(vec![
         // Breadcrumb (hidden on mobile)
         el(El::Div)
             .st([
@@ -478,10 +478,20 @@ fn build_doc_page(site: &DocSite, path: &str) -> ElementBuilder {
 
 /// The middle pane's content: the reading column, then the table of contents.
 ///
-/// The column carries no `St::Flex1`: it takes the width of its capped prose
-/// (`MaxWProse`, 65ch), and `St::JustifyCenter` spreads the free width of the
-/// pane on both sides, so the text sits in the middle instead of against the
-/// sidebar with one wide gap before the contents (#22).
+/// The column carries no `St::Flex1`. It is `WFull` up to `MaxWProse` (65ch),
+/// and `St::JustifyCenter` spreads what the pane has left on both sides, so
+/// the text sits in the middle instead of against the sidebar with one wide
+/// gap before the contents. Below `lg` the contents are hidden and the column
+/// takes the whole pane once the pane is narrower than the cap.
+/// The reading column: `WFull` up to the prose cap, so a page of five lines
+/// keeps the width of the column instead of shrinking to its text, and no
+/// `St::Flex1`, so it never swallows the pane's free width.
+fn reading_column(content: Vec<ElementBuilder>) -> ElementBuilder {
+    el(El::Div)
+        .st([St::WFull, St::MaxWProse, St::MinW0])
+        .append(content)
+}
+
 fn content_row(column: ElementBuilder, toc: ElementBuilder) -> ElementBuilder {
     el(El::Div)
         .st([St::DisplayFlex, St::GapXl, St::JustifyCenter])
@@ -673,18 +683,28 @@ mod layout_tests {
 
     use super::*;
 
-    /// #22: the middle pane centres its content. The reading column takes the
-    /// width of its capped prose instead of growing into every free pixel, and
-    /// the row spreads what is left on both sides.
+    /// The CSS a tree's style keys generate.
+    fn css(tree: &ElementBuilder) -> String {
+        let (_, keys) = tree.to_static_html_and_styles(&|_: &Read| None);
+        keys.iter().filter_map(|key| key.to_css_rule()).collect()
+    }
+
+    /// The middle pane centres its content, and the column keeps its width:
+    /// a page of five lines must not shrink to its text and jump to the middle.
     #[test]
     fn the_middle_pane_centres_its_content() {
-        let row = content_row(el(El::Div).st([St::MinW0]), el(El::Div).st([St::W220px]));
-        let (_, keys) = row.to_static_html_and_styles(&|_: &Read| None);
-        let css: String = keys.iter().filter_map(|key| key.to_css_rule()).collect();
-        assert!(css.contains("justify-content:center"), "{css}");
+        let row = css(&content_row(
+            reading_column(vec![]),
+            el(El::Div).st([St::W220px]),
+        ));
+        assert!(row.contains("justify-content:center"), "{row}");
+
+        let column = css(&reading_column(vec![]));
+        assert!(column.contains("width:100%"), "{column}");
+        assert!(column.contains("max-width:65ch"), "{column}");
         assert!(
-            !css.contains("flex:1 1 0%"),
-            "a growing column takes all the free width: {css}"
+            !column.contains("flex:1"),
+            "a growing column takes all the free width: {column}"
         );
     }
 }
