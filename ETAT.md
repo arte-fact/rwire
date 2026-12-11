@@ -8,8 +8,8 @@ Step 1 (empty the PR queue) is done. rwire is feature-frozen: it only takes chan
 
 ## Main
 
-Upstream (GitHub) main is **23aaa09** (`rust` and `runtime` check runs on it: see the
-Actions tab; its parent feead26 is green). Merged since 107d9cd:
+Upstream (GitHub) main is **23aaa09**; CI green on that commit (`rust` and `runtime`
+check runs: success). Merged since 107d9cd:
 
 - #49 — this status at 107d9cd, the owner's standing directives.
 - #51 — `.env.production` / `.env.local` untracked, `.env.example` shipped.
@@ -56,7 +56,7 @@ Up to four at a time. Each description carries a "Merge order" line.
 | #113 | #83 (part) | rwire.dev in Nord; public headers keep only the mode toggle (design) | after #103, #108, #109 (merged) |
 | #114 | #74 | where the `no_free_css` guard runs, and the current counts in the skill | independent |
 | #115 | #76 | the API/DX/UX audit doc | independent |
-| this one | — | this status update | independent |
+| #116 | — | this status update (draft until reviewed) | independent |
 
 ## Queue (branches ready, PR opened as a slot frees)
 
