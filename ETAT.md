@@ -49,8 +49,8 @@ Upstream (GitHub) main is **da113ae**. Merged since 107d9cd:
 - #126 — page title, lang and meta description on the four sites (part of #83).
 - #127 — every design-system snippet compiles; `TextareaSize` exported (part of #82 and #90).
 - #129 — `multi_state_pattern` takes a free port, not 19201 (test only).
-- #130 — this status at 724d2ef.
 - #131 — `TextareaSize` shown again in the docs.
+- #130 — this status at 724d2ef.
 - #128 — the `sites` deploy is automatic on main; a late pipeline never puts an older image
   back; DNS before the router (#79).
 - #132 — one header and footer for the four sites; the design system takes the shared shell
@@ -85,7 +85,7 @@ Up to four at a time. Each description carries a "Merge order" line.
 
 | PR | Ticket | Subject | Merge order |
 |---|---|---|---|
-| this one | — | this status update | after the design PRs |
+| this one | — | this status update | after #136 and #137 |
 
 In progress (#83 design PRs), opened by the design teammate:
 
@@ -109,7 +109,8 @@ Undecided; nothing starts on them without the owner's go.
 - #57 — publish rwire 0.1 on crates.io and announce.
 - API changes from the #76 audit, beyond the freeze: #93 (persistence by derive), #92 (handlers
   read the connection's own state), #96 (one form system), #97 (typed app configuration).
-- #58 — deduplicate the component catalog, the app header/footer and the form-control trio.
+- #58 — deduplicate the component catalog, the app header/footer and the form-control trio
+  (header/footer done in #132).
 - #59 — highlight HTML and Markdown code blocks.
 - #60 — a Code of Conduct.
 - #61 — vim mode: its docs-site page.
