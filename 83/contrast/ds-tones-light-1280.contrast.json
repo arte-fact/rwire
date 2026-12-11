@@ -1,0 +1,556 @@
+[
+ {
+  "fg": "#eceff4",
+  "bg": "#5e81ac",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 3.5,
+  "count": 1,
+  "samples": [
+   "m"
+  ],
+  "tags": "span",
+  "sizes": "14",
+  "pass": false
+ },
+ {
+  "fg": "#717171",
+  "bg": "#d8dee9",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 3.61,
+  "count": 2,
+  "samples": [
+   "Data Display",
+   "Tones"
+  ],
+  "tags": "span",
+  "sizes": "14",
+  "pass": false
+ },
+ {
+  "fg": "#915032",
+  "bg": "#d8dce7",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 4.51,
+  "count": 1,
+  "samples": [
+   "cat 4"
+  ],
+  "tags": "span",
+  "sizes": "12",
+  "pass": true
+ },
+ {
+  "fg": "#7c5c14",
+  "bg": "#d9dde7",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 4.55,
+  "count": 1,
+  "samples": [
+   "cat 5"
+  ],
+  "tags": "span",
+  "sizes": "12",
+  "pass": true
+ },
+ {
+  "fg": "#466389",
+  "bg": "#d8dee9",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 4.56,
+  "count": 1,
+  "samples": [
+   "Components"
+  ],
+  "tags": "a",
+  "sizes": "14",
+  "pass": true
+ },
+ {
+  "fg": "#4c6b94",
+  "bg": "#e3edf5",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 4.61,
+  "count": 1,
+  "samples": [
+   "info"
+  ],
+  "tags": "span",
+  "sizes": "12",
+  "pass": true
+ },
+ {
+  "fg": "#3b5a7f",
+  "bg": "#cbd3e1",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 4.72,
+  "count": 1,
+  "samples": [
+   "cat 1"
+  ],
+  "tags": "span",
+  "sizes": "12",
+  "pass": true
+ },
+ {
+  "fg": "#4c6b94",
+  "bg": "#eceff4",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 4.75,
+  "count": 1,
+  "samples": [
+   "info"
+  ],
+  "tags": "span",
+  "sizes": "12",
+  "pass": true
+ },
+ {
+  "fg": "#4e5864",
+  "bg": "#ccd2dd",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 4.76,
+  "count": 1,
+  "samples": [
+   "neutral"
+  ],
+  "tags": "span",
+  "sizes": "12",
+  "pass": true
+ },
+ {
+  "fg": "#3d5a80",
+  "bg": "#c9dde9",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 5.05,
+  "count": 4,
+  "samples": [
+   "Design System",
+   "Tones",
+   "Tones"
+  ],
+  "tags": "span,a",
+  "sizes": "12,14",
+  "pass": true
+ },
+ {
+  "fg": "#6b4a66",
+  "bg": "#d3d4e1",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 5.1,
+  "count": 1,
+  "samples": [
+   "cat 2"
+  ],
+  "tags": "span",
+  "sizes": "12",
+  "pass": true
+ },
+ {
+  "fg": "#3f5b64",
+  "bg": "#cedae5",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 5.11,
+  "count": 1,
+  "samples": [
+   "cat 6"
+  ],
+  "tags": "span",
+  "sizes": "12",
+  "pass": true
+ },
+ {
+  "fg": "#566748",
+  "bg": "#e8f0e8",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 5.27,
+  "count": 1,
+  "samples": [
+   "success"
+  ],
+  "tags": "span",
+  "sizes": "12",
+  "pass": true
+ },
+ {
+  "fg": "#9a444c",
+  "bg": "#fae5e5",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 5.27,
+  "count": 1,
+  "samples": [
+   "danger"
+  ],
+  "tags": "span",
+  "sizes": "12",
+  "pass": true
+ },
+ {
+  "fg": "#335b5a",
+  "bg": "#cfd9e2",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 5.27,
+  "count": 1,
+  "samples": [
+   "cat 3"
+  ],
+  "tags": "span",
+  "sizes": "12",
+  "pass": true
+ },
+ {
+  "fg": "#566748",
+  "bg": "#eceff4",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 5.31,
+  "count": 1,
+  "samples": [
+   "success"
+  ],
+  "tags": "span",
+  "sizes": "12",
+  "pass": true
+ },
+ {
+  "fg": "#915032",
+  "bg": "#eceff4",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 5.36,
+  "count": 1,
+  "samples": [
+   "cat 4"
+  ],
+  "tags": "span",
+  "sizes": "12",
+  "pass": true
+ },
+ {
+  "fg": "#7c5c14",
+  "bg": "#eceff4",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 5.36,
+  "count": 1,
+  "samples": [
+   "cat 5"
+  ],
+  "tags": "span",
+  "sizes": "12",
+  "pass": true
+ },
+ {
+  "fg": "#4c566a",
+  "bg": "#d8dee9",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 5.46,
+  "count": 10,
+  "samples": [
+   "Docs",
+   "Examples",
+   "Layout"
+  ],
+  "tags": "a,div,p,span",
+  "sizes": "14,12,18",
+  "pass": true
+ },
+ {
+  "fg": "#9a444c",
+  "bg": "#eceff4",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 5.51,
+  "count": 1,
+  "samples": [
+   "danger"
+  ],
+  "tags": "span",
+  "sizes": "12",
+  "pass": true
+ },
+ {
+  "fg": "#4c566a",
+  "bg": "#e5e9f0",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 6.06,
+  "count": 12,
+  "samples": [
+   "Layout",
+   "Forms",
+   "Data Display"
+  ],
+  "tags": "div,p,a",
+  "sizes": "12,14",
+  "pass": true
+ },
+ {
+  "fg": "#3d5a80",
+  "bg": "#eceff4",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 6.13,
+  "count": 1,
+  "samples": [
+   "accent"
+  ],
+  "tags": "span",
+  "sizes": "12",
+  "pass": true
+ },
+ {
+  "fg": "#3b5a7f",
+  "bg": "#eceff4",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 6.17,
+  "count": 1,
+  "samples": [
+   "cat 1"
+  ],
+  "tags": "span",
+  "sizes": "12",
+  "pass": true
+ },
+ {
+  "fg": "#4e5864",
+  "bg": "#eceff4",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 6.27,
+  "count": 1,
+  "samples": [
+   "neutral"
+  ],
+  "tags": "span",
+  "sizes": "12",
+  "pass": true
+ },
+ {
+  "fg": "#3f5b64",
+  "bg": "#eceff4",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 6.3,
+  "count": 1,
+  "samples": [
+   "cat 6"
+  ],
+  "tags": "span",
+  "sizes": "12",
+  "pass": true
+ },
+ {
+  "fg": "#6b4a66",
+  "bg": "#eceff4",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 6.52,
+  "count": 1,
+  "samples": [
+   "cat 2"
+  ],
+  "tags": "span",
+  "sizes": "12",
+  "pass": true
+ },
+ {
+  "fg": "#335b5a",
+  "bg": "#eceff4",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 6.54,
+  "count": 1,
+  "samples": [
+   "cat 3"
+  ],
+  "tags": "span",
+  "sizes": "12",
+  "pass": true
+ },
+ {
+  "fg": "#2e3440",
+  "bg": "#babfc8",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 6.76,
+  "count": 1,
+  "samples": [
+   "// Theme::new().palette(palettes::nord()"
+  ],
+  "tags": "code",
+  "sizes": "14",
+  "pass": true
+ },
+ {
+  "fg": "#6f4639",
+  "bg": "#eceff4",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 6.98,
+  "count": 1,
+  "samples": [
+   "warning"
+  ],
+  "tags": "span",
+  "sizes": "12",
+  "pass": true
+ },
+ {
+  "fg": "#6f4639",
+  "bg": "#fff5dc",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 7.41,
+  "count": 1,
+  "samples": [
+   "warning"
+  ],
+  "tags": "span",
+  "sizes": "12",
+  "pass": true
+ },
+ {
+  "fg": "#2e3440",
+  "bg": "#d8dee9",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 9.25,
+  "count": 72,
+  "samples": [
+   "rwire",
+   "Components",
+   "ChatScroll"
+  ],
+  "tags": "a,h2",
+  "sizes": "18,14,20",
+  "pass": true
+ },
+ {
+  "fg": "#2e3440",
+  "bg": "#d8dee9",
+  "large": true,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 9.25,
+  "count": 1,
+  "samples": [
+   "Tones"
+  ],
+  "tags": "h1",
+  "sizes": "30",
+  "pass": true
+ },
+ {
+  "fg": "#2e3440",
+  "bg": "#e5e9f0",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 10.26,
+  "count": 70,
+  "samples": [
+   "ChatScroll",
+   "Stack",
+   "Grid"
+  ],
+  "tags": "a,span",
+  "sizes": "14,18",
+  "pass": true
+ },
+ {
+  "fg": "#242933",
+  "bg": "#d8dee9",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 10.8,
+  "count": 9,
+  "samples": [
+   "Studio",
+   "Nord",
+   "Comfortable"
+  ],
+  "tags": "button,th,td",
+  "sizes": "12,14",
+  "pass": true
+ },
+ {
+  "fg": "#242933",
+  "bg": "#e5e9f0",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 11.98,
+  "count": 2,
+  "samples": [
+   "Ecosystem",
+   "Community"
+  ],
+  "tags": "div",
+  "sizes": "14",
+  "pass": true
+ },
+ {
+  "fg": "#242933",
+  "bg": "#eceff4",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 12.65,
+  "count": 1,
+  "samples": [
+   "solid"
+  ],
+  "tags": "label",
+  "sizes": "14",
+  "pass": true
+ }
+]

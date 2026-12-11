@@ -1,0 +1,200 @@
+[
+ {
+  "fg": "#a3c9dc",
+  "bg": "#5e81ac",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 2.29,
+  "count": 2,
+  "samples": [
+   "Configuration",
+   "Configuration"
+  ],
+  "tags": "a",
+  "sizes": "14",
+  "pass": false
+ },
+ {
+  "fg": "#88c0d0",
+  "bg": "#2e3440",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 6.24,
+  "count": 18,
+  "samples": [
+   "use",
+   "use",
+   "await"
+  ],
+  "tags": "span",
+  "sizes": "14",
+  "pass": true
+ },
+ {
+  "fg": "#b8bfc9",
+  "bg": "#2e3440",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 6.74,
+  "count": 33,
+  "samples": [
+   "getting started",
+   "core concepts",
+   "components"
+  ],
+  "tags": "span,p,a",
+  "sizes": "12,14",
+  "pass": true
+ },
+ {
+  "fg": "#88c0d0",
+  "bg": "#242933",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 7.29,
+  "count": 1,
+  "samples": [
+   "Router"
+  ],
+  "tags": "span",
+  "sizes": "16",
+  "pass": true
+ },
+ {
+  "fg": "#b8bfc9",
+  "bg": "#242933",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 7.87,
+  "count": 32,
+  "samples": [
+   "Components",
+   "Examples",
+   "getting started"
+  ],
+  "tags": "a,span",
+  "sizes": "14,12",
+  "pass": true
+ },
+ {
+  "fg": "#ebcb8b",
+  "bg": "#2e3440",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 8,
+  "count": 6,
+  "samples": [
+   "400",
+   "500",
+   "600"
+  ],
+  "tags": "span",
+  "sizes": "14",
+  "pass": true
+ },
+ {
+  "fg": "#bcd6bc",
+  "bg": "#2e3440",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 8.02,
+  "count": 23,
+  "samples": [
+   "\"0.0.0.0:9000\"",
+   "\"/\"",
+   "\"/docs/*\""
+  ],
+  "tags": "span",
+  "sizes": "14",
+  "pass": true
+ },
+ {
+  "fg": "#e5e9f0",
+  "bg": "#2e3440",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 10.26,
+  "count": 182,
+  "samples": [
+   "Installation",
+   "Quick Start",
+   "Project Structure"
+  ],
+  "tags": "a,span,code",
+  "sizes": "14,18",
+  "pass": true
+ },
+ {
+  "fg": "#eceff4",
+  "bg": "#2e3440",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 10.84,
+  "count": 3,
+  "samples": [
+   "Documentation",
+   "Ecosystem",
+   "Community"
+  ],
+  "tags": "div",
+  "sizes": "14",
+  "pass": true
+ },
+ {
+  "fg": "#e5e9f0",
+  "bg": "#242933",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 11.98,
+  "count": 258,
+  "samples": [
+   "Navigation",
+   "Installation",
+   "Quick Start"
+  ],
+  "tags": "h2,a,span,div",
+  "sizes": "18,14,16,20",
+  "pass": true
+ },
+ {
+  "fg": "#e5e9f0",
+  "bg": "#242933",
+  "large": true,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 11.98,
+  "count": 1,
+  "samples": [
+   "Configuration"
+  ],
+  "tags": "span",
+  "sizes": "24",
+  "pass": true
+ },
+ {
+  "fg": "#eceff4",
+  "bg": "#242933",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 12.65,
+  "count": 2,
+  "samples": [
+   "Soft",
+   "Nord"
+  ],
+  "tags": "button",
+  "sizes": "12",
+  "pass": true
+ }
+]

@@ -1,0 +1,163 @@
+[
+ {
+  "fg": "#3d5a80",
+  "bg": "#c9dde9",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 5.05,
+  "count": 1,
+  "samples": [
+   "Design System"
+  ],
+  "tags": "span",
+  "sizes": "12",
+  "pass": true
+ },
+ {
+  "fg": "#4c566a",
+  "bg": "#d8dee9",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 5.46,
+  "count": 3,
+  "samples": [
+   "Docs",
+   "Examples",
+   "70 production-ready components with type"
+  ],
+  "tags": "a,p",
+  "sizes": "14,18",
+  "pass": true
+ },
+ {
+  "fg": "#4c566a",
+  "bg": "#e5e9f0",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 6.06,
+  "count": 6,
+  "samples": [
+   "Server-side UI framework with a binary p",
+   "Website",
+   "Docs"
+  ],
+  "tags": "p,a",
+  "sizes": "14",
+  "pass": true
+ },
+ {
+  "fg": "#4c566a",
+  "bg": "#eceff4",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 6.4,
+  "count": 12,
+  "samples": [
+   "11 components",
+   "ChatScroll, Stack, Grid, Container, Card",
+   "13 components"
+  ],
+  "tags": "p",
+  "sizes": "14",
+  "pass": true
+ },
+ {
+  "fg": "#0000ee",
+  "bg": "#eceff4",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 8.15,
+  "count": 6,
+  "samples": [
+   "Layout",
+   "Forms",
+   "Data Display"
+  ],
+  "tags": "h3",
+  "sizes": "18",
+  "pass": true
+ },
+ {
+  "fg": "#2e3440",
+  "bg": "#d8dee9",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 9.25,
+  "count": 1,
+  "samples": [
+   "rwire"
+  ],
+  "tags": "a",
+  "sizes": "18",
+  "pass": true
+ },
+ {
+  "fg": "#2e3440",
+  "bg": "#d8dee9",
+  "large": true,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 9.25,
+  "count": 1,
+  "samples": [
+   "rwire Design System"
+  ],
+  "tags": "h1",
+  "sizes": "30",
+  "pass": true
+ },
+ {
+  "fg": "#2e3440",
+  "bg": "#e5e9f0",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 10.26,
+  "count": 1,
+  "samples": [
+   "rwire"
+  ],
+  "tags": "span",
+  "sizes": "18",
+  "pass": true
+ },
+ {
+  "fg": "#242933",
+  "bg": "#d8dee9",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 10.8,
+  "count": 3,
+  "samples": [
+   "Studio",
+   "Nord",
+   "Comfortable"
+  ],
+  "tags": "button",
+  "sizes": "12",
+  "pass": true
+ },
+ {
+  "fg": "#242933",
+  "bg": "#e5e9f0",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 11.98,
+  "count": 2,
+  "samples": [
+   "Ecosystem",
+   "Community"
+  ],
+  "tags": "div",
+  "sizes": "14",
+  "pass": true
+ }
+]

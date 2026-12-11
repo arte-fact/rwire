@@ -1,0 +1,294 @@
+[
+ {
+  "fg": "#566748",
+  "bg": "#babfc8",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 3.32,
+  "count": 10,
+  "samples": [
+   "\"Note\"",
+   "\"Your changes have been saved\"",
+   "\"Error\""
+  ],
+  "tags": "span",
+  "sizes": "14",
+  "pass": false
+ },
+ {
+  "fg": "#466389",
+  "bg": "#babfc8",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 3.34,
+  "count": 1,
+  "samples": [
+   "use"
+  ],
+  "tags": "span",
+  "sizes": "14",
+  "pass": false
+ },
+ {
+  "fg": "#717171",
+  "bg": "#d8dee9",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 3.61,
+  "count": 2,
+  "samples": [
+   "Feedback",
+   "Alert"
+  ],
+  "tags": "span",
+  "sizes": "14",
+  "pass": false
+ },
+ {
+  "fg": "#466389",
+  "bg": "#d8dee9",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 4.56,
+  "count": 1,
+  "samples": [
+   "Components"
+  ],
+  "tags": "a",
+  "sizes": "14",
+  "pass": true
+ },
+ {
+  "fg": "#ffffff",
+  "bg": "#5476a0",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 4.69,
+  "count": 1,
+  "samples": [
+   "Info"
+  ],
+  "tags": "button",
+  "sizes": "12",
+  "pass": true
+ },
+ {
+  "fg": "#3d5a80",
+  "bg": "#c9dde9",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 5.05,
+  "count": 3,
+  "samples": [
+   "Design System",
+   "Alert",
+   "Alert"
+  ],
+  "tags": "span,a",
+  "sizes": "12,14",
+  "pass": true
+ },
+ {
+  "fg": "#4c566a",
+  "bg": "#d8dee9",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 5.46,
+  "count": 10,
+  "samples": [
+   "Docs",
+   "Examples",
+   "Layout"
+  ],
+  "tags": "a,div,p,span",
+  "sizes": "14,12,18",
+  "pass": true
+ },
+ {
+  "fg": "#4c566a",
+  "bg": "#e5e9f0",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 6.06,
+  "count": 16,
+  "samples": [
+   "Layout",
+   "Forms",
+   "Data Display"
+  ],
+  "tags": "div,span,p,a",
+  "sizes": "12,14",
+  "pass": true
+ },
+ {
+  "fg": "#4c566a",
+  "bg": "#eceff4",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 6.4,
+  "count": 3,
+  "samples": [
+   "Intent",
+   "title",
+   "message"
+  ],
+  "tags": "span",
+  "sizes": "12",
+  "pass": true
+ },
+ {
+  "fg": "#2e3440",
+  "bg": "#babfc8",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 6.76,
+  "count": 16,
+  "samples": [
+   "Alert::new()\n    .title(\"Alert Title\")\n ",
+   "rwire_components::{Alert, AlertIntent};",
+   "Alert::info()\n    .title("
+  ],
+  "tags": "code,span",
+  "sizes": "14",
+  "pass": true
+ },
+ {
+  "fg": "#242933",
+  "bg": "#c8ced8",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 9.22,
+  "count": 3,
+  "samples": [
+   "Success",
+   "Warning",
+   "Error"
+  ],
+  "tags": "button",
+  "sizes": "12",
+  "pass": true
+ },
+ {
+  "fg": "#2e3440",
+  "bg": "#d8dee9",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 9.25,
+  "count": 81,
+  "samples": [
+   "rwire",
+   "Components",
+   "ChatScroll"
+  ],
+  "tags": "a,h2,span",
+  "sizes": "18,14,20,16",
+  "pass": true
+ },
+ {
+  "fg": "#2e3440",
+  "bg": "#d8dee9",
+  "large": true,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 9.25,
+  "count": 1,
+  "samples": [
+   "Alert"
+  ],
+  "tags": "h1",
+  "sizes": "30",
+  "pass": true
+ },
+ {
+  "fg": "#2e3440",
+  "bg": "#e5e9f0",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 10.26,
+  "count": 70,
+  "samples": [
+   "ChatScroll",
+   "Stack",
+   "Grid"
+  ],
+  "tags": "a,span",
+  "sizes": "14,18",
+  "pass": true
+ },
+ {
+  "fg": "#2e3440",
+  "bg": "#e3edf5",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 10.53,
+  "count": 1,
+  "samples": [
+   "This is an alert message with important "
+  ],
+  "tags": "p",
+  "sizes": "14",
+  "pass": true
+ },
+ {
+  "fg": "#242933",
+  "bg": "#d8dee9",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 10.8,
+  "count": 15,
+  "samples": [
+   "Studio",
+   "Nord",
+   "Comfortable"
+  ],
+  "tags": "button,th,td",
+  "sizes": "12,14",
+  "pass": true
+ },
+ {
+  "fg": "#242933",
+  "bg": "#e5e9f0",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 11.98,
+  "count": 2,
+  "samples": [
+   "Ecosystem",
+   "Community"
+  ],
+  "tags": "div",
+  "sizes": "14",
+  "pass": true
+ },
+ {
+  "fg": "#242933",
+  "bg": "#e3edf5",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 12.29,
+  "count": 1,
+  "samples": [
+   "Alert Title"
+  ],
+  "tags": "span",
+  "sizes": "14",
+  "pass": true
+ }
+]

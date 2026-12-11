@@ -1,0 +1,302 @@
+[
+ {
+  "fg": "#566748",
+  "bg": "#babfc8",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 3.32,
+  "count": 8,
+  "samples": [
+   "\"Save\"",
+   "\"Cancel\"",
+   "\"More options\""
+  ],
+  "tags": "span",
+  "sizes": "14",
+  "pass": false
+ },
+ {
+  "fg": "#466389",
+  "bg": "#babfc8",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 3.34,
+  "count": 4,
+  "samples": [
+   "use",
+   "true",
+   "true"
+  ],
+  "tags": "span",
+  "sizes": "14",
+  "pass": false
+ },
+ {
+  "fg": "#717171",
+  "bg": "#d8dee9",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 3.61,
+  "count": 2,
+  "samples": [
+   "Forms",
+   "Button"
+  ],
+  "tags": "span",
+  "sizes": "14",
+  "pass": false
+ },
+ {
+  "fg": "#4c566a",
+  "bg": "#babfc8",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 4,
+  "count": 9,
+  "samples": [
+   "// Convenience constructors",
+   "// Full configuration",
+   "// solid accent"
+  ],
+  "tags": "span",
+  "sizes": "14",
+  "pass": false
+ },
+ {
+  "fg": "#466389",
+  "bg": "#d8dee9",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 4.56,
+  "count": 1,
+  "samples": [
+   "Components"
+  ],
+  "tags": "a",
+  "sizes": "14",
+  "pass": true
+ },
+ {
+  "fg": "#ffffff",
+  "bg": "#5476a0",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 4.69,
+  "count": 3,
+  "samples": [
+   "Primary",
+   "Md",
+   "Button"
+  ],
+  "tags": "button",
+  "sizes": "12,14",
+  "pass": true
+ },
+ {
+  "fg": "#3d5a80",
+  "bg": "#c9dde9",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 5.05,
+  "count": 3,
+  "samples": [
+   "Design System",
+   "Button",
+   "Button"
+  ],
+  "tags": "span,a",
+  "sizes": "12,14",
+  "pass": true
+ },
+ {
+  "fg": "#4c566a",
+  "bg": "#d8dee9",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 5.46,
+  "count": 10,
+  "samples": [
+   "Docs",
+   "Examples",
+   "Layout"
+  ],
+  "tags": "a,div,p,span",
+  "sizes": "14,12,18",
+  "pass": true
+ },
+ {
+  "fg": "#4c566a",
+  "bg": "#e5e9f0",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 6.06,
+  "count": 17,
+  "samples": [
+   "Layout",
+   "Forms",
+   "Data Display"
+  ],
+  "tags": "div,span,p,a",
+  "sizes": "12,14",
+  "pass": true
+ },
+ {
+  "fg": "#4c566a",
+  "bg": "#eceff4",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 6.4,
+  "count": 4,
+  "samples": [
+   "Intent",
+   "Size",
+   "text"
+  ],
+  "tags": "span",
+  "sizes": "12",
+  "pass": true
+ },
+ {
+  "fg": "#2e3440",
+  "bg": "#babfc8",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 6.76,
+  "count": 25,
+  "samples": [
+   "Button::new()\n    .text(\"Button\")\n    .t",
+   "rwire_components::{Button, ButtonIntent,",
+   "Button::primary("
+  ],
+  "tags": "code,span",
+  "sizes": "14",
+  "pass": true
+ },
+ {
+  "fg": "#242933",
+  "bg": "#c8ced8",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 9.22,
+  "count": 5,
+  "samples": [
+   "Secondary",
+   "Ghost",
+   "Destructive"
+  ],
+  "tags": "button",
+  "sizes": "12",
+  "pass": true
+ },
+ {
+  "fg": "#2e3440",
+  "bg": "#d8dee9",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 9.25,
+  "count": 83,
+  "samples": [
+   "rwire",
+   "Components",
+   "ChatScroll"
+  ],
+  "tags": "a,h2,span",
+  "sizes": "18,14,20,16",
+  "pass": true
+ },
+ {
+  "fg": "#2e3440",
+  "bg": "#d8dee9",
+  "large": true,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 9.25,
+  "count": 1,
+  "samples": [
+   "Button"
+  ],
+  "tags": "h1",
+  "sizes": "30",
+  "pass": true
+ },
+ {
+  "fg": "#2e3440",
+  "bg": "#e5e9f0",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 10.26,
+  "count": 70,
+  "samples": [
+   "ChatScroll",
+   "Stack",
+   "Grid"
+  ],
+  "tags": "a,span",
+  "sizes": "14,18",
+  "pass": true
+ },
+ {
+  "fg": "#242933",
+  "bg": "#d8dee9",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 10.8,
+  "count": 30,
+  "samples": [
+   "Studio",
+   "Nord",
+   "Comfortable"
+  ],
+  "tags": "button,th,td",
+  "sizes": "12,14",
+  "pass": true
+ },
+ {
+  "fg": "#242933",
+  "bg": "#e5e9f0",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 11.98,
+  "count": 2,
+  "samples": [
+   "Ecosystem",
+   "Community"
+  ],
+  "tags": "div",
+  "sizes": "14",
+  "pass": true
+ },
+ {
+  "fg": "#242933",
+  "bg": "#eceff4",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 12.65,
+  "count": 4,
+  "samples": [
+   "disabled",
+   "loading",
+   "full_width"
+  ],
+  "tags": "label",
+  "sizes": "14",
+  "pass": true
+ }
+]

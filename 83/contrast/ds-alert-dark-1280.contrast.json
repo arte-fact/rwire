@@ -1,0 +1,307 @@
+[
+ {
+  "fg": "#717171",
+  "bg": "#2e3440",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 2.56,
+  "count": 2,
+  "samples": [
+   "Feedback",
+   "Alert"
+  ],
+  "tags": "span",
+  "sizes": "14",
+  "pass": false
+ },
+ {
+  "fg": "#a3c9dc",
+  "bg": "#394c64",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 4.99,
+  "count": 2,
+  "samples": [
+   "Alert",
+   "Alert"
+  ],
+  "tags": "a",
+  "sizes": "14",
+  "pass": true
+ },
+ {
+  "fg": "#2e3440",
+  "bg": "#88c0d0",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 6.24,
+  "count": 1,
+  "samples": [
+   "Info"
+  ],
+  "tags": "button",
+  "sizes": "12",
+  "pass": true
+ },
+ {
+  "fg": "#d8dee9",
+  "bg": "#434c5e",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 6.39,
+  "count": 3,
+  "samples": [
+   "Intent",
+   "title",
+   "message"
+  ],
+  "tags": "span",
+  "sizes": "12",
+  "pass": true
+ },
+ {
+  "fg": "#91c4d3",
+  "bg": "#2e3440",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 6.57,
+  "count": 1,
+  "samples": [
+   "Components"
+  ],
+  "tags": "a",
+  "sizes": "14",
+  "pass": true
+ },
+ {
+  "fg": "#c9dde9",
+  "bg": "#374860",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 6.64,
+  "count": 1,
+  "samples": [
+   "Design System"
+  ],
+  "tags": "span",
+  "sizes": "12",
+  "pass": true
+ },
+ {
+  "fg": "#91c4d3",
+  "bg": "#282d37",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 7.26,
+  "count": 1,
+  "samples": [
+   "use"
+  ],
+  "tags": "span",
+  "sizes": "14",
+  "pass": true
+ },
+ {
+  "fg": "#d8dee9",
+  "bg": "#3b4252",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 7.45,
+  "count": 10,
+  "samples": [
+   "rust",
+   "rust",
+   "rust"
+  ],
+  "tags": "span,p,a",
+  "sizes": "12,14",
+  "pass": true
+ },
+ {
+  "fg": "#eceff4",
+  "bg": "#434c5e",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 7.49,
+  "count": 3,
+  "samples": [
+   "Success",
+   "Warning",
+   "Error"
+  ],
+  "tags": "button",
+  "sizes": "12",
+  "pass": true
+ },
+ {
+  "fg": "#e5e9f0",
+  "bg": "#374860",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 7.64,
+  "count": 1,
+  "samples": [
+   "This is an alert message with important "
+  ],
+  "tags": "p",
+  "sizes": "14",
+  "pass": true
+ },
+ {
+  "fg": "#eceff4",
+  "bg": "#374860",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 8.07,
+  "count": 1,
+  "samples": [
+   "Alert Title"
+  ],
+  "tags": "span",
+  "sizes": "14",
+  "pass": true
+ },
+ {
+  "fg": "#e5e9f0",
+  "bg": "#3b4252",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 8.26,
+  "count": 1,
+  "samples": [
+   "rwire"
+  ],
+  "tags": "span",
+  "sizes": "18",
+  "pass": true
+ },
+ {
+  "fg": "#eceff4",
+  "bg": "#3b4252",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 8.73,
+  "count": 5,
+  "samples": [
+   "Prop",
+   "Type",
+   "Default"
+  ],
+  "tags": "th,div",
+  "sizes": "14",
+  "pass": true
+ },
+ {
+  "fg": "#bcd6bc",
+  "bg": "#282d37",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 8.87,
+  "count": 10,
+  "samples": [
+   "\"Note\"",
+   "\"Your changes have been saved\"",
+   "\"Error\""
+  ],
+  "tags": "span",
+  "sizes": "14",
+  "pass": true
+ },
+ {
+  "fg": "#d8dee9",
+  "bg": "#2e3440",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 9.25,
+  "count": 16,
+  "samples": [
+   "Docs",
+   "Examples",
+   "Layout"
+  ],
+  "tags": "a,div,p,span",
+  "sizes": "14,12,18",
+  "pass": true
+ },
+ {
+  "fg": "#e5e9f0",
+  "bg": "#2e3440",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 10.26,
+  "count": 150,
+  "samples": [
+   "rwire",
+   "Components",
+   "ChatScroll"
+  ],
+  "tags": "a,h2,span",
+  "sizes": "18,14,20,16",
+  "pass": true
+ },
+ {
+  "fg": "#e5e9f0",
+  "bg": "#2e3440",
+  "large": true,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 10.26,
+  "count": 1,
+  "samples": [
+   "Alert"
+  ],
+  "tags": "h1",
+  "sizes": "30",
+  "pass": true
+ },
+ {
+  "fg": "#eceff4",
+  "bg": "#2e3440",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 10.84,
+  "count": 12,
+  "samples": [
+   "Studio",
+   "Nord",
+   "Comfortable"
+  ],
+  "tags": "button,td",
+  "sizes": "12,14",
+  "pass": true
+ },
+ {
+  "fg": "#e5e9f0",
+  "bg": "#282d37",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 11.34,
+  "count": 16,
+  "samples": [
+   "Alert::new()\n    .title(\"Alert Title\")\n ",
+   "rwire_components::{Alert, AlertIntent};",
+   "Alert::info()\n    .title("
+  ],
+  "tags": "code,span",
+  "sizes": "14",
+  "pass": true
+ }
+]

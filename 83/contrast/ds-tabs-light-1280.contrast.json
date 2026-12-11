@@ -1,0 +1,311 @@
+[
+ {
+  "fg": "#566748",
+  "bg": "#babfc8",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 3.32,
+  "count": 6,
+  "samples": [
+   "\"Overview\"",
+   "\"Settings\"",
+   "\"History\""
+  ],
+  "tags": "span",
+  "sizes": "14",
+  "pass": false
+ },
+ {
+  "fg": "#466389",
+  "bg": "#babfc8",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 3.34,
+  "count": 5,
+  "samples": [
+   "use",
+   "let",
+   "mut"
+  ],
+  "tags": "span",
+  "sizes": "14",
+  "pass": false
+ },
+ {
+  "fg": "#717171",
+  "bg": "#d8dee9",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 3.61,
+  "count": 2,
+  "samples": [
+   "Navigation",
+   "Tabs"
+  ],
+  "tags": "span",
+  "sizes": "14",
+  "pass": false
+ },
+ {
+  "fg": "#4c566a",
+  "bg": "#babfc8",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 4,
+  "count": 3,
+  "samples": [
+   "// Set the active tab by 0-based index",
+   "// \"Tab 2\" is active",
+   "// Build tabs from a list"
+  ],
+  "tags": "span",
+  "sizes": "14",
+  "pass": false
+ },
+ {
+  "fg": "#717171",
+  "bg": "#eceff4",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 4.23,
+  "count": 2,
+  "samples": [
+   "Settings",
+   "Activity"
+  ],
+  "tags": "button",
+  "sizes": "14",
+  "pass": false
+ },
+ {
+  "fg": "#6f4639",
+  "bg": "#babfc8",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 4.36,
+  "count": 2,
+  "samples": [
+   "0",
+   "1"
+  ],
+  "tags": "span",
+  "sizes": "14",
+  "pass": false
+ },
+ {
+  "fg": "#466389",
+  "bg": "#d8dee9",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 4.56,
+  "count": 1,
+  "samples": [
+   "Components"
+  ],
+  "tags": "a",
+  "sizes": "14",
+  "pass": true
+ },
+ {
+  "fg": "#3d5a80",
+  "bg": "#c9dde9",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 5.05,
+  "count": 3,
+  "samples": [
+   "Design System",
+   "Tabs",
+   "Tabs"
+  ],
+  "tags": "span,a",
+  "sizes": "12,14",
+  "pass": true
+ },
+ {
+  "fg": "#466389",
+  "bg": "#eceff4",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 5.35,
+  "count": 1,
+  "samples": [
+   "Overview"
+  ],
+  "tags": "button",
+  "sizes": "14",
+  "pass": true
+ },
+ {
+  "fg": "#4c566a",
+  "bg": "#d8dee9",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 5.46,
+  "count": 10,
+  "samples": [
+   "Docs",
+   "Examples",
+   "Layout"
+  ],
+  "tags": "a,div,p,span",
+  "sizes": "14,12,18",
+  "pass": true
+ },
+ {
+  "fg": "#4c566a",
+  "bg": "#e5e9f0",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 6.06,
+  "count": 16,
+  "samples": [
+   "Layout",
+   "Forms",
+   "Data Display"
+  ],
+  "tags": "div,span,p,a",
+  "sizes": "12,14",
+  "pass": true
+ },
+ {
+  "fg": "#4c566a",
+  "bg": "#eceff4",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 6.4,
+  "count": 1,
+  "samples": [
+   "active"
+  ],
+  "tags": "span",
+  "sizes": "12",
+  "pass": true
+ },
+ {
+  "fg": "#2e3440",
+  "bg": "#babfc8",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 6.76,
+  "count": 16,
+  "samples": [
+   "Tabs::new()\n    .tab(Tab::new(\"Overview\"",
+   "rwire_components::{Tabs, Tab};",
+   "Tabs::new()\n    .tab(Tab::new("
+  ],
+  "tags": "code,span",
+  "sizes": "14",
+  "pass": true
+ },
+ {
+  "fg": "#2e3440",
+  "bg": "#d8dee9",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 9.25,
+  "count": 80,
+  "samples": [
+   "rwire",
+   "Components",
+   "ChatScroll"
+  ],
+  "tags": "a,h2,span",
+  "sizes": "18,14,20,16",
+  "pass": true
+ },
+ {
+  "fg": "#2e3440",
+  "bg": "#d8dee9",
+  "large": true,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 9.25,
+  "count": 1,
+  "samples": [
+   "Tabs"
+  ],
+  "tags": "h1",
+  "sizes": "30",
+  "pass": true
+ },
+ {
+  "fg": "#2e3440",
+  "bg": "#e5e9f0",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 10.26,
+  "count": 70,
+  "samples": [
+   "ChatScroll",
+   "Stack",
+   "Grid"
+  ],
+  "tags": "a,span",
+  "sizes": "14,18",
+  "pass": true
+ },
+ {
+  "fg": "#242933",
+  "bg": "#d8dee9",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 10.8,
+  "count": 9,
+  "samples": [
+   "Studio",
+   "Nord",
+   "Comfortable"
+  ],
+  "tags": "button,th,td",
+  "sizes": "12,14",
+  "pass": true
+ },
+ {
+  "fg": "#2e3440",
+  "bg": "#eceff4",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 10.84,
+  "count": 1,
+  "samples": [
+   "Overview content"
+  ],
+  "tags": "p",
+  "sizes": "16",
+  "pass": true
+ },
+ {
+  "fg": "#242933",
+  "bg": "#e5e9f0",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 11.98,
+  "count": 2,
+  "samples": [
+   "Ecosystem",
+   "Community"
+  ],
+  "tags": "div",
+  "sizes": "14",
+  "pass": true
+ }
+]

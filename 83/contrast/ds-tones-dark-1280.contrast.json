@@ -1,0 +1,528 @@
+[
+ {
+  "fg": "#717171",
+  "bg": "#2e3440",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 2.56,
+  "count": 2,
+  "samples": [
+   "Data Display",
+   "Tones"
+  ],
+  "tags": "span",
+  "sizes": "14",
+  "pass": false
+ },
+ {
+  "fg": "#eceff4",
+  "bg": "#5e81ac",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 3.5,
+  "count": 1,
+  "samples": [
+   "m"
+  ],
+  "tags": "span",
+  "sizes": "14",
+  "pass": false
+ },
+ {
+  "fg": "#cfb3ca",
+  "bg": "#434c5e",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 4.5,
+  "count": 1,
+  "samples": [
+   "cat 2"
+  ],
+  "tags": "span",
+  "sizes": "12",
+  "pass": true
+ },
+ {
+  "fg": "#91c4d3",
+  "bg": "#3d4d65",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 4.51,
+  "count": 1,
+  "samples": [
+   "cat 1"
+  ],
+  "tags": "span",
+  "sizes": "12",
+  "pass": true
+ },
+ {
+  "fg": "#9cc3c2",
+  "bg": "#434c5e",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 4.52,
+  "count": 1,
+  "samples": [
+   "cat 3"
+  ],
+  "tags": "span",
+  "sizes": "12",
+  "pass": true
+ },
+ {
+  "fg": "#deb2a7",
+  "bg": "#434c5e",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 4.53,
+  "count": 1,
+  "samples": [
+   "cat 4"
+  ],
+  "tags": "span",
+  "sizes": "12",
+  "pass": true
+ },
+ {
+  "fg": "#91c4d3",
+  "bg": "#434c5e",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 4.54,
+  "count": 1,
+  "samples": [
+   "cat 1"
+  ],
+  "tags": "span",
+  "sizes": "12",
+  "pass": true
+ },
+ {
+  "fg": "#ebadad",
+  "bg": "#434c5e",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 4.57,
+  "count": 1,
+  "samples": [
+   "danger"
+  ],
+  "tags": "span",
+  "sizes": "12",
+  "pass": true
+ },
+ {
+  "fg": "#cfb3ca",
+  "bg": "#4f4757",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 4.62,
+  "count": 1,
+  "samples": [
+   "cat 2"
+  ],
+  "tags": "span",
+  "sizes": "12",
+  "pass": true
+ },
+ {
+  "fg": "#a9cfda",
+  "bg": "#415661",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 4.63,
+  "count": 1,
+  "samples": [
+   "cat 6"
+  ],
+  "tags": "span",
+  "sizes": "12",
+  "pass": true
+ },
+ {
+  "fg": "#deb2a7",
+  "bg": "#594548",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 4.66,
+  "count": 1,
+  "samples": [
+   "cat 4"
+  ],
+  "tags": "span",
+  "sizes": "12",
+  "pass": true
+ },
+ {
+  "fg": "#9cc3c2",
+  "bg": "#3d4c53",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 4.67,
+  "count": 1,
+  "samples": [
+   "cat 3"
+  ],
+  "tags": "span",
+  "sizes": "12",
+  "pass": true
+ },
+ {
+  "fg": "#ebcb8b",
+  "bg": "#6d4b46",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 4.9,
+  "count": 1,
+  "samples": [
+   "warning"
+  ],
+  "tags": "span",
+  "sizes": "12",
+  "pass": true
+ },
+ {
+  "fg": "#a3c9dc",
+  "bg": "#394c64",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 4.99,
+  "count": 2,
+  "samples": [
+   "Tones",
+   "Tones"
+  ],
+  "tags": "a",
+  "sizes": "14",
+  "pass": true
+ },
+ {
+  "fg": "#bcd6bc",
+  "bg": "#485646",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 5,
+  "count": 1,
+  "samples": [
+   "success"
+  ],
+  "tags": "span",
+  "sizes": "12",
+  "pass": true
+ },
+ {
+  "fg": "#ebcb8b",
+  "bg": "#55504a",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 5.11,
+  "count": 1,
+  "samples": [
+   "cat 5"
+  ],
+  "tags": "span",
+  "sizes": "12",
+  "pass": true
+ },
+ {
+  "fg": "#a9cfda",
+  "bg": "#434c5e",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 5.19,
+  "count": 1,
+  "samples": [
+   "cat 6"
+  ],
+  "tags": "span",
+  "sizes": "12",
+  "pass": true
+ },
+ {
+  "fg": "#c8cbcf",
+  "bg": "#434c5e",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 5.3,
+  "count": 1,
+  "samples": [
+   "neutral"
+  ],
+  "tags": "span",
+  "sizes": "12",
+  "pass": true
+ },
+ {
+  "fg": "#c8cbcf",
+  "bg": "#424b57",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 5.43,
+  "count": 1,
+  "samples": [
+   "neutral"
+  ],
+  "tags": "span",
+  "sizes": "12",
+  "pass": true
+ },
+ {
+  "fg": "#ebcb8b",
+  "bg": "#434c5e",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 5.52,
+  "count": 2,
+  "samples": [
+   "warning",
+   "cat 5"
+  ],
+  "tags": "span",
+  "sizes": "12",
+  "pass": true
+ },
+ {
+  "fg": "#bcd6bc",
+  "bg": "#434c5e",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 5.54,
+  "count": 1,
+  "samples": [
+   "success"
+  ],
+  "tags": "span",
+  "sizes": "12",
+  "pass": true
+ },
+ {
+  "fg": "#ebadad",
+  "bg": "#59333d",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 5.65,
+  "count": 1,
+  "samples": [
+   "danger"
+  ],
+  "tags": "span",
+  "sizes": "12",
+  "pass": true
+ },
+ {
+  "fg": "#c9dde9",
+  "bg": "#434c5e",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 6.16,
+  "count": 2,
+  "samples": [
+   "accent",
+   "info"
+  ],
+  "tags": "span",
+  "sizes": "12",
+  "pass": true
+ },
+ {
+  "fg": "#91c4d3",
+  "bg": "#2e3440",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 6.57,
+  "count": 1,
+  "samples": [
+   "Components"
+  ],
+  "tags": "a",
+  "sizes": "14",
+  "pass": true
+ },
+ {
+  "fg": "#c9dde9",
+  "bg": "#374860",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 6.64,
+  "count": 3,
+  "samples": [
+   "Design System",
+   "accent",
+   "info"
+  ],
+  "tags": "span",
+  "sizes": "12",
+  "pass": true
+ },
+ {
+  "fg": "#d8dee9",
+  "bg": "#3b4252",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 7.45,
+  "count": 6,
+  "samples": [
+   "Server-side UI framework with a binary p",
+   "Website",
+   "Docs"
+  ],
+  "tags": "p,a",
+  "sizes": "14",
+  "pass": true
+ },
+ {
+  "fg": "#eceff4",
+  "bg": "#434c5e",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 7.49,
+  "count": 1,
+  "samples": [
+   "solid"
+  ],
+  "tags": "label",
+  "sizes": "14",
+  "pass": true
+ },
+ {
+  "fg": "#e5e9f0",
+  "bg": "#3b4252",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 8.26,
+  "count": 1,
+  "samples": [
+   "rwire"
+  ],
+  "tags": "span",
+  "sizes": "18",
+  "pass": true
+ },
+ {
+  "fg": "#eceff4",
+  "bg": "#3b4252",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 8.73,
+  "count": 5,
+  "samples": [
+   "Prop",
+   "Type",
+   "Default"
+  ],
+  "tags": "th,div",
+  "sizes": "14",
+  "pass": true
+ },
+ {
+  "fg": "#d8dee9",
+  "bg": "#2e3440",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 9.25,
+  "count": 16,
+  "samples": [
+   "Docs",
+   "Examples",
+   "Layout"
+  ],
+  "tags": "a,div,p,span",
+  "sizes": "14,12,18",
+  "pass": true
+ },
+ {
+  "fg": "#e5e9f0",
+  "bg": "#2e3440",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 10.26,
+  "count": 141,
+  "samples": [
+   "rwire",
+   "Components",
+   "ChatScroll"
+  ],
+  "tags": "a,h2",
+  "sizes": "18,14,20",
+  "pass": true
+ },
+ {
+  "fg": "#e5e9f0",
+  "bg": "#2e3440",
+  "large": true,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 10.26,
+  "count": 1,
+  "samples": [
+   "Tones"
+  ],
+  "tags": "h1",
+  "sizes": "30",
+  "pass": true
+ },
+ {
+  "fg": "#eceff4",
+  "bg": "#2e3440",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 10.84,
+  "count": 6,
+  "samples": [
+   "Studio",
+   "Nord",
+   "Comfortable"
+  ],
+  "tags": "button,td",
+  "sizes": "12,14",
+  "pass": true
+ },
+ {
+  "fg": "#e5e9f0",
+  "bg": "#282d37",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 11.34,
+  "count": 1,
+  "samples": [
+   "// Theme::new().palette(palettes::nord()"
+  ],
+  "tags": "code",
+  "sizes": "14",
+  "pass": true
+ }
+]

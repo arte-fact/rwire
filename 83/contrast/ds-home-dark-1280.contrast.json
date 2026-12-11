@@ -1,0 +1,163 @@
+[
+ {
+  "fg": "#9e9eff",
+  "bg": "#434c5e",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 3.61,
+  "count": 6,
+  "samples": [
+   "Layout",
+   "Forms",
+   "Data Display"
+  ],
+  "tags": "h3",
+  "sizes": "18",
+  "pass": false
+ },
+ {
+  "fg": "#d8dee9",
+  "bg": "#434c5e",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 6.39,
+  "count": 12,
+  "samples": [
+   "11 components",
+   "ChatScroll, Stack, Grid, Container, Card",
+   "13 components"
+  ],
+  "tags": "p",
+  "sizes": "14",
+  "pass": true
+ },
+ {
+  "fg": "#c9dde9",
+  "bg": "#374860",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 6.64,
+  "count": 1,
+  "samples": [
+   "Design System"
+  ],
+  "tags": "span",
+  "sizes": "12",
+  "pass": true
+ },
+ {
+  "fg": "#d8dee9",
+  "bg": "#3b4252",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 7.45,
+  "count": 6,
+  "samples": [
+   "Server-side UI framework with a binary p",
+   "Website",
+   "Docs"
+  ],
+  "tags": "p,a",
+  "sizes": "14",
+  "pass": true
+ },
+ {
+  "fg": "#e5e9f0",
+  "bg": "#3b4252",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 8.26,
+  "count": 1,
+  "samples": [
+   "rwire"
+  ],
+  "tags": "span",
+  "sizes": "18",
+  "pass": true
+ },
+ {
+  "fg": "#eceff4",
+  "bg": "#3b4252",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 8.73,
+  "count": 2,
+  "samples": [
+   "Ecosystem",
+   "Community"
+  ],
+  "tags": "div",
+  "sizes": "14",
+  "pass": true
+ },
+ {
+  "fg": "#d8dee9",
+  "bg": "#2e3440",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 9.25,
+  "count": 3,
+  "samples": [
+   "Docs",
+   "Examples",
+   "70 production-ready components with type"
+  ],
+  "tags": "a,p",
+  "sizes": "14,18",
+  "pass": true
+ },
+ {
+  "fg": "#e5e9f0",
+  "bg": "#2e3440",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 10.26,
+  "count": 1,
+  "samples": [
+   "rwire"
+  ],
+  "tags": "a",
+  "sizes": "18",
+  "pass": true
+ },
+ {
+  "fg": "#e5e9f0",
+  "bg": "#2e3440",
+  "large": true,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 10.26,
+  "count": 1,
+  "samples": [
+   "rwire Design System"
+  ],
+  "tags": "h1",
+  "sizes": "30",
+  "pass": true
+ },
+ {
+  "fg": "#eceff4",
+  "bg": "#2e3440",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 10.84,
+  "count": 3,
+  "samples": [
+   "Studio",
+   "Nord",
+   "Comfortable"
+  ],
+  "tags": "button",
+  "sizes": "12",
+  "pass": true
+ }
+]
