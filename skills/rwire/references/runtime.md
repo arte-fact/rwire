@@ -22,7 +22,7 @@ runtime/
 | `npm run build` | bundles `src/` into `dist/runtime.min.js` and the extensions |
 | `npm test` | builds, then runs `node --test test/*.test.ts` |
 | `npm run check` | `tsc --noEmit` — types only, no build |
-| `npm run sync` | copies `dist/` into `libs/rwire/assets/runtime.min.js`, `libs/rwire/assets/ext/vim.min.js`, `libs/rwire-map/assets/map.min.js`, `libs/rwire-push/assets/push.min.js` |
+| `npm run sync` | copies `dist/` into `libs/rwire/assets/runtime.min.js`, `libs/rwire/assets/ext/{vim,a11y}.min.js`, `libs/rwire-map/assets/map.min.js`, `libs/rwire-push/assets/push.min.js`, `libs/rwire-audio/assets/{audio,audio-worklet}.min.js` |
 
 ## The rule
 
@@ -33,8 +33,9 @@ regenerates it from `libs/rwire/src/protocol/opcodes.rs` and stamps it "DO NOT E
 
 CI rebuilds and fails on `git diff` for `libs/rwire/assets/runtime.min.js` and
 `runtime/src/opcodes.ts` only (`.github/workflows/ci.yml`, last step). The extension assets
-(`libs/rwire/assets/ext/vim.min.js`, `libs/rwire-map/assets/map.min.js`,
-`libs/rwire-push/assets/push.min.js`) are **not** diffed: a stale one passes CI silently, so
+(`libs/rwire/assets/ext/{vim,a11y}.min.js`, `libs/rwire-map/assets/map.min.js`,
+`libs/rwire-push/assets/push.min.js`, `libs/rwire-audio/assets/{audio,audio-worklet}.min.js`)
+are **not** diffed: a stale one passes CI silently, so
 check `git status` after `npm run sync` yourself.
 
 So a runtime change commits together: the `src/*.ts` you changed, the regenerated

@@ -47,7 +47,7 @@ RWIRE_RUNTIME=$PWD/dist/runtime.min.js cargo test -p rwire --test wire_roundtrip
 | `opcodes.ts` | GENERATED from `protocol/opcodes.rs` by `build.mjs` — do not edit |
 | `state.ts` | shared mutable state `st` (symbols, word table, socket, composites, morph staging) + name maps `E/V/P/Y/AT/AV/SE`, `A` seed |
 | `varint.ts` | `rv`/`wv` — mirrors `protocol/varint.rs` |
-| `sanitize.ts` | `sa` — refuses `on*` attrs and `javascript:` URLs |
+| `sanitize.ts` | `sa` — refuses `on*` attrs and `javascript:`, `vbscript:` and non-image `data:` URLs |
 | `events.ts` | `gp` payload collection, `se`/`sep` wire messages, `snd` input debounce |
 | `delegate.ts` | event delegation: bindings store a record on the element (`__b`), one document-level dispatcher per event type |
 | `morph.ts` | `me`/`mk` node-reuse reconciliation, `fm` staged flush |
@@ -74,14 +74,19 @@ RWIRE_RUNTIME=$PWD/dist/runtime.min.js cargo test -p rwire --test wire_roundtrip
 ## Lazy extensions (`src/ext/*.ts`)
 
 Separate ESM modules, built by `build.mjs` (the `EXTS` list) and vendored by `sync.mjs`
-(`EXT_DEST`: vim into the core crate, map, push and audio into `libs/rwire-map`,
-`libs/rwire-push` and `libs/rwire-audio`); the core loader imports
+(`EXT_DEST`: vim and a11y into the core crate, map, push and audio into `libs/rwire-map`,
+`libs/rwire-push` and `libs/rwire-audio`, `audio-worklet` beside `audio`); the core loader imports
 one from `/_rw/ext/<name>.js` the first time a batch hints it (`MOD_DEF`, from
-`ElementBuilder::ext("<name>")`). The core serves vim itself; any other module is served
+`ElementBuilder::ext("<name>")`). The core serves vim and a11y itself; any other module is served
 by the crate or app that ships it, through `ServerWithRoot::asset`. A module exports `v`
-(a version stamp) and `i(document)`, its installer. Four exist:
+(a version stamp) and `i(document)`, its installer. Five exist:
 
 - `vim` — modal editing on `[data-vim]` textareas (docs/archive/vim-mode-design.md).
+- `a11y` — the keyboard and focus behaviour of the ARIA widgets the components render: arrow
+  keys move focus among the `role="tab"` / `role="menuitem"` peers, `data-trap` keeps focus in
+  an open dialog and returns it to the opener, `data-focus-first` focuses an open menu's first
+  item, and Escape closes the innermost of several overlays. Served by the core crate, like
+  vim (`/_rw/ext/a11y.js`).
 - `map` — pan (drag), pinch and wheel zoom of an `<svg data-map viewBox>`; writes the
   `viewBox` itself and, 150 ms after the gesture, copies it into the value of the
   `<input data-map-view>` beside the svg and dispatches `input`, so a bound `Ev::Input`
