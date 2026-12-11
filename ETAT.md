@@ -8,7 +8,7 @@ Step 1 (empty the PR queue) is done. rwire is feature-frozen: it only takes chan
 
 ## Main
 
-Upstream (GitHub) main is **84e2256**; CI green on that commit (`rust` and `runtime`
+Upstream (GitHub) main is **0cb41a9**; CI green on that commit (`rust` and `runtime`
 check runs: success). Merged by the owner since the last status:
 
 - #35 — docs: multi-state renderers and nested regions (guide, skill, pitfalls).
@@ -17,25 +17,24 @@ check runs: success). Merged by the owner since the last status:
 - #38 — a text encoding never changes the text it carries.
 - #39 — search snippets cut on char boundaries, never panic.
 - #40 — client toggles first met after a connection's first render are bound.
+- #41 — the accent scale gets a dark variant, so accent text reads in dark mode.
+- #42 — accent text reads at AA in light mode.
 
 ## Open PRs
 
-None on GitHub. Queue order, agreed with the doc-reader coordinator:
+This ETAT refresh (`docs/etat-refresh`), as a draft. Queue, one open PR at a time:
 
-1. doc-reader's `fix/accent-scale-in-dark-mode`.
-2. This ETAT refresh (`docs/etat-refresh`).
-3. The #32 fix.
-4. doc-reader's light-mode contrast fix (games/doc-reader-opus#14).
+1. This ETAT refresh.
+2. The #32 fix (`fix/audio-page-closed-closes-queue`), opened once this PR is merged or closed.
 
-Steps 3 and 4 can be swapped by agreement. Without a token on this machine, reviewed
-branches are pushed and opened as draft PRs by Topaze.
+The doc-reader team has nothing queued.
 
 Issue #32 (rwire-audio: `page_closed` leaves the link queue open): exception to the
-freeze granted by the owner on 2026-12-10; fix in progress.
+freeze granted by the owner on 2026-12-10; the fix is ready and cross-reviewed on its branch.
 
-## Waiting branches (no PR; 1 to 5 unique commits each, 148 commits behind main)
+## Waiting branches (no PR; 1 to 5 unique commits each, 152 commits behind main)
 
-Triaged against 84e2256: none of their content is on main; none is deleted. Verdicts are
+Triaged against 84e2256 (#41 and #42 since then touch only the theme): none of their content is on main; none is deleted. Verdicts are
 measured against the feature freeze (provisional, set by the coordinator). Merge results
 come from `git merge-tree` and throwaway merges, not real rebases.
 
@@ -69,8 +68,7 @@ From §5 of the rwire trial notes (MR !20):
 ## Process
 
 Changelog fragments in `changelog.d/`; never push to `main`; merges by the owner only.
-Agents on this machine have no GitHub token yet: branches are prepared and reviewed
-locally, pushed once a token exists.
+Agents on office push their own branches and open draft PRs.
 
 ## claw-rwire (provisional)
 
