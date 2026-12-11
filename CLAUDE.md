@@ -66,6 +66,8 @@ rwire/
 │   ├── rwire-audio/         # Microphone capture + gapless playback over a dedicated audio socket (`audio` extension)
 │   └── rwire-themes/        # Predefined styles and palettes
 ├── runtime/                 # TypeScript source of the JS runtime → builds libs/rwire/assets/runtime.min.js
+├── bench/
+│   └── conn-memory/         # Server memory per live connection (the figure the website quotes)
 ├── apps/
 │   ├── llama-modnitor/      # LLM launcher + hardware monitor (real-world app; runtime data gitignored)
 │   ├── rwire-website/       # Marketing landing page
