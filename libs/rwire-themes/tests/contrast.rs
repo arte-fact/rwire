@@ -107,10 +107,10 @@ fn palettes() -> Vec<(&'static str, Option<ColorPalette>)> {
     vec![
         ("default", None),
         ("nord", Some(palettes::nord())),
-        // The rwire website's theme: the default palette with a seeded accent
-        // (`apps/rwire-website/src/main.rs`, `site_theme`), not a built-in.
+        // The default palette with a seeded accent (what `Theme::accent` gives),
+        // not a built-in: an app that only picks its brand colour.
         (
-            "website",
+            "default+accent",
             Some(ColorPalette::default().with_accent(ColorScale::from_color("#5e81ac"))),
         ),
         ("catppuccin", Some(palettes::catppuccin())),
