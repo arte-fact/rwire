@@ -889,10 +889,23 @@ fn root_block(theme: &Theme, is_dark: bool) -> String {
         css_var(&mut css, "E", &rp.neutral[10]); // on-muted
     }
 
-    // Mode-independent vars
+    // The accent scale. Light mode: the palette's steps. Dark mode: the grounds
+    // (steps 1 to 5) are the brand step laid over the app background, the
+    // borders, marks and solid fills (6 to 10) stay, and the text steps (11,
+    // 12) are set after the style, readable on what it leaves (`accent_text`).
     for (i, color) in rp.accent.iter().enumerate() {
-        vn(&mut css, "n", i + 1, color);
+        use crate::tokens::palette::css_color_to_hex as hex;
+        if !is_dark {
+            vn(&mut css, "n", i + 1, color);
+        } else if let Some(&t) = DARK_ACCENT_GROUNDS.get(i) {
+            let ground = mix(&hex(&rp.accent[8]), &hex(&rp.neutral[11]), t);
+            vn(&mut css, "n", i + 1, &ground);
+        } else if i < 10 {
+            vn(&mut css, "n", i + 1, color);
+        }
     }
+
+    // Mode-independent vars
     css_var(&mut css, "o", &rp.green[8]); // success
     css_var(&mut css, "p", &rp.amber[8]); // warning
     css_var(&mut css, "q", &rp.red[8]); // error
@@ -926,6 +939,9 @@ fn root_block(theme: &Theme, is_dark: bool) -> String {
     tone_pairs(&mut css, &rp, is_dark);
     dot_colors(&mut css, &rp, is_dark);
     link_color(&mut css, &rp, is_dark);
+    if is_dark {
+        accent_text(&mut css, &rp);
+    }
 
     // --- Q-vars (theme-style hooks for non-color customization) ---
     (theme.style.q_css)(&mut css, is_dark);
@@ -1351,16 +1367,58 @@ fn link_color(css: &mut String, rp: &ResolvedPalette, is_dark: bool) {
     let preferred = declared_color(css, "lk")
         .unwrap_or_else(|| rp.accent[if is_dark { 5 } else { 10 }].clone());
     let toward = if is_dark { "#ffffff" } else { "#000000" };
-    let p = hex(&preferred);
-    let link = std::iter::once(p.clone())
-        .chain((1..=100).map(|i| mix(toward, &p, f64::from(i) * 0.01)))
+    css_var(
+        css,
+        "lk",
+        &nearest_readable(&hex(&preferred), toward, &grounds),
+    );
+}
+
+/// How strongly the brand step tints the app background for the dark accent
+/// grounds `--n1` to `--n5`, faintest first.
+const DARK_ACCENT_GROUNDS: [f64; 5] = [0.06, 0.1, 0.15, 0.22, 0.3];
+
+/// Dark mode: the accent text steps, `--n11` (`St::TextAccent`: rwire-markdown's
+/// links and code keywords, a primary tag) and `--n12` (the active entry of a
+/// sidebar or a table of contents). The palette's steps 11 and 12 are its
+/// darkest, made for a light ground; here each starts from a pale step (6, 4)
+/// and takes the nearest color that reads at [`MIN_TEXT_CONTRAST`] on the plain
+/// grounds as the style left them, `--n11` also on the accent grounds a tag
+/// and a stepper set it on (`--n3`, `--n4`). Called after the style.
+fn accent_text(css: &mut String, rp: &ResolvedPalette) {
+    use crate::tokens::palette::css_color_to_hex as hex;
+    let grounds = |css: &str, names: &[&str]| -> Vec<String> {
+        names
+            .iter()
+            .filter_map(|name| declared_color(css, name))
+            .map(|c| hex(&c))
+            .collect()
+    };
+    let n11 = nearest_readable(
+        &hex(&rp.accent[5]),
+        "#ffffff",
+        &grounds(css, &["a", "b", "r", "t", "n3", "n4"]),
+    );
+    let n12 = nearest_readable(
+        &hex(&rp.accent[3]),
+        "#ffffff",
+        &grounds(css, &["a", "b", "r", "t"]),
+    );
+    css_var(css, "n11", &n11);
+    css_var(css, "n12", &n12);
+}
+
+/// `preferred` if it reads at [`MIN_TEXT_CONTRAST`] on every ground, else the
+/// first that does as it is pushed toward `toward` in 1% steps, else `toward`.
+fn nearest_readable(preferred: &str, toward: &str, grounds: &[String]) -> String {
+    std::iter::once(preferred.to_string())
+        .chain((1..=100).map(|i| mix(toward, preferred, f64::from(i) * 0.01)))
         .find(|c| {
             grounds
                 .iter()
                 .all(|g| contrast_ratio(c, g) >= MIN_TEXT_CONTRAST)
         })
-        .unwrap_or_else(|| toward.to_string());
-    css_var(css, "lk", &link);
+        .unwrap_or_else(|| toward.to_string())
 }
 
 /// The last value declared for `--name` in `css`, when it is a plain color

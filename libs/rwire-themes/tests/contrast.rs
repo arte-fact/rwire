@@ -564,3 +564,51 @@ fn studio_nord_links_match_the_old_front() {
     println!("≠ light --lk  /app #4b6d96 worst {app:.2}; old rwire #4c6b94 worst {:.2}; rwire {light} worst {ours:.2}", worst("#4c6b94"));
     println!("= dark  --lk  #88c0d0 (nord8)");
 }
+
+/// Dark mode: the accent text steps (`St::TextAccent`, `St::TextAccent12`:
+/// `--n11`, `--n12`) read at AA on the plain grounds, and `--n11` on the accent
+/// grounds a primary tag and an active step set it on (`--n4`, `--n3`), in
+/// every built-in theme. rwire-markdown sets its links and code keywords in
+/// `TextAccent`; the accent scale was the same in both modes, so the dark mode
+/// kept the light mode's darkest steps (2.67:1 for Nord's links on the app
+/// ground, 2.28:1 on the subtle ground of a code block).
+#[test]
+fn accent_text_reads_at_aa_in_dark_mode() {
+    let pairs = [
+        (St::TextAccent, St::BgApp),
+        (St::TextAccent, St::BgSubtle),
+        (St::TextAccent, St::BgSurface),
+        (St::TextAccent, St::BgSurfaceRaised),
+        (St::TextAccent12, St::BgApp),
+        (St::TextAccent12, St::BgSubtle),
+        (St::TextAccent12, St::BgSurface),
+        (St::TextAccent12, St::BgSurfaceRaised),
+        (St::TextAccent11, St::BgAccent4),
+        (St::TextAccent11, St::BgAccent3),
+    ];
+    let mut out = Vec::new();
+    for (palette_name, palette) in palettes() {
+        for (style_name, style) in styles() {
+            let mut theme = Theme::dark().style(style);
+            if let Some(p) = palette.clone() {
+                theme = theme.palette(p);
+            }
+            let v = vars(&generate_theme_css(&theme));
+            for (text, ground) in pairs {
+                let (t, g) = (resolve(&v, var_of(text)), resolve(&v, var_of(ground)));
+                let r = contrast_ratio(&t, &g);
+                if r < MIN_TEXT_CONTRAST {
+                    out.push(format!(
+                        "{palette_name}/{style_name}: {text:?} on {ground:?} = {r:.2} ({t} on {g})"
+                    ));
+                }
+            }
+        }
+    }
+    assert!(
+        out.is_empty(),
+        "{} below AA:\n{}",
+        out.len(),
+        out.join("\n")
+    );
+}
