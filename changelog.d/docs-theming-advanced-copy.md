@@ -7,6 +7,7 @@
   (also in CLAUDE.md). Fonts: web fonts on `CapsuleConfig`, stacks on `Theme::fonts`.
 - The palettes and styles pages list every built-in (cloth, `ThemeStyle::flat()`,
   `styles::cloth()` / `styles::studio()`).
+- The rwire crate description gives the real runtime size (~22KB, ~8KB gzipped), not ~13KB.
 - Disconnected sessions are kept 24 hours, not 5 minutes (docs and two code comments).
 - Scaling: `idle_timeout` and `state_memory_limit` are documented as not enforced yet
   (#89), and the frame and message limits are the real ones.
