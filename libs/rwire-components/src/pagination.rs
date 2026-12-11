@@ -138,7 +138,7 @@ impl Pagination {
                 if current > 3 {
                     list = list
                         .append([el(El::Li)
-                            .append([el(El::Span).st([St::TextLow, St::PSm]).text("...")])]);
+                            .append([el(El::Span).st([St::TextFaint, St::PSm]).text("...")])]);
                 }
             }
 
@@ -166,7 +166,7 @@ impl Pagination {
                 if current < total - 2 {
                     list = list
                         .append([el(El::Li)
-                            .append([el(El::Span).st([St::TextLow, St::PSm]).text("...")])]);
+                            .append([el(El::Span).st([St::TextFaint, St::PSm]).text("...")])]);
                 }
 
                 let is_current = current == total;
