@@ -1,0 +1,10 @@
+[package]
+name = "site-chrome"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "The header and footer the four rwire sites share"
+
+[dependencies]
+rwire = { path = "../../libs/rwire" }
+rwire-components = { path = "../../libs/rwire-components" }
