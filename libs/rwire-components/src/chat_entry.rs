@@ -173,7 +173,7 @@ impl ChatEntry {
             if let Some(time) = &self.time {
                 bubble_meta.push(
                     el(El::Span)
-                        .st([St::TextLow, St::TextXs])
+                        .st([St::TextFaint, St::TextXs])
                         .text(time.as_ref()),
                 );
             }
@@ -206,7 +206,7 @@ impl ChatEntry {
             if let Some(time) = &self.time {
                 header.push(
                     el(El::Span)
-                        .st([St::TextLow, St::TextXs])
+                        .st([St::TextFaint, St::TextXs])
                         .text(time.as_ref()),
                 );
             }

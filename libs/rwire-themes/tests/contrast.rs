@@ -29,6 +29,8 @@ const PAIRS: &[(St, St)] = &[
     (St::TextOnPrimary, St::BgPrimary),
     (St::TextOnPrimary, St::BgPrimaryHover),
     // Ordinary text on the accent-subtle ground (a selected row).
+    // The accent text on it: the active entry of a sidebar or a tree (TreeView).
+    (St::TextAccent12, St::BgAccentSubtle),
     (St::TextDefault, St::BgAccentSubtle),
     (St::TextHigh, St::BgAccentSubtle),
     // The muted text (secondary text, help, breadcrumbs) on the plain grounds.
