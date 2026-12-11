@@ -14,11 +14,29 @@ compose() {
     docker compose -p rwire-sites -f deploy/compose.prod.yml --env-file "$ENV_FILE" "$@"
 }
 
-# 0. A late pipeline never puts an older image back. When the tip of `main` is
-#    another commit that already has an image, the tip's own pipeline deploys
-#    it, so this one stops. A tip with no image (a docs-only merge builds none)
-#    lets this one deploy: the latest site change still goes out. If the tip
-#    cannot be read, deploy anyway and say so (provisional policy).
+# 0. A late pipeline never puts an older image back.
+#    a. The running version, read once (step 2 reuses it).
+running=""
+cid=$(compose ps -q website 2>/dev/null || true)
+if [ -n "$cid" ]; then
+    running=$(docker inspect --format '{{.Config.Image}}' "$cid")
+fi
+#    b. When the running image is a newer commit of `main` (it descends from
+#       this pipeline's commit), stop: deploying would go back. If its commit
+#       cannot be resolved (`previous` after a rollback, history not fetched),
+#       the tip rule below decides.
+running_sha=${running#"$image":}
+if [ -n "$running" ] && [ "$running_sha" != "$running" ] && [ "$running_sha" != previous ] &&
+    [ "$running_sha" != "$CI_COMMIT_SHA" ] &&
+    git fetch --quiet --depth=50 origin main 2>/dev/null &&
+    git merge-base --is-ancestor "$CI_COMMIT_SHA" "$running_sha" 2>/dev/null; then
+    echo "running ${running_sha} is newer than ${IMAGE_TAG}; ${IMAGE_TAG} not deployed" >&2
+    exit 0
+fi
+#    c. When the tip of `main` is another commit that already has an image, the
+#       tip's own pipeline deploys it, so this one stops. A tip with no image (a
+#       docs-only merge builds none) lets this one deploy. If the tip cannot be
+#       read, deploy anyway and say so (provisional policy).
 tip=$(git ls-remote "$CI_REPOSITORY_URL" refs/heads/main 2>/dev/null | cut -f1)
 if [ -z "$tip" ]; then
     echo "tip unreadable; deploying ${IMAGE_TAG} anyway (tip not checked)" >&2
@@ -50,13 +68,9 @@ for site in website: docs:/app/docs design-system:/app/components-docs examples:
     echo "gate: rwire-$name ready"
 done
 
-# 2. Remember the running version, unless it is this one (a redeploy keeps the
-#    existing `previous`) or nothing runs yet (first deploy: no rollback target).
-running=""
-cid=$(compose ps -q website 2>/dev/null || true)
-if [ -n "$cid" ]; then
-    running=$(docker inspect --format '{{.Config.Image}}' "$cid")
-fi
+# 2. Remember the running version (read in step 0), unless it is this one (a
+#    redeploy keeps the existing `previous`) or nothing runs yet (first deploy:
+#    no rollback target).
 if [ -n "$running" ] && [ "$running" != "$image:$IMAGE_TAG" ]; then
     docker tag "$running" "$image:previous"
     echo "previous: $running"

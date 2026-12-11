@@ -12,10 +12,10 @@ minutes after each push:
 1. `rust` and `runtime`: the checks of `.github/workflows/ci.yml`.
 2. `sites-image`: `docker build -t rwire-sites:$CI_COMMIT_SHA .` on the deploy host.
 3. `sites`, automatic: `deploy/deploy.sh`:
-   - a late pipeline never puts an older image back: the job reads the tip of `main`
-     (`git ls-remote`) and, when the tip is another commit that already has an image,
-     logs `tip … is newer and has an image; … not deployed` and ends green (the tip's
-     own pipeline deploys it). If the tip cannot be read, it deploys anyway and logs it;
+   - a late pipeline never puts an older image back: the job stops (and ends green)
+     when the running image is a newer commit of `main` than its own, or when the tip
+     of `main` is another commit that already has an image (the tip's own pipeline
+     deploys it). See "The rule" below;
    - each binary of the new image must answer `/ready` in a throw-away container,
      or the running sites are left untouched (the containers' own health check is
      `/health`: `/ready` answers 503 at capacity);
@@ -48,16 +48,25 @@ So a deploy by hand is always **the newest green pipeline on `main`**: re-run it
 `sites` job, or run a new pipeline on `main` from the web UI. Re-running an older
 pipeline's `sites` job is a harmless no-op once a newer site change has its image.
 
-**The rule.** A pipeline deploys its image unless the tip of `main` is another commit
-that already has an image (`rwire-sites:<tip>`): then the tip's own pipeline deploys
-that one. A merge that touches no site path (`ETAT.md`, `docs/`, `changelog.d/`) runs no
-job and builds no image, so it never stops the previous site change from deploying.
+**The rule.** A pipeline deploys its image unless:
+
+1. the running image is a newer commit of `main`, one that descends from this pipeline's
+   commit (`git merge-base --is-ancestor`, after `git fetch --depth=50 origin main`): the
+   log says `running … is newer than …; … not deployed`. Without it, site merges A then C
+   followed by a docs-only merge B would let A's late job put A back over C;
+2. or the tip of `main` is another commit that already has an image (`rwire-sites:<tip>`):
+   then the tip's own pipeline deploys that one (`tip … is newer and has an image`).
+
+When the running commit cannot be resolved (`previous` after a rollback, or history
+beyond the fetch), rule 2 alone decides; when the tip cannot be read, the job deploys
+and logs it. A merge that touches no site path (`ETAT.md`, `docs/`, `changelog.d/`) runs
+no job and builds no image, so it never stops the previous site change from deploying.
 
 So a green `sites` job may have deployed nothing: after a burst of merges, every
-pipeline whose tip already had an image stops at the check (its log says `tip … is
-newer and has an image`). The newest site change deploys.
+pipeline older than the running image, or whose tip already had an image, stops at the
+check. The newest site change deploys.
 
-**Known failure mode.** If the tip's pipeline is cancelled after building its image
+**Known failure mode.** If the tip's pipeline is cancelled or fails after building its image
 (before its `sites` job runs), the older pipelines stop because the tip has an image,
 and nothing deploys it: the sites stay one merge behind until the next site merge, or
 a web pipeline on `main`.
