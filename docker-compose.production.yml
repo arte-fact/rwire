@@ -1,3 +1,6 @@
+# Reads .env.production, which is not tracked: create it on the host from .env.example.
+# Pass it with --env-file too, so ${DOMAIN} and ${ACME_EMAIL} are interpolated:
+#   docker compose --env-file .env.production -f docker-compose.production.yml up -d
 services:
   traefik:
     image: traefik:v3.2
