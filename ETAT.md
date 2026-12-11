@@ -87,7 +87,10 @@ Up to four at a time. Each description carries a "Merge order" line.
 |---|---|---|---|
 | this one | — | this status update | after the design PRs |
 
-The design PRs of #83 come next.
+In progress (#83 design PRs), opened by the design teammate:
+
+- P7 (Closes #107) — keep the text hierarchy (default > muted > faint) once all three are
+  contrast-computed; the owner approved P7 with accent (a).
 
 ## Queue (branches ready, PR opened as a slot frees)
 
@@ -112,7 +115,6 @@ Undecided; nothing starts on them without the owner's go.
 - #61 — vim mode: its docs-site page.
 - #62 — scroll: restore the position on back/forward; optional `SCROLL_TO` opcode.
 - #63 — accessibility checklist for the sites.
-- #107 — keep the text hierarchy (default > muted > faint) once all three are contrast-computed.
 
 
 ## Standing directives (the owner, 2026-12-11)
@@ -171,5 +173,7 @@ open/closed state and this file.
 ## claw-rwire (provisional)
 
 On tokio since claw-rwire #1; no open PR.
-After #133 it must drop `state_memory_limit` if it sets it (the field is removed); not
-checked here, claw-rwire is not on this machine.
+Checked against main da113ae (claw-rwire 46f4c5a): it never sets `state_memory_limit`, so #133
+does not touch it. It does not build: `cargo check` stops on 270 errors, all from #36 (handler
+calls `x()` must become `x_spec()`; E0308 `HandlerSpec` found `()`, E0061 argument counts). The
+fix is the claw-rwire team's.
