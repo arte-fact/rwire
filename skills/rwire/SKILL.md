@@ -73,8 +73,9 @@ pane owes before a merge. `references/pitfalls.md` — each entry ends with wher
 
 ## Verify, then pin
 
-The consuming app's `cargo test` (its `no_free_css` guard), the parity and capture scripts, and how
-to pin rwire by `rev` rather than by version: `references/verification.md`.
+`cargo test` runs a `no_free_css` guard: the consuming app's own, and in this repository
+`libs/rwire/tests/no_free_css.rs` over its apps and examples. The parity and capture scripts, and
+how to pin rwire by `rev` rather than by version: `references/verification.md`.
 
 ## Reference map
 
