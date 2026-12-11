@@ -135,5 +135,7 @@ Each gap is where the current API departs from the intent or makes a core task h
 | 9 | **One recommended routing model** in the docs and skill, the other kept as the documented exception (gap 6) | Low–medium | Low | Low |
 | 10 | **Footprint**: track the capsule size in CI next to the runtime budget, and state the real figures publicly (gap 7) | Low | Low | Low |
 
+Tickets, in rank order: #92, #93, #94, #95, #96, #97, #98, #99, #100, #101.
+
 Optimisations 1 and 2 are features, so they need the owner's go-ahead under the feature freeze.
 3, 4, 8, 9 and 10 are docs or tests and fit the freeze.
