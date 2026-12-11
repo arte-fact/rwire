@@ -59,6 +59,13 @@ const COUNTER_CODE: &str = include_str!("../../../examples/counter/src/main.rs")
 const TODOLIST_CODE: &str = include_str!("../../../examples/todolist/src/main.rs");
 const FINE_GRAINED_CODE: &str = include_str!("../../../examples/fine-grained/src/main.rs");
 const TODO_COMBINED_CODE: &str = include_str!("../../../examples/todo-combined/src/main.rs");
+const ASYNC_ACTION_CODE: &str = include_str!("../../../examples/async-action/src/main.rs");
+const ROUTER_CODE: &str = include_str!("../../../examples/router/src/main.rs");
+const NESTED_CODE: &str = include_str!("../../../examples/nested/src/main.rs");
+const CHAT_CODE: &str = include_str!("../../../examples/chat/src/main.rs");
+const EDITOR_CODE: &str = include_str!("../../../examples/editor/src/main.rs");
+const PUSH_CODE: &str = include_str!("../../../examples/push/src/main.rs");
+const AUDIO_CODE: &str = include_str!("../../../examples/audio/src/main.rs");
 
 #[derive(Clone)]
 struct Example {
@@ -127,16 +134,79 @@ fn examples() -> Vec<Example> {
         },
         Example {
             title: "Multi-State TodoMVC",
-            description: "A full TodoMVC implementation using memory and persisted storage types with ItemRef for type-safe dynamic content.",
+            description: "A full TodoMVC implementation with memory and persisted state: it wires SQLite persistence and uses ItemRef for type-safe dynamic content.",
             complexity: Complexity::Advanced,
-            tags: &["Local Storage", "Persistence", "ItemRef"],
+            tags: &["Persisted (SQLite)", "Memory State", "ItemRef"],
             run_command: "cargo run -p todo-combined",
             code: Some(TODO_COMBINED_CODE),
             external_url: None,
         },
         Example {
+            title: "Router",
+            description: "A persistent shell with an outlet(): Link navigation without page reloads, deep links, back/forward, and a nav highlight that follows the URL.",
+            complexity: Complexity::Beginner,
+            tags: &["Router", "outlet()", "Deep Links"],
+            run_command: "cargo run -p router",
+            code: Some(ROUTER_CODE),
+            external_url: None,
+        },
+        Example {
+            title: "Async Actions",
+            description: "Handlers that call ctx.defer(): ordinary buttons and forms spin while the work runs and show its error when it fails, with no reflection code.",
+            complexity: Complexity::Intermediate,
+            tags: &["ctx.defer()", "Action Reflection", "Forms"],
+            run_command: "cargo run -p async-action",
+            code: Some(ASYNC_ACTION_CODE),
+            external_url: None,
+        },
+        Example {
+            title: "Nested Regions",
+            description: "A synced region inside another one, both over the same state: each re-renders only for the fields it reads.",
+            complexity: Complexity::Intermediate,
+            tags: &["Nested Renderers", "Field Masks"],
+            run_command: "cargo run -p nested",
+            code: Some(NESTED_CODE),
+            external_url: None,
+        },
+        Example {
+            title: "Chatroom",
+            description: "An ephemeral multi-tab chatroom: messages broadcast live to every connection through shared state, with a typing indicator and the Chat components.",
+            complexity: Complexity::Intermediate,
+            tags: &["Shared State", "Multi-tab", "Chat"],
+            run_command: "cargo run -p chat",
+            code: Some(CHAT_CODE),
+            external_url: None,
+        },
+        Example {
+            title: "Web Push",
+            description: "Notifications with rwire-push: one button subscribes the browser, another sends a notification to every subscriber.",
+            complexity: Complexity::Intermediate,
+            tags: &["rwire-push", "Notifications", "VAPID"],
+            run_command: "cargo run -p push",
+            code: Some(PUSH_CODE),
+            external_url: None,
+        },
+        Example {
+            title: "File Editor",
+            description: "A file explorer and editor over a sample tree: markdown preview, code highlighting, autosave, managed create/rename/delete, guarded conflicts and an optional vim mode.",
+            complexity: Complexity::Advanced,
+            tags: &["FileEditor", "Autosave", "Runtime Extension"],
+            run_command: "cargo run -p editor",
+            code: Some(EDITOR_CODE),
+            external_url: None,
+        },
+        Example {
+            title: "Microphone & Playback",
+            description: "Microphone capture and gapless playback over a dedicated audio socket: speak and hear it back, or play a tone with marks.",
+            complexity: Complexity::Advanced,
+            tags: &["rwire-audio", "Microphone", "Extension Socket"],
+            run_command: "cargo run -p audio",
+            code: Some(AUDIO_CODE),
+            external_url: None,
+        },
+        Example {
             title: "Design System",
-            description: "Interactive showcase of 50 rwire components across forms, data display, and navigation categories.",
+            description: "Interactive showcase of 65 rwire components across layout, forms, data display, feedback, navigation and overlay categories.",
             complexity: Complexity::Intermediate,
             tags: &["Components", "Interactive", "Showcase"],
             run_command: "cargo run -p rwire-design-system",
@@ -412,9 +482,9 @@ fn build_example_card(example: &Example) -> ElementBuilder {
             .build(),
     ]);
 
-    // Code preview (first ~20 lines)
+    // Code preview: ~20 lines of the app's own code
     if let Some(code) = example.code {
-        let preview: String = code.lines().take(20).collect::<Vec<_>>().join("\n");
+        let preview = code_excerpt(code);
         content = content.children([el(El::Div)
             .st([St::OverflowXAuto, St::RoundedMd, St::MtSm])
             .append([Code::block(preview).language("rust").build()])]);
@@ -517,6 +587,26 @@ fn toggle_theme(theme: &mut Theme) {
     theme.mode = theme.mode.toggle();
 }
 
+/// About 20 lines of an example's source, from its first state, handler or
+/// renderer: the file's head is a doc comment and imports.
+fn code_excerpt(code: &str) -> String {
+    let lines: Vec<&str> = code.lines().collect();
+    let start = lines
+        .iter()
+        .position(|line| {
+            ["#[derive(State", "#[handler", "#[renderer"]
+                .iter()
+                .any(|marker| line.starts_with(marker))
+        })
+        .unwrap_or(0);
+    lines[start..]
+        .iter()
+        .take(20)
+        .copied()
+        .collect::<Vec<_>>()
+        .join("\n")
+}
+
 #[cfg(test)]
 mod landmark_tests {
     use super::*;
@@ -545,5 +635,46 @@ mod landmark_tests {
             main_tag.contains(" tabindex=\"-1\""),
             "<main> takes focus when the skip link is followed: {main_tag}"
         );
+    }
+}
+
+#[cfg(test)]
+mod gallery_tests {
+    use super::*;
+
+    /// #82 X1: every example under `examples/` has a card.
+    #[test]
+    fn every_example_is_listed() {
+        let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/../../examples");
+        let listed: Vec<&str> = examples()
+            .iter()
+            .filter_map(|e| e.run_command.strip_prefix("cargo run -p "))
+            .collect();
+        for entry in std::fs::read_dir(dir).expect("examples/") {
+            let name = entry
+                .expect("entry")
+                .file_name()
+                .into_string()
+                .expect("utf-8");
+            assert!(listed.contains(&name.as_str()), "{name} has no card");
+        }
+    }
+
+    /// #82 X5: a code preview starts at the app's code, not at its doc comment.
+    #[test]
+    fn previews_show_app_code() {
+        for example in examples() {
+            if let Some(code) = example.code {
+                let preview = code_excerpt(code);
+                assert!(
+                    preview.starts_with("#[derive(State")
+                        || preview.starts_with("#[handler")
+                        || preview.starts_with("#[renderer"),
+                    "{}: {}",
+                    example.title,
+                    preview.lines().next().unwrap_or("")
+                );
+            }
+        }
     }
 }
