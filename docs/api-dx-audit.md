@@ -120,22 +120,21 @@ Each gap is where the current API departs from the intent or makes a core task h
    appear in all four sites (`apps/*/src/main.rs`, e.g. `apps/rwire-docs/src/main.rs:623`,
    `apps/rwire-website/src/main.rs:705`), along with the header and footer (#58).
 
-## 4. Optimisations, ranked by impact
+## 4. Optimisations, ranked by impact (ties: lower cost first)
 
 | # | Optimisation | Developer impact | Cost | Risk |
 |---|---|---|---|---|
-| 1 | **Read the connection's own state in a handler** (e.g. `ctx.state::<Me>()`, read-only), so multi-user handlers stop needing client fields or a hand-kept table keyed by connection (gap 1) | Medium: today a per-tab key (`current_connection()`) and a keyed table already do it, with more code | Medium: handler macro and dispatch | Medium: borrow rules across states; read-only keeps it simple |
-| 2 | **Persistence by derive**: generate `PersistableType` (load/save) and register it from `Server` (`.persist("app.db")`), hydrating and spawning the task inside `run()` (gap 2) | High for any app that stores data | Medium–high: macro work for child tables | Medium: migrations and schema changes need a story |
-| 3 | **Document `session_id()` (per browser) versus `current_connection()` (per tab) and when to use which**: correct CLAUDE.md:248, base the multiplayer recipe on them, and update the chat example to stop trusting the client name (gap 1, no new API) | Medium | Low (docs + one example) | Low |
-| 4 | **Deprecate `item_index()` for app code** (doc it as internal, or `#[doc(hidden)]`), keeping `item_ref::<T>()` as the way (gap 4) | Medium | Low | Low: a breaking change only if removed; start with docs |
-| 5 | **One form system**: make `FormField` the component face of `rwire::form::Field`, or retire one, with the same id rule (gap 3) | Medium | Medium | Medium: two call-site migrations |
-| 6 | **Typed app config**: `Server::config::<C>(c)` and `ctx`/renderer access, replacing `static mut` + `Box::leak` (gap 5) | Medium (removes `unsafe` from apps) | Medium | Low |
-| 7 | **Shared site chrome and theme controls** in components (a `SiteHeader` with theme/style/palette toggles wired), used by the four sites (gap 9, with #58) | Low–medium | Low–medium | Low |
-| 8 | **The free-CSS guard in this repo**: a `no_free_css`-style test over `apps/` and `examples/` (gap 8, after #71 and #80) | Medium (keeps the token rule true) | Low | Low |
-| 9 | **One recommended routing model** in the docs and skill, the other kept as the documented exception (gap 6) | Low–medium | Low | Low |
+| 1 | **Persistence by derive**: generate `PersistableType` (load/save) and register it from `Server` (`.persist("app.db")`), hydrating and spawning the task inside `run()` (gap 2) | High for any app that stores data | Medium–high: macro work for child tables | Medium: migrations and schema changes need a story |
+| 2 | **Document `session_id()` (per browser) versus `current_connection()` (per tab) and when to use which**: correct CLAUDE.md:248, base the multiplayer recipe on them, and update the chat example to stop trusting the client name (gap 1, no new API) | Medium | Low (docs + one example) | Low |
+| 3 | **Deprecate `item_index()` for app code** (doc it as internal, or `#[doc(hidden)]`), keeping `item_ref::<T>()` as the way (gap 4) | Medium | Low | Low: a breaking change only if removed; start with docs |
+| 4 | **The free-CSS guard in this repo**: a `no_free_css`-style test over `apps/` and `examples/` (gap 8, after #71 and #80) | Medium (keeps the token rule true) | Low | Low |
+| 5 | **Read the connection's own state in a handler** (e.g. `ctx.state::<Me>()`, read-only), so multi-user handlers stop needing client fields or a hand-kept table keyed by connection (gap 1) | Medium: today a per-tab key (`current_connection()`) and a keyed table already do it, with more code | Medium: handler macro and dispatch | Medium: borrow rules across states; read-only keeps it simple |
+| 6 | **One form system**: make `FormField` the component face of `rwire::form::Field`, or retire one, with the same id rule (gap 3) | Medium | Medium | Medium: two call-site migrations |
+| 7 | **Typed app config**: `Server::config::<C>(c)` and `ctx`/renderer access, replacing `static mut` + `Box::leak` (gap 5) | Medium (removes `unsafe` from apps) | Medium | Low |
+| 8 | **One recommended routing model** in the docs and skill, the other kept as the documented exception (gap 6) | Low–medium | Low | Low |
+| 9 | **Shared site chrome and theme controls** in components (a `SiteHeader` with theme/style/palette toggles wired), used by the four sites (gap 9, with #58) | Low–medium | Low–medium | Low |
 | 10 | **Footprint**: track the capsule size in CI next to the runtime budget, and state the real figures publicly (gap 7) | Low | Low | Low |
 
-Tickets, in rank order: #92, #93, #94, #95, #96, #97, #98, #99, #100, #101.
+Tickets, in rank order: #93, #94, #95, #99, #92, #96, #97, #100, #98, #101.
 
-Optimisations 1 and 2 are features, so they need the owner's go-ahead under the feature freeze.
-3, 4, 8, 9 and 10 are docs or tests and fit the freeze.
+Optimisations 1, 5, 6, 7 and 9 are features, so they need the owner's go-ahead under the feature freeze. 2, 3, 4, 8 and 10 are docs or tests and fit the freeze.
