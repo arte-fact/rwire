@@ -19,13 +19,13 @@ Add dependencies to `Cargo.toml`:
 
 ```toml
 [dependencies]
-rwire = "0.1"
+rwire = { git = "https://github.com/arte-fact/rwire" }
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 ```
 
 ## 2. Define State
 
-State is a Rust struct annotated with `#[derive(State)]`. The `#[storage(memory)]` attribute tells rwire to keep it in server memory (per-session, lost on disconnect).
+State is a Rust struct annotated with `#[derive(State)]`. The `#[storage(memory)]` attribute tells rwire to keep it in server memory, one instance per connection. After a disconnect it is kept for 24 hours, so a reconnecting tab resumes it; a server restart loses it.
 
 ```rust
 use rwire::{State};
@@ -168,13 +168,13 @@ cargo run
 
 When you click the "+" button:
 
-1. The capsule JS captures the click event and sends a binary message over WebSocket: the handler index (1 byte) plus the event type.
+1. The capsule JS captures the click event and sends a binary message over WebSocket: a flags byte, the handler id (a varint, 1–3 bytes), the event type, the target ref and an empty payload length, about 7 bytes.
 2. The server deserializes the event, looks up the handler (`increment`), and calls it with `&mut Counter`.
 3. The framework detects that `Counter` changed and re-runs `render_count`.
-4. The new element tree is diffed and encoded as binary opcodes. For a count change, this is typically just a `SET_TEXT` opcode with the new value -- about 5-10 bytes.
+4. If the region's output changed (rwire compares a hash of it), the region is re-sent as binary opcodes: for this count, about 18–24 bytes (the `<span>` rebuilt with its new text), then a 2-byte `EVENT_ACK`.
 5. The browser receives the binary message and executes the opcode, updating the DOM in place.
 
-Strings are interned in a **symbol table** that is sent once per connection. The first time "Counter" appears, it costs the full string length. Every subsequent use is a 1-byte index lookup.
+Strings are interned in a **symbol table** that is sent once per connection. The first time "Counter" appears, it costs the full string length. Every subsequent use is a 2-byte index (session symbols start at `0x80`).
 
 The entire interaction -- click to screen update -- is a single WebSocket round-trip. No JSON parsing, no virtual DOM diffing on the client, no hydration.
 

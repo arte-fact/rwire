@@ -35,9 +35,9 @@ fn app() -> ElementBuilder {
 }
 ```
 
-When `increment_spec()` modifies `Counter::count`, rwire re-calls `render_count()`, diffs the output against the previous version, and sends only the changed bytes over the WebSocket.
+When `increment_spec()` modifies `Counter::count`, rwire re-calls `render_count()` and hashes its output: if the hash is unchanged nothing is sent, otherwise the region's content is re-sent and the runtime morphs it into the DOM.
 
-A region is wrapped in a `<span>`: `<span id="__synced_N">` in the live page, `<span data-rwr>` in the static first paint. The wrapper has **no box**. Without a class, the base CSS gives both `display: contents`, so the region's content lays out as if it were a direct child of the parent, in a grid or a flex row as well. Giving the wrapper a width, padding or border has no visible effect. To give it a box, style it: `render_count().st([St::Flex1])`, a pseudo class or a breakpoint makes the wrapper keep its box, in both renders.
+A region is wrapped in a `<span>`: `<span id="__synced_N">` in the live page, `<span data-rwr>` in the static first paint. The wrapper has **no box**. Without a class, the base CSS (the global CSS that `.capsule_config(..)` adds) gives both `display: contents`, so the region's content lays out as if it were a direct child of the parent, in a grid or a flex row as well. Giving the wrapper a width, padding or border has no visible effect. To give it a box, style it: `render_count().st([St::Flex1])`, a pseudo class or a breakpoint makes the wrapper keep its box, in both renders.
 
 ## Independent Update Units
 

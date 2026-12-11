@@ -223,7 +223,8 @@ fn build_header() -> ElementBuilder {
                     St::CursorPointer,
                     St::TextDefault,
                     St::NoDecoration,
-                ]),
+                ])
+                .text("rwire"),
         ])
         .build();
 
@@ -378,6 +379,21 @@ fn strip_section_prefix(name: &str) -> String {
     stripped.replace('-', " ")
 }
 
+/// "getting started" → "Getting Started", for the breadcrumb (the sidebar
+/// shows the same section in capitals through `TextUppercase`).
+fn title_case(words: &str) -> String {
+    words
+        .split(' ')
+        .map(|w| {
+            let mut c = w.chars();
+            c.next()
+                .map(|f| f.to_uppercase().chain(c).collect::<String>())
+                .unwrap_or_default()
+        })
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
 fn build_sidebar(site: &DocSite, active_path: &str) -> ElementBuilder {
     // The generic TreeView (F8 dogfood): each section is a collapsible native
     // <details> branch, expanded when it holds the active page; leaves carry
@@ -480,7 +496,7 @@ fn build_doc_page(site: &DocSite, path: &str) -> ElementBuilder {
                         .st([St::NoDecoration, St::CursorPointer, St::TextMuted])
                         .hover([St::TextDefault]),
                     el(El::Span).text("/"),
-                    el(El::Span).text(&strip_section_prefix(&page.section)),
+                    el(El::Span).text(&title_case(&strip_section_prefix(&page.section))),
                     el(El::Span).text("/"),
                     el(El::Span).st([St::TextDefault]).text(&page.title),
                 ]),
@@ -574,8 +590,7 @@ fn build_footer() -> ElementBuilder {
         )
         .column(
             FooterColumn::new("Community")
-                .external_link("GitHub", "https://github.com")
-                .external_link("Discord", "https://discord.gg"),
+                .external_link("GitHub", "https://github.com/arte-fact/rwire"),
         )
         .copyright("\u{00a9} 2026 rwire contributors. MIT License.")
         .build()
@@ -625,6 +640,12 @@ fn close_search(state: &mut DocsState) {
 
 #[cfg(test)]
 mod search_a11y_tests {
+    #[test]
+    fn the_breadcrumb_section_is_title_cased() {
+        assert_eq!(super::title_case("getting started"), "Getting Started");
+        assert_eq!(super::title_case("theming"), "Theming");
+    }
+
     use super::*;
 
     /// #63 item 10: the search field has an accessible name.
