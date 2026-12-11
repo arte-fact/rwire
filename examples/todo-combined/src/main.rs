@@ -14,9 +14,9 @@
 
 use rwire::{
     el, handler, persist_task, renderer, theme, CapsuleConfig, El, ElementBuilder, Ev, HandlerSpec,
-    ItemRef, IterWithRef, PersistError, PersistableType, Server, SqliteStore, State, Theme,
+    ItemRef, IterWithRef, PersistError, PersistableType, Server, SqliteStore, St, State, Theme,
 };
-use rwire_components::{Button, ButtonSize, Card, CardPadding, Gap, Input, Stack};
+use rwire_components::{Button, ButtonSize, Card, CardPadding, Checkbox, Gap, Input, Stack, Text};
 use serde::{Deserialize, Serialize};
 use std::any::{Any, TypeId};
 use std::sync::Arc;
@@ -92,9 +92,9 @@ fn toggle_memory_item(state: &mut MemoryTodoState, ctx: &EventContext) {
 /// Handler with ItemRef - deletes specific item by index
 #[handler]
 fn delete_memory_item(state: &mut MemoryTodoState, ctx: &EventContext) {
-    if let Some(idx) = ctx.item_index() {
-        if idx < state.items.len() {
-            state.items.remove(idx);
+    if let Some(item_ref) = ctx.item_ref::<MemoryTodoItem>() {
+        if item_ref.get(&state.items).is_some() {
+            state.items.remove(item_ref.index());
         }
     }
 }
@@ -163,9 +163,9 @@ fn toggle_persisted_item(state: &mut PersistedTodoState, ctx: &EventContext) {
 /// Handler with ItemRef - deletes specific item by index
 #[handler]
 fn delete_persisted_item(state: &mut PersistedTodoState, ctx: &EventContext) {
-    if let Some(idx) = ctx.item_index() {
-        if idx < state.items.len() {
-            state.items.remove(idx);
+    if let Some(item_ref) = ctx.item_ref::<PersistedTodoItem>() {
+        if item_ref.get(&state.items).is_some() {
+            state.items.remove(item_ref.index());
         }
     }
 }
@@ -182,38 +182,38 @@ fn clear_persisted_completed(state: &mut PersistedTodoState) {
 fn build_app() -> ElementBuilder {
     Stack::column()
         .gap(Gap::Lg)
-        .class("app")
         .children([
-            el(El::H1).text("rwire Multi-State TodoMVC"),
-            el(El::P).class("subtitle").text(
+            Text::heading1("rwire Multi-State TodoMVC").build(),
+            Text::body(
                 "Two todo lists demonstrating different storage strategies with EventContext",
-            ),
+            )
+            .muted()
+            .build(),
             Stack::row()
                 .gap(Gap::Lg)
-                .class("columns")
                 .children([build_memory_column(), build_persisted_column()])
                 .build(),
         ])
         .build()
+        .st([St::PLg])
 }
 
 fn build_memory_column() -> ElementBuilder {
     Card::new()
-        .class("column memory")
         .child(
             Stack::column()
                 .gap(Gap::Md)
                 .children([
-                    el(El::H2).text("Memory State"),
-                    el(El::P)
-                        .class("description")
-                        .text("Server-side with text input, lost on disconnect"),
+                    Text::heading2("Memory State").build(),
+                    Text::body_small("Server-side with text input, lost on disconnect")
+                        .muted()
+                        .build(),
                     // Input form for adding items
                     Stack::row()
                         .gap(Gap::Sm)
-                        .class("input-row")
                         .children([
                             Input::text()
+                                .id("memory-todo")
                                 .placeholder("What needs to be done?")
                                 .name("todo")
                                 .on_input(update_memory_input_spec()),
@@ -222,7 +222,6 @@ fn build_memory_column() -> ElementBuilder {
                         .build(),
                     Stack::row()
                         .gap(Gap::Sm)
-                        .class("controls")
                         .children([
                             Button::secondary("Clear Done").on_click(clear_memory_completed_spec())
                         ])
@@ -236,21 +235,21 @@ fn build_memory_column() -> ElementBuilder {
 
 fn build_persisted_column() -> ElementBuilder {
     Card::new()
-        .class("column persisted")
         .child(
             Stack::column()
                 .gap(Gap::Md)
                 .children([
-                    el(El::H2).text("Persisted State"),
-                    el(El::P)
-                        .class("description")
-                        .text("Memory-first with SQLite background sync"),
+                    Text::heading2("Persisted State").build(),
+                    Text::body_small("Memory-first with SQLite background sync")
+                        .muted()
+                        .build(),
                     // Input form for adding items - use Form element for submit handling
                     el(El::Form)
                         .st([rwire::St::DisplayFlex, rwire::St::FlexRow, rwire::St::GapSm])
                         .on(Ev::Submit, add_persisted_item_spec())
                         .append([
                             Input::text()
+                                .id("persisted-todo")
                                 .placeholder("What needs to be done?")
                                 .name("todo")
                                 .build(),
@@ -258,7 +257,6 @@ fn build_persisted_column() -> ElementBuilder {
                         ]),
                     Stack::row()
                         .gap(Gap::Sm)
-                        .class("controls")
                         .children([Button::secondary("Clear Done")
                             .on_click(clear_persisted_completed_spec())])
                         .build(),
@@ -283,9 +281,10 @@ fn build_persisted_column() -> ElementBuilder {
 #[renderer]
 fn render_memory_items(_state: &MemoryTodoState) -> ElementBuilder {
     // Container with items list and footer as siblings
-    el(El::Div)
-        .class("todo-list")
-        .append([render_memory_items_list(), render_memory_count()])
+    Stack::column()
+        .gap(Gap::Sm)
+        .children([render_memory_items_list(), render_memory_count()])
+        .build()
 }
 
 #[renderer]
@@ -293,8 +292,11 @@ fn render_memory_items_list(state: &MemoryTodoState) -> ElementBuilder {
     if state.items.is_empty() {
         return Card::new()
             .padding(CardPadding::Md)
-            .class("empty")
-            .child(el(El::P).text("No items - type above and click Add"))
+            .child(
+                Text::body_small("No items - type above and click Add")
+                    .muted()
+                    .build(),
+            )
             .build();
     }
 
@@ -304,6 +306,7 @@ fn render_memory_items_list(state: &MemoryTodoState) -> ElementBuilder {
         .iter_with_ref()
         .map(|(item_ref, item)| {
             item_row(
+                "memory",
                 item_ref,
                 &item.text,
                 item.done,
@@ -313,36 +316,38 @@ fn render_memory_items_list(state: &MemoryTodoState) -> ElementBuilder {
         })
         .collect();
 
-    Stack::column()
-        .gap(Gap::Xs)
-        .class("items")
-        .children(items)
-        .build()
+    Stack::column().gap(Gap::Xs).children(items).build()
 }
 
-/// One todo row: its done toggle, its text and its delete button.
+/// One todo row: its done checkbox (labelled with the item's text, with an id
+/// stable for its position in `list`) and its delete button.
 fn item_row<T: 'static>(
+    list: &str,
     item_ref: ItemRef<T>,
     text: &str,
     done: bool,
     toggle: HandlerSpec,
     delete: HandlerSpec,
 ) -> ElementBuilder {
-    let class = if done { "item done" } else { "item" };
+    let mut checkbox = Checkbox::new()
+        .id(format!("{list}-item-{}", item_ref.index()))
+        .checked(done)
+        .label(text.to_string())
+        .build()
+        .on_ref(Ev::Change, toggle, item_ref);
+    if done {
+        checkbox = checkbox.st([St::LineThrough, St::TextMuted]);
+    }
     Stack::row()
         .gap(Gap::Sm)
         .align(rwire_components::StackAlign::Center)
-        .class(class)
+        .justify(rwire_components::StackJustify::Between)
         .children([
-            el(El::Span)
-                .class("checkbox")
-                .text(if done { "[x]" } else { "[ ]" })
-                .on_ref(Ev::Click, toggle, item_ref),
-            el(El::Span).class("text").text(text),
+            checkbox,
             Button::ghost("×")
                 .size(ButtonSize::Sm)
-                .class("delete")
                 .build()
+                .attr("aria-label", "Delete")
                 .on_ref(Ev::Click, delete, item_ref),
         ])
         .build()
@@ -352,16 +357,17 @@ fn item_row<T: 'static>(
 fn render_memory_count(state: &MemoryTodoState) -> ElementBuilder {
     let count = state.items.iter().filter(|i| !i.done).count();
     let count_text = format!("{} item{} left", count, if count == 1 { "" } else { "s" });
-    el(El::Div).class("footer").text(&count_text)
+    Text::caption(count_text).muted().build()
 }
 
 // Persisted todo - split into 3 renderers (same pattern)
 
 #[renderer]
 fn render_persisted_items(_state: &PersistedTodoState) -> ElementBuilder {
-    el(El::Div)
-        .class("todo-list")
-        .append([render_persisted_items_list(), render_persisted_count()])
+    Stack::column()
+        .gap(Gap::Sm)
+        .children([render_persisted_items_list(), render_persisted_count()])
+        .build()
 }
 
 #[renderer]
@@ -369,8 +375,11 @@ fn render_persisted_items_list(state: &PersistedTodoState) -> ElementBuilder {
     if state.items.is_empty() {
         return Card::new()
             .padding(CardPadding::Md)
-            .class("empty")
-            .child(el(El::P).text("No items - type above and click Add"))
+            .child(
+                Text::body_small("No items - type above and click Add")
+                    .muted()
+                    .build(),
+            )
             .build();
     }
 
@@ -380,6 +389,7 @@ fn render_persisted_items_list(state: &PersistedTodoState) -> ElementBuilder {
         .iter_with_ref()
         .map(|(item_ref, item)| {
             item_row(
+                "persisted",
                 item_ref,
                 &item.text,
                 item.done,
@@ -389,18 +399,14 @@ fn render_persisted_items_list(state: &PersistedTodoState) -> ElementBuilder {
         })
         .collect();
 
-    Stack::column()
-        .gap(Gap::Xs)
-        .class("items")
-        .children(items)
-        .build()
+    Stack::column().gap(Gap::Xs).children(items).build()
 }
 
 #[renderer]
 fn render_persisted_count(state: &PersistedTodoState) -> ElementBuilder {
     let count = state.items.iter().filter(|i| !i.done).count();
     let count_text = format!("{} item{} left", count, if count == 1 { "" } else { "s" });
-    el(El::Div).class("footer").text(&count_text)
+    Text::caption(count_text).muted().build()
 }
 
 // ============================================================================
@@ -600,6 +606,7 @@ mod guideline_tests {
     #[test]
     fn a_row_is_a_real_checkbox_styled_with_tokens_only() {
         let row = item_row(
+            "memory",
             ItemRef::<MemoryTodoItem>::new(0),
             "Write the tests",
             true,
