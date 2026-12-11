@@ -194,7 +194,7 @@ impl Accordion {
             if !item.open {
                 // Collapsed only visually (max-height 0, kept for the transition):
                 // take it out of the accessibility tree and the tab order too.
-                content_el = content_el.attr("inert", "").at(At::AriaHidden, Av::True);
+                content_el = content_el.bool_attr(At::Inert).at(At::AriaHidden, Av::True);
             }
 
             if let Some(content) = item.content {

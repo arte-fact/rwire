@@ -65,6 +65,10 @@ define_token_enum! {
         AriaChecked = 0x2E => "aria-checked",
         AriaLabelledby = 0x2F => "aria-labelledby",
         AriaPressed = 0x30 => "aria-pressed",
+        AriaDescribedby = 0x31 => "aria-describedby",
+        AriaHaspopup = 0x32 => "aria-haspopup",
+        AriaCurrent = 0x33 => "aria-current",
+        Inert = 0x34 => "inert",
 
         // Forms / inputs (0x50-0x5F)
         Min = 0x50 => "min",

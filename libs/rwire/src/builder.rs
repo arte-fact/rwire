@@ -1442,6 +1442,14 @@ impl ElementBuilder {
         self.attr("id", id)
     }
 
+    /// Whether the attribute `key` is set on this element, typed or raw (a
+    /// wrapper that adds an attribute only when the caller has not).
+    pub fn has_attr(&self, key: At) -> bool {
+        self.typed_attrs.iter().any(|ta| match ta {
+            TypedAttr::Enum(k, _) | TypedAttr::Bool(k) | TypedAttr::KeySym(k, _) => *k == key,
+        }) || self.attrs.iter().any(|(k, _)| k == key.name())
+    }
+
     /// The element's `id` attribute, if one was set (raw or via `At::Id`).
     pub fn element_id(&self) -> Option<&str> {
         self.typed_attrs
