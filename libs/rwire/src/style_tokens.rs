@@ -1301,6 +1301,15 @@ define_token_enum! {
         ScrollMtHeader = 0x407 => "scroll-margin-top:var(--Qh,3.5rem)",
         /// `left` one small space step (S2) in: with `TopSm`, a corner offset.
         LeftSm = 0x408 => "left:var(--S2)",
+        /// The resting border of a form field: `--hf`, visible at 3:1 on the grounds fields
+        /// sit on (WCAG non-text contrast), unlike the decorative `BorderDefault`. Style and
+        /// colour only: the width comes from `BorderWTheme` or `Border2`.
+        BorderField = 0x409 => "border-style:solid;border-color:var(--hf)",
+        /// The border colour of an invalid field (`--qb`): the palette's error red, at 3:1 on
+        /// the grounds fields sit on (the error ink in light mode, a saturated red in dark
+        /// mode). After `BorderField` in code order, so it wins over it (`BorderRed8` comes
+        /// before both border tokens fields use).
+        BorderFieldInvalid = 0x40A => "border-color:var(--qb)",
     }
 }
 

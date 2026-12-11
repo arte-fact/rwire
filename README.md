@@ -219,7 +219,7 @@ fn toggle_mode(theme: &mut Theme) {
 
 ### Component Library
 
-`rwire-components` provides 90+ prebuilt components (buttons, cards, modals, navigation, forms, chat — `Composer`/`ChatScroll` — status — `Chip`/`Badge`/`StatusDot` — …), all built from `St` tokens.
+`rwire-components` provides 65 prebuilt components and 5 guide patterns (buttons, cards, modals, navigation, forms, chat — `Composer`/`ChatScroll` — status — `Chip`/`Badge`/`StatusDot` — …), all built from `St` tokens.
 
 ## Project Structure
 
@@ -229,7 +229,7 @@ rwire/
 │   ├── rwire/               # Core framework: builder, protocol, state, router,
 │   │                        #   store, theme, style_tokens, attr_tokens, tokens/
 │   ├── rwire-macros/        # Proc macros: #[handler], #[renderer], #[derive(State)], #[theme]
-│   ├── rwire-components/    # UI component library (90+ components)
+│   ├── rwire-components/    # UI component library (65 components + 5 guides)
 │   ├── rwire-editor/        # FileEditor kit: file explorer + code editor + vim mode
 │   ├── rwire-themes/        # Predefined palettes + style presets
 │   └── rwire-markdown/      # Markdown rendering for docs
@@ -313,7 +313,7 @@ A common subset (see the `Ev` enum for the full list):
 - [x] Renderers that read several states, with per-state field dependencies
 - [x] ItemRef for dynamic list binding
 - [x] Style token system + reactive theming (palettes, dark/light, style presets)
-- [x] Component library (90+ components)
+- [x] Component library (65 components + 5 guides)
 - [x] Keyed children (`.key()` — list reorders move nodes, preserving input/focus state)
 - [x] Client actions (Target/Selector) and CSS transitions
 - [x] Router, form, and style helpers

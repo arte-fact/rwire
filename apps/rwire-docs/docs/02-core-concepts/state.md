@@ -29,7 +29,7 @@ The `#[storage(...)]` attribute controls where state lives:
 #[storage(memory)]
 struct AppState { count: i32 }
 
-// Persisted -- survives server restarts (JSON files on disk)
+// Persisted -- survives server restarts (SQLite, wired by the app)
 #[derive(State, Default)]
 #[storage(persisted)]
 struct UserData { name: String }
@@ -43,7 +43,7 @@ struct Metrics { polls: u64 }
 | Storage | Location | Lifetime | Use case |
 |---------|----------|----------|----------|
 | `memory` | Server RAM | Per connection | Session data, counters, form input |
-| `persisted` | Server disk (JSON) | Across restarts | User profiles, saved documents |
+| `persisted` | SQLite (`SqliteStore`, wired by the app) | Across restarts | User profiles, saved documents |
 | `shared` | Server RAM, one instance per process | Until restart | Server-wide live data (metrics, fleets); background tasks write it via `SharedServerState::update_shared` / `update_shared_if` / `update_shared_changed`, taken with `server.shared_state()` before `run()` |
 
 For purely visual state (menu toggles, tab switching), use [Client Actions](/docs/05-advanced/client-actions) instead of state -- they run entirely in the browser with zero server round-trips.
