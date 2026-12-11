@@ -86,24 +86,26 @@ remain the simplest pattern and are fine to prefer.
 
 ## Tree-shaking
 
-There is **no tree-shaking gap** and nothing to declare manually. The capsule is
-split by token kind:
+There is **no tree-shaking gap** and nothing to declare manually: the capsule ships
+only the runtime and global CSS, and everything else arrives over the wire the first
+time a connection uses it, deduped per connection.
 
-- **Small `u8` enums** (`El`/`Ev`/`At`/`Av` + inline style prop/value maps) are
-  **shipped whole** — the full set is ~1-2 KB, and a missing entry would be a
-  structural break, so tree-shaking is not worth the risk there.
-- **CSS rules** (`.u`/`.h`/`.b` utility/pseudo/breakpoint classes) are delivered
-  **lazily over the wire**: the static capsule ships only globals (reset, all CSS
-  variables, theme, keyframes, composites), and each class rule is sent via the
-  `STYLE_DEF` opcode the first time a connection actually references it, deduped
-  per connection (`ConnectionState.sent_css`). The set is therefore exact and
-  automatic — a rule used only in a deeply-nested plain helper still arrives the
-  moment that branch first renders.
+- **Names** (`El`/`Ev`/`At`/`Av`, the style-token and inline style prop/value maps):
+  the capsule ships them **empty**. Each `(kind, code) → name` entry is sent with the
+  `MAP_DEF` opcode the first time a connection references the code
+  (`ConnectionState.sent_maps`, see `map_def_prefix` in `builder.rs`).
+- **CSS rules** (`.u`/`.h`/`.b` utility/pseudo/breakpoint classes): the static capsule
+  ships only globals (reset, all CSS variables, theme, keyframes, composites), and each
+  class rule is sent with the `STYLE_DEF` opcode the first time a connection references
+  it (`ConnectionState.sent_css`, see `style_def_prefix`).
 
-Because `sent_css` lives exactly as long as the WebSocket connection (and the
-client's dynamic stylesheet), a hard refresh starts a fresh connection with an
-empty set and re-receives every rule in the initial batch — they cannot drift.
+The set is therefore exact and automatic: a name or rule used only in a deeply-nested
+plain helper still arrives the moment that branch first renders.
+
+Because `sent_maps` and `sent_css` live exactly as long as the WebSocket connection (and
+the client's maps and dynamic stylesheet), a hard refresh starts a fresh connection with
+empty sets and re-receives every entry in the initial batch: they cannot drift.
 
 Composites (`.c{id}`) are detected by a one-time startup analysis; their id set is
-fixed there, so their CSS stays static and is never missing. The full design and
-history is in `docs/archive/tree-shaking-redesign.md`.
+fixed there, so their CSS stays static and is never missing. The design history is in
+`docs/archive/tree-shaking-redesign.md`.

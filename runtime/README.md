@@ -1,9 +1,11 @@
 # rwire-runtime
 
-TypeScript source of the rwire browser runtime — the ~13KB script that executes
-binary DOM opcodes over a WebSocket and sends events back. De-minified 1:1 from
-the hand-minified `RUNTIME_JS` string in `libs/rwire/src/capsule_gen.rs`
-(docs/archive/RELEASE_ROADMAP.md **RT1**); the built artifact replaces that string in **RT2**.
+TypeScript source of the rwire browser runtime — the script (~22KB minified, ~8KB
+gzipped; budget in `test/size.test.ts`) that executes binary DOM opcodes over a
+WebSocket and sends events back. The capsule embeds the built artifact
+`libs/rwire/assets/runtime.min.js` (`include_str!` in `libs/rwire/src/capsule_gen.rs`).
+History: it was de-minified 1:1 from a hand-minified string
+(docs/archive/RELEASE_ROADMAP.md **RT1**, **RT2**).
 
 ## Commands
 
@@ -47,6 +49,7 @@ RWIRE_RUNTIME=$PWD/dist/runtime.min.js cargo test -p rwire --test wire_roundtrip
 | `varint.ts` | `rv`/`wv` — mirrors `protocol/varint.rs` |
 | `sanitize.ts` | `sa` — refuses `on*` attrs and `javascript:` URLs |
 | `events.ts` | `gp` payload collection, `se`/`sep` wire messages, `snd` input debounce |
+| `delegate.ts` | event delegation: bindings store a record on the element (`__b`), one document-level dispatcher per event type |
 | `morph.ts` | `me`/`mk` node-reuse reconciliation, `fm` staged flush |
 | `actions.ts` | client actions: target/selector stores + `uf2`/`us2` |
 | `bind.ts` | `BL` local bind, `xi` WASM-opcode stub (see quirk note in file) |
@@ -71,11 +74,12 @@ RWIRE_RUNTIME=$PWD/dist/runtime.min.js cargo test -p rwire --test wire_roundtrip
 ## Lazy extensions (`src/ext/*.ts`)
 
 Separate ESM modules, built by `build.mjs` (the `EXTS` list) and vendored by `sync.mjs`
-(`EXT_DEST`: vim into the core crate, map into `libs/rwire-map`); the core loader imports
+(`EXT_DEST`: vim into the core crate, map, push and audio into `libs/rwire-map`,
+`libs/rwire-push` and `libs/rwire-audio`); the core loader imports
 one from `/_rw/ext/<name>.js` the first time a batch hints it (`MOD_DEF`, from
 `ElementBuilder::ext("<name>")`). The core serves vim itself; any other module is served
 by the crate or app that ships it, through `ServerWithRoot::asset`. A module exports `v`
-(a version stamp) and `i(document)`, its installer. Two exist:
+(a version stamp) and `i(document)`, its installer. Four exist:
 
 - `vim` — modal editing on `[data-vim]` textareas (docs/archive/vim-mode-design.md).
 - `map` — pan (drag), pinch and wheel zoom of an `<svg data-map viewBox>`; writes the
@@ -83,3 +87,7 @@ by the crate or app that ships it, through `ServerWithRoot::asset`. A module exp
   `<input data-map-view>` beside the svg and dispatches `input`, so a bound `Ev::Input`
   handler keeps the server's view in step. `data-map-extent="x y w h"` bounds the zoom.
   The `rwire-map` crate wraps the contract (`MapExt::map`, `view_input`, `serve_map`).
+- `push` — Web Push subscription from a user gesture on `[data-push="subscribe"]`;
+  served by `rwire-push` (`serve_push`).
+- `audio` (with its `audio-worklet`) — microphone capture and playback over the page's
+  audio socket; served by `rwire-audio` (`serve_audio`).

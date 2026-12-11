@@ -6,8 +6,9 @@ description: Load when writing, reviewing or debugging UI code on the rwire fram
 # rwire
 
 rwire is a server-driven UI framework: the Rust server owns every piece of state and renders
-the DOM over a binary WebSocket protocol, while the browser runs a ~13 KB runtime that executes
-DOM opcodes and sends events back. There is no JS or CSS source to write, and no build step.
+the DOM over a binary WebSocket protocol, while the browser runs a ~22 KB runtime (~8 KB
+gzipped) that executes DOM opcodes and sends events back. There is no JS or CSS source to
+write, and no build step.
 
 Work order, top first. Never skip a rung because the one below is faster:
 

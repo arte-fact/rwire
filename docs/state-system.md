@@ -1,6 +1,6 @@
 # rwire State System
 
-Technical reference for rwire's state management tiers: Local, Memory, Persisted, and Shared.
+Technical reference for rwire's state management tiers: Memory, Persisted, and Shared.
 
 ## Overview
 
@@ -8,7 +8,6 @@ rwire provides several storage strategies for state, each optimized for differen
 
 | Storage | Location | Survives Refresh | Survives Restart | Use Case |
 |---------|----------|------------------|------------------|----------|
-| **Local** | Browser (JS) | No | No | UI state, animations, form drafts |
 | **Memory** | Server RAM | No | No | Session data, computed views |
 | **Persisted** | SQLite + RAM | Yes | Yes | User data, preferences, documents |
 | **Shared** | Server RAM, one instance for the whole process | No | No | Server-wide live data (metrics, fleets, presence) |
@@ -17,10 +16,6 @@ All of them use the same `#[derive(State)]` macro with a `#[storage(...)]` attri
 
 ```rust
 use rwire::State;
-
-#[derive(State, Default)]
-#[storage(local)]
-struct UiState { sidebar_open: bool }
 
 #[derive(State, Default)]
 #[storage(memory)]
@@ -35,45 +30,9 @@ struct TodoState { items: Vec<TodoItem> }
 struct Metrics { polls: u64 }
 ```
 
-## Local State
-
-Local state runs entirely in the browser with zero server round-trips.
-
-### How It Works
-
-```
-User Action → JS Handler → State Mutation → DOM Update
-     (all client-side, ~1ms)
-```
-
-1. **Compilation**: The `#[handler]` macro analyzes mutations and generates a JSON spec
-2. **Initialization**: Server sends default state JSON with initial DOM
-3. **Execution**: Browser executes handler spec, mutates local state, re-renders
-
-### Supported Mutations
-
-Local handlers support simple field mutations only:
-
-```rust
-#[handler]
-fn toggle_sidebar(state: &mut UiState) {
-    state.sidebar_open = !state.sidebar_open;  // ✓ Supported
-}
-
-#[handler]
-fn complex_logic(state: &mut UiState) {
-    if some_condition() {  // ✗ Not supported - use memory state
-        state.sidebar_open = true;
-    }
-}
-```
-
-### Best For
-
-- Toggle states (modals, dropdowns, accordions)
-- Form input handling before submission
-- Animations and transitions
-- Any UI that needs instant feedback
+Instant client-side feedback (toggles, mirrors of an input) does not need a state tier:
+it uses client actions and live bindings (`docs/reactivity.md`, and
+`apps/rwire-docs/docs/05-advanced/client-actions.md`).
 
 ## Memory State
 
@@ -276,12 +235,11 @@ Check is a single bitwise AND: `(deps.mask & changes.mask) != 0`
 
 ```rust
 #[derive(State)]
-#[storage(local | memory | persisted | shared, table = "name")]
+#[storage(memory | persisted | shared, table = "name")]
 struct MyState { ... }
 ```
 
 Options:
-- `local` - Client-side only
 - `memory` - Server RAM, one copy per connection (default if omitted)
 - `persisted` - SQLite-backed, requires `table = "name"`
 - `shared` - One process-global instance for the whole server, never persisted;
@@ -313,22 +271,32 @@ fn my_renderer(state: &MyState) -> ElementBuilder {
 
 ### EventContext
 
-Available in handlers for event metadata:
+Available in handlers for event metadata (`libs/rwire/src/state.rs`):
 
 ```rust
-ctx.value()              // Input value (String)
-ctx.checked()            // Checkbox state (bool)
+ctx.text()               // Text payload (input value), Option<&str>
+ctx.field("name")        // A form field, Option<&str>
+ctx.data("key")          // A data-* attribute of the target, Option<&str>
 ctx.item_ref::<T>()      // ItemRef for list items
+ctx.param_bytes()        // Param bytes bound with spec.with_param_bytes(..)
+ctx.navigate("/path")    // Push a URL and run the route handling
+ctx.identity()           // The delegated-auth identity, if any
 ```
 
 ## Example: Multi-Storage Todo
 
 ```rust
-use rwire::{State, el, El, Ev, handler, renderer};
+use rwire::{handler, State};
 
-// UI state - instant toggles
+#[derive(Default, Clone)]
+struct TodoItem {
+    text: String,
+    done: bool,
+}
+
+// UI state - one copy per connection
 #[derive(State, Default)]
-#[storage(local)]
+#[storage(memory)]
 struct UiState {
     show_completed: bool,
 }
@@ -354,12 +322,12 @@ fn toggle_show_completed(state: &mut UiState) {
 
 #[handler]
 fn update_draft(state: &mut DraftState, ctx: &EventContext) {
-    state.input_text = ctx.value();
+    state.input_text = ctx.text().unwrap_or_default().to_string();
 }
 
 #[handler]
 fn add_todo(state: &mut TodoState, ctx: &EventContext) {
-    let text = ctx.value();
+    let text = ctx.text().unwrap_or_default().to_string();
     if !text.is_empty() {
         state.items.push(TodoItem { text, done: false });
     }
@@ -368,32 +336,32 @@ fn add_todo(state: &mut TodoState, ctx: &EventContext) {
 
 ## Configuration
 
+Persisted state needs the `persist` feature (on by default) and a SQLite store, hydrated
+before `run()` and flushed by a background task (the full version, with a child table, is
+`examples/todo-combined`). This snippet and the multi-storage example above compile as
+written, with a `build_app()` root function added:
+
 ```rust
-use rwire::{Server, SharedServerState};
 use rwire::persist::SqliteStore;
+use rwire::{persist_task, Server};
+use std::sync::Arc;
 use std::time::Duration;
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
-    // Initialize SQLite store
-    let store = SqliteStore::file("./app.db")?;
+    let store = SqliteStore::new("./app.db")?;
+    // store.register(PersistableType { .. }) for each persisted type, then:
+    store.ensure_schema()?;
 
-    // Create shared state and hydrate from DB
-    let shared = SharedServerState::new(Duration::from_millis(100));
+    let mut server = Server::bind("127.0.0.1:9000")?
+        .persist_interval(Duration::from_millis(100))
+        .root(build_app);
+
+    let shared = server.shared_state();
     shared.hydrate(&store)?;
+    let (persist_shared, persist_store) = (Arc::clone(&shared), store.clone());
+    tokio::spawn(async move { persist_task(persist_shared, persist_store).await });
 
-    // Start background persistence task
-    let store_clone = store.clone();
-    let shared_clone = shared.clone();
-    tokio::spawn(async move {
-        rwire::server::persist_task(shared_clone, store_clone).await;
-    });
-
-    // Run server
-    Server::bind("127.0.0.1:9000")?
-        .with_shared_state(shared)
-        .root(build_app)
-        .run()
-        .await
+    server.run().await
 }
 ```
