@@ -565,36 +565,38 @@ fn studio_nord_links_match_the_old_front() {
     println!("= dark  --lk  #88c0d0 (nord8)");
 }
 
-/// Dark mode: the accent text steps (`St::TextAccent`, `St::TextAccent12`:
-/// `--n11`, `--n12`) read at AA on the plain grounds, and `--n11` on the accent
-/// grounds a primary tag and an active step set it on (`--n4`, `--n3`), in
-/// every built-in theme. rwire-markdown sets its links and code keywords in
-/// `TextAccent`; the accent scale was the same in both modes, so the dark mode
-/// kept the light mode's darkest steps (2.67:1 for Nord's links on the app
-/// ground, 2.28:1 on the subtle ground of a code block).
-#[test]
-fn accent_text_reads_at_aa_in_dark_mode() {
-    let pairs = [
-        (St::TextAccent, St::BgApp),
-        (St::TextAccent, St::BgSubtle),
-        (St::TextAccent, St::BgSurface),
-        (St::TextAccent, St::BgSurfaceRaised),
-        (St::TextAccent12, St::BgApp),
-        (St::TextAccent12, St::BgSubtle),
-        (St::TextAccent12, St::BgSurface),
-        (St::TextAccent12, St::BgSurfaceRaised),
-        (St::TextAccent11, St::BgAccent4),
-        (St::TextAccent11, St::BgAccent3),
-    ];
+/// Accent text on the plain grounds: `St::TextAccent` (`--n11`: rwire-markdown's
+/// links and code keywords) and `St::TextAccent12` (`--n12`: the active entry of
+/// a sidebar or a table of contents).
+const ACCENT_TEXT_ON_PLAIN: [(St, St); 8] = [
+    (St::TextAccent, St::BgApp),
+    (St::TextAccent, St::BgSubtle),
+    (St::TextAccent, St::BgSurface),
+    (St::TextAccent, St::BgSurfaceRaised),
+    (St::TextAccent12, St::BgApp),
+    (St::TextAccent12, St::BgSubtle),
+    (St::TextAccent12, St::BgSurface),
+    (St::TextAccent12, St::BgSurfaceRaised),
+];
+
+/// `--n11` on the accent grounds a primary tag and an active step set it on
+/// (`--n4`, `--n3`).
+const ACCENT_TEXT_ON_ACCENT: [(St, St); 2] = [
+    (St::TextAccent11, St::BgAccent4),
+    (St::TextAccent11, St::BgAccent3),
+];
+
+/// Every (palette, style, pair) of `pairs` below AA in one mode.
+fn accent_text_failures(dark: bool, pairs: &[(St, St)]) -> Vec<String> {
     let mut out = Vec::new();
     for (palette_name, palette) in palettes() {
         for (style_name, style) in styles() {
-            let mut theme = Theme::dark().style(style);
+            let mut theme = if dark { Theme::dark() } else { Theme::light() }.style(style);
             if let Some(p) = palette.clone() {
                 theme = theme.palette(p);
             }
             let v = vars(&generate_theme_css(&theme));
-            for (text, ground) in pairs {
+            for &(text, ground) in pairs {
                 let (t, g) = (resolve(&v, var_of(text)), resolve(&v, var_of(ground)));
                 let r = contrast_ratio(&t, &g);
                 if r < MIN_TEXT_CONTRAST {
@@ -605,6 +607,36 @@ fn accent_text_reads_at_aa_in_dark_mode() {
             }
         }
     }
+    out
+}
+
+/// Dark mode: accent text reads at AA on the plain grounds and on the accent
+/// grounds, in every built-in theme. rwire-markdown sets its links and code
+/// keywords in `TextAccent`; the accent scale was the same in both modes, so the dark mode
+/// kept the light mode's darkest steps (2.67:1 for Nord's links on the app
+/// ground, 2.28:1 on the subtle ground of a code block).
+#[test]
+fn accent_text_reads_at_aa_in_dark_mode() {
+    let pairs = [&ACCENT_TEXT_ON_PLAIN[..], &ACCENT_TEXT_ON_ACCENT[..]].concat();
+    let out = accent_text_failures(true, &pairs);
+    assert!(
+        out.is_empty(),
+        "{} below AA:\n{}",
+        out.len(),
+        out.join("\n")
+    );
+}
+
+/// Light mode: accent text reads at AA on the plain grounds, in every built-in
+/// theme. The light text steps were the palette's steps as given, and some fall
+/// short: Nord's step 11 (`#4c6b94`) is 4.49:1 on the subtle ground of a code
+/// block, where rwire-markdown sets its keywords. The accent grounds of a
+/// primary tag and an active step (`--n4`, `--n3`) are the palette's own steps
+/// in light mode, and `--n11` does not read on all of them (Nord: 3.15:1 on
+/// `--n4`); that takes a choice of ground colors and is left to its own fix.
+#[test]
+fn accent_text_reads_at_aa_in_light_mode() {
+    let out = accent_text_failures(false, &ACCENT_TEXT_ON_PLAIN);
     assert!(
         out.is_empty(),
         "{} below AA:\n{}",
