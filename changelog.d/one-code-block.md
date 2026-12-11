@@ -6,3 +6,11 @@
   `CodeLabels`); rwire-markdown re-exports them, so its API is unchanged and it now depends
   on rwire-components. Removed: `Code::compute_block_tokens` and
   `Code::compute_block_code_tokens` (the block has no token list of its own any more).
+- The text on the accent fill (`--m`, `St::TextOnAccent` on `St::BgAccent` and its hover)
+  is computed like the text on the primary fill: it reads at AA in every built-in palette
+  and style (144 of 216 combinations were below). Where no text reads on both the fill and
+  its hover, the accent step itself moves one shade: Nord's `--n9` goes from `#5e81ac` to
+  `#5778a1`, with every accent fill (the current page, sliders, steppers, chat bubbles).
+- `Badge` and `Tag` success / warning / error use the theme's computed subtle pairs
+  (`BgSuccessSubtle` + `TextOnSuccessSubtle`, …) instead of the raw scale steps; the outline
+  badges' text uses `TextSuccess` / `TextWarning` / `TextError`.

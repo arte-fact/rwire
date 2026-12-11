@@ -941,6 +941,7 @@ fn root_block(theme: &Theme, is_dark: bool) -> String {
     accent_text(&mut css, &rp, is_dark);
     readable_on_fill(&mut css, &rp, ["w", "v", "x"]);
     readable_on_fill(&mut css, &rp, ["G", "F", "H"]);
+    readable_on_fill(&mut css, &rp, ["m", "n9", "n10"]);
     muted_text(&mut css, is_dark);
     focus_ring(&mut css, is_dark);
     field_border(&mut css, &rp, is_dark);

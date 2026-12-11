@@ -30,6 +30,9 @@ const PAIRS: &[(St, St)] = &[
     // The text on the solid primary fill (buttons, the skip link) and on its hover.
     (St::TextOnPrimary, St::BgPrimary),
     (St::TextOnPrimary, St::BgPrimaryHover),
+    // The current page of Pagination, the composer's send button.
+    (St::TextOnAccent, St::BgAccent),
+    (St::TextOnAccent, St::BgAccentHover),
     // The text on the solid destructive fill and on its hover.
     (St::TextOnDestructive, St::BgDestructive),
     (St::TextOnDestructive, St::BgDestructiveHover),
