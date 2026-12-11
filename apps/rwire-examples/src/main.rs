@@ -202,6 +202,7 @@ fn root() -> ElementBuilder {
             build_header(),
             el(El::Main)
                 .attr("id", "main")
+                .attr("tabindex", "-1")
                 .append([build_hero(), render_gallery()]),
             build_footer(),
         ])
@@ -576,5 +577,9 @@ mod landmark_tests {
             "a <main id=\"main\">"
         );
         assert!(html.contains("<nav"), "a <nav>");
+        assert!(
+            html.contains(" tabindex=\"-1\""),
+            "<main> takes focus when the skip link is followed"
+        );
     }
 }

@@ -46,7 +46,8 @@ impl Link {
     }
 
     /// A "Skip to content" link for keyboard users, first in the page: hidden
-    /// until it receives focus, then shown in the top-left corner. `target_id`
+    /// until it receives focus, then shown in the top-left corner, above any
+    /// sticky header. `target_id`
     /// is the id of the main content (for example `main` on `<main id="main">`).
     pub fn skip_to(target_id: &str) -> Self {
         Self {
@@ -93,7 +94,7 @@ impl Link {
                 St::PositionFixed,
                 St::Top0,
                 St::Left0,
-                St::Z50,
+                St::Z9999,
                 St::WAuto,
                 St::HAuto,
                 St::M0,

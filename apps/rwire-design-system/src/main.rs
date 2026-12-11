@@ -163,6 +163,7 @@ fn root(state: &DesignSystemState) -> ElementBuilder {
             .st([St::DisplayFlex, St::MinHScreen])
             .append([el(El::Main)
                 .attr("id", "main")
+                .attr("tabindex", "-1")
                 .st([St::Flex1, St::MinW0])
                 .append([build_landing()])])
     } else {
@@ -202,6 +203,7 @@ fn root(state: &DesignSystemState) -> ElementBuilder {
             desktop_sidebar,
             el(El::Main)
                 .attr("id", "main")
+                .attr("tabindex", "-1")
                 .st([St::Flex1, St::MinW0, St::PMd, St::PbXl])
                 .append([main_content]),
         ])
@@ -1208,5 +1210,9 @@ mod landmark_tests {
             "a <main id=\"main\">"
         );
         assert!(html.contains("<nav"), "a <nav>");
+        assert!(
+            html.contains(" tabindex=\"-1\""),
+            "<main> takes focus when the skip link is followed"
+        );
     }
 }
