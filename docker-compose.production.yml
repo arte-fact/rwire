@@ -26,8 +26,7 @@ services:
   rwire-website:
     build:
       context: .
-      args:
-        PACKAGE: rwire-website
+    command: ["rwire-website"]
     env_file: .env.production
     environment:
       BIND_ADDR: "0.0.0.0:9000"
@@ -42,8 +41,7 @@ services:
   rwire-docs:
     build:
       context: .
-      args:
-        PACKAGE: rwire-docs
+    command: ["rwire-docs"]
     env_file: .env.production
     environment:
       BIND_ADDR: "0.0.0.0:9001"
@@ -59,11 +57,11 @@ services:
   rwire-design-system:
     build:
       context: .
-      args:
-        PACKAGE: rwire-design-system
+    command: ["rwire-design-system"]
     env_file: .env.production
     environment:
       BIND_ADDR: "0.0.0.0:9002"
+      DOCS_DIR: /app/components-docs
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.design.rule=Host(`design.${DOMAIN}`)"
@@ -75,8 +73,7 @@ services:
   rwire-examples:
     build:
       context: .
-      args:
-        PACKAGE: rwire-examples
+    command: ["rwire-examples"]
     env_file: .env.production
     environment:
       BIND_ADDR: "0.0.0.0:9003"

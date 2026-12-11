@@ -1,0 +1,91 @@
+# The four rwire sites behind the host's Traefik. Run by the `sites` CI job
+# (deploy/deploy.sh); by hand:
+#   IMAGE_TAG=<tag> docker compose -p rwire-sites -f deploy/compose.prod.yml \
+#     --env-file <env file> up -d --wait
+# Everything host-specific (host names, proxy network, ENV_FILE) comes from the
+# env file and the job's environment: no host name lives in this repository.
+
+x-site: &site
+  image: rwire-sites:${IMAGE_TAG:?set IMAGE_TAG}
+  pull_policy: never
+  env_file: ${ENV_FILE:?set ENV_FILE}
+  networks: [proxy]
+  restart: unless-stopped
+  logging:
+    driver: json-file
+    options: { max-size: 50m, max-file: "3" }
+
+services:
+  website:
+    <<: *site
+    command: ["rwire-website"]
+    # 0.0.0.0, or Traefik cannot reach the app. No `ports:`: Traefik only.
+    environment: { BIND_ADDR: "0.0.0.0:9000" }
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:9000/ready"]
+      interval: 5s
+      timeout: 2s
+      retries: 6
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=${PROXY_NETWORK:?set PROXY_NETWORK}
+      - traefik.http.routers.rwire-website.rule=Host(`${WEBSITE_HOST:?set WEBSITE_HOST}`)
+      - traefik.http.routers.rwire-website.entrypoints=websecure
+      - traefik.http.routers.rwire-website.tls.certresolver=letsencrypt
+      - traefik.http.services.rwire-website.loadbalancer.server.port=9000
+
+  docs:
+    <<: *site
+    command: ["rwire-docs"]
+    environment: { BIND_ADDR: "0.0.0.0:9001", DOCS_DIR: /app/docs }
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:9001/ready"]
+      interval: 5s
+      timeout: 2s
+      retries: 6
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=${PROXY_NETWORK}
+      - traefik.http.routers.rwire-docs.rule=Host(`${DOCS_HOST:?set DOCS_HOST}`)
+      - traefik.http.routers.rwire-docs.entrypoints=websecure
+      - traefik.http.routers.rwire-docs.tls.certresolver=letsencrypt
+      - traefik.http.services.rwire-docs.loadbalancer.server.port=9001
+
+  design-system:
+    <<: *site
+    command: ["rwire-design-system"]
+    environment: { BIND_ADDR: "0.0.0.0:9002", DOCS_DIR: /app/components-docs }
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:9002/ready"]
+      interval: 5s
+      timeout: 2s
+      retries: 6
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=${PROXY_NETWORK}
+      - traefik.http.routers.rwire-design-system.rule=Host(`${DESIGN_SYSTEM_HOST:?set DESIGN_SYSTEM_HOST}`)
+      - traefik.http.routers.rwire-design-system.entrypoints=websecure
+      - traefik.http.routers.rwire-design-system.tls.certresolver=letsencrypt
+      - traefik.http.services.rwire-design-system.loadbalancer.server.port=9002
+
+  examples:
+    <<: *site
+    command: ["rwire-examples"]
+    environment: { BIND_ADDR: "0.0.0.0:9003" }
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:9003/ready"]
+      interval: 5s
+      timeout: 2s
+      retries: 6
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=${PROXY_NETWORK}
+      - traefik.http.routers.rwire-examples.rule=Host(`${EXAMPLES_HOST:?set EXAMPLES_HOST}`)
+      - traefik.http.routers.rwire-examples.entrypoints=websecure
+      - traefik.http.routers.rwire-examples.tls.certresolver=letsencrypt
+      - traefik.http.services.rwire-examples.loadbalancer.server.port=9003
+
+networks:
+  proxy:
+    external: true
+    name: ${PROXY_NETWORK}

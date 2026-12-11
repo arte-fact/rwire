@@ -4,8 +4,7 @@ services:
   rwire-website:
     build:
       context: .
-      args:
-        PACKAGE: rwire-website
+    command: ["rwire-website"]
     ports:
       - "9001:9001"
     env_file: .env.local
@@ -15,8 +14,7 @@ services:
   rwire-docs:
     build:
       context: .
-      args:
-        PACKAGE: rwire-docs
+    command: ["rwire-docs"]
     ports:
       - "9002:9002"
     env_file: .env.local
@@ -31,19 +29,18 @@ services:
   rwire-design-system:
     build:
       context: .
-      args:
-        PACKAGE: rwire-design-system
+    command: ["rwire-design-system"]
     ports:
       - "9003:9003"
     env_file: .env.local
     environment:
       BIND_ADDR: "0.0.0.0:9003"
+      DOCS_DIR: /app/components-docs
 
   rwire-examples:
     build:
       context: .
-      args:
-        PACKAGE: rwire-examples
+    command: ["rwire-examples"]
     ports:
       - "9004:9004"
     env_file: .env.local

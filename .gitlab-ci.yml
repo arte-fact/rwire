@@ -1,0 +1,145 @@
+# CD of the four rwire sites, run by the read-only pull mirror of
+# github.com/arte-fact/rwire on our GitLab (plan: arte-fact/rwire#47).
+# GitHub Actions keeps testing every PR; this pipeline only runs for `main`.
+#
+# Host-side values come from protected CI variables set by the infra team:
+#   ENV_FILE  path of the env file as the job sees it (see .env.example and
+#             deploy/compose.prod.yml for the keys)
+#   BUILDKIT_KEEP_STORAGE  size the scheduled prune keeps (e.g. 20GB)
+
+workflow:
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main" && $CI_PIPELINE_SOURCE == "push"
+    - if: $CI_COMMIT_BRANCH == "main" && $CI_PIPELINE_SOURCE == "web"
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+
+stages: [test, build, deploy, maintenance]
+
+variables:
+  CARGO_HOME: "$CI_PROJECT_DIR/.cargo"
+  CARGO_BUILD_JOBS: "2"
+  # Pinned by digest, as the infra team's reference project does; the digest
+  # comes from the infra team.
+  DOCKER_CLI_IMAGE: "docker:29.10.1-cli@sha256:DIGEST-FROM-INFRA"
+
+default:
+  interruptible: true
+  # The one runner the CI uses carries this tag.
+  tags: [raptors]
+
+# Paths that change a site. A push touching none of them (ETAT.md, docs/,
+# changelog.d/…) runs no job. A web-triggered pipeline ignores them.
+.site_rules:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+      when: never
+    - if: $CI_PIPELINE_SOURCE == "web"
+    - changes:
+        - apps/rwire-website/**/*
+        - apps/rwire-docs/**/*
+        - apps/rwire-design-system/**/*
+        - apps/rwire-examples/**/*
+        - examples/counter/src/**/*
+        - examples/todolist/src/**/*
+        - examples/fine-grained/src/**/*
+        - examples/todo-combined/src/**/*
+        - libs/**/*
+        - runtime/**/*
+        - Cargo.toml
+        - Cargo.lock
+        - Dockerfile
+        - .dockerignore
+        - deploy/**/*
+        - .gitlab-ci.yml
+
+# The `rust` job of .github/workflows/ci.yml. No Node here: the wire round-trip
+# suite skips itself; GitHub Actions runs it on every PR and on main.
+rust:
+  stage: test
+  image: rust:1.100-bookworm
+  timeout: 45m
+  rules: !reference [.site_rules, rules]
+  cache:
+    key:
+      files: [Cargo.lock]
+    paths: [target/, .cargo/registry/, .cargo/git/]
+  before_script:
+    - rustup component add clippy rustfmt
+  script:
+    - cargo fmt --all --check
+    - cargo clippy --workspace --all-targets -- -D warnings
+    - cargo clippy -p rwire --no-default-features --all-targets -- -D warnings
+    - cargo test --workspace
+
+# The `runtime` job of .github/workflows/ci.yml, with its drift gate.
+runtime:
+  stage: test
+  image: node:24-bookworm
+  timeout: 10m
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+      when: never
+    - if: $CI_PIPELINE_SOURCE == "web"
+    - changes: [runtime/**/*, libs/rwire/assets/runtime.min.js]
+  cache:
+    key:
+      files: [runtime/package-lock.json]
+    paths: [runtime/node_modules/]
+  script:
+    - cd runtime
+    - npm ci
+    - npm run check
+    - npm test
+    - node sync.mjs
+    - git diff --exit-code -- ../libs/rwire/assets/runtime.min.js src/opcodes.ts
+
+image:
+  stage: build
+  image: $DOCKER_CLI_IMAGE
+  timeout: 40m
+  rules: !reference [.site_rules, rules]
+  variables:
+    DOCKER_BUILDKIT: "1"
+  script:
+    - docker build -t "rwire-sites:$CI_COMMIT_SHA" .
+
+# Gate, switch and rollback: deploy/deploy.sh. Not interruptible, so a newer
+# push never cuts a switch or a rollback halfway. Re-run it by hand to recover
+# after a failed deploy.
+sites:
+  stage: deploy
+  image: $DOCKER_CLI_IMAGE
+  timeout: 10m
+  interruptible: false
+  resource_group: rwire-sites
+  rules: !reference [.site_rules, rules]
+  needs: [image]
+  variables:
+    IMAGE_TAG: $CI_COMMIT_SHA
+  script:
+    - sh deploy/deploy.sh
+
+# Manual rollback to the image that ran before the last switch.
+rollback:
+  stage: deploy
+  image: $DOCKER_CLI_IMAGE
+  timeout: 10m
+  interruptible: false
+  resource_group: rwire-sites
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "push" || $CI_PIPELINE_SOURCE == "web"
+      when: manual
+      allow_failure: true
+  needs: []
+  script:
+    - IMAGE_TAG=previous docker compose -p rwire-sites -f deploy/compose.prod.yml --env-file "$ENV_FILE" up -d --wait --wait-timeout 60
+
+# Bounds the BuildKit cache of the image builds; scheduled pipeline only.
+buildkit-prune:
+  stage: maintenance
+  image: $DOCKER_CLI_IMAGE
+  timeout: 10m
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+  script:
+    - docker builder prune -f --keep-storage "${BUILDKIT_KEEP_STORAGE:?set BUILDKIT_KEEP_STORAGE}"
