@@ -23,6 +23,7 @@ pub struct Link {
     external: bool,
     content: Option<Cow<'static, str>>,
     extra_class: Option<Cow<'static, str>>,
+    skip: bool,
 }
 
 #[rwire::component]
@@ -40,6 +41,19 @@ impl Link {
         Self {
             href: href.into(),
             external: true,
+            ..Self::default()
+        }
+    }
+
+    /// A "Skip to content" link for keyboard users, first in the page: hidden
+    /// until it receives focus, then shown as a primary button one space step
+    /// (S2) off the top-left corner, above any sticky header. `target_id`
+    /// is the id of the main content (for example `main` on `<main id="main">`).
+    pub fn skip_to(target_id: &str) -> Self {
+        Self {
+            href: Cow::Owned(format!("#{target_id}")),
+            content: Some(Cow::Borrowed("Skip to content")),
+            skip: true,
             ..Self::default()
         }
     }
@@ -75,6 +89,28 @@ impl Link {
             .focus_visible([St::OutlineAccent, St::OutlineOffset2])
             .at_str(At::Href, &self.href);
 
+        if self.skip {
+            builder = builder.st([St::SrOnly]).focus([
+                St::PositionFixed,
+                St::TopSm,
+                St::LeftSm,
+                St::Z9999,
+                St::WAuto,
+                St::HAuto,
+                St::M0,
+                St::OverflowVisible,
+                St::ClipAuto,
+                St::PxMd,
+                St::PySm,
+                St::BgPrimary,
+                St::TextOnPrimary,
+                St::RoundedMd,
+                St::ShadowMd,
+                St::TextSm,
+                St::FontMedium,
+            ]);
+        }
+
         if self.external {
             builder = builder
                 .at(At::Target, Av::Blank)
@@ -97,6 +133,19 @@ impl Link {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_skip_link_targets_its_id_and_shows_on_focus() {
+        let html = Link::skip_to("main").build().to_static_html();
+        assert!(html.contains("href=\"#main\""), "{html}");
+        assert!(html.contains("Skip to content"), "{html}");
+        let sr_only = format!("u{}", St::SrOnly as u16);
+        assert!(
+            html.split('"')
+                .any(|attr| attr.split(' ').any(|c| c == sr_only)),
+            "{html}"
+        );
+    }
 
     #[test]
     fn a_link_takes_the_link_color() {

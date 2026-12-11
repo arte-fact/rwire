@@ -1294,6 +1294,13 @@ define_token_enum! {
         PxSidebarHead = 0x404 => "padding-inline:14px",
         /// A sidebar header's bottom padding: 10 px.
         PbSidebarHead = 0x405 => "padding-bottom:10px",
+        /// Undoes `SrOnly`'s clip, for an element shown on focus (a skip link).
+        ClipAuto = 0x406 => "clip:auto",
+        /// Keeps a scrolled-to target (a skip link's `<main>`) clear of the sticky
+        /// header: `scroll-margin-top` of the header height.
+        ScrollMtHeader = 0x407 => "scroll-margin-top:var(--Qh,3.5rem)",
+        /// `left` one small space step (S2) in: with `TopSm`, a corner offset.
+        LeftSm = 0x408 => "left:var(--S2)",
     }
 }
 
