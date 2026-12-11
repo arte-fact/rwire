@@ -2640,6 +2640,11 @@ impl ElementBuilder {
         &self.events
     }
 
+    /// The lazy runtime extensions this element hints (see [`Self::ext`]).
+    pub fn extensions(&self) -> &[&'static str] {
+        &self.exts
+    }
+
     /// Get the style utility tokens.
     pub fn get_style_utils(&self) -> &[u16] {
         &self.style_utils

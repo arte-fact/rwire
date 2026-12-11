@@ -7,10 +7,11 @@ import { copyFileSync, mkdirSync } from "node:fs";
 const dest = new URL("../libs/rwire/assets/runtime.min.js", import.meta.url);
 copyFileSync(new URL("dist/runtime.min.js", import.meta.url), dest);
 console.log(`synced → ${dest.pathname}`);
-// Where each extension is vendored: vim in the core crate, map in rwire-map,
+// Where each extension is vendored: vim and a11y in the core crate, map in rwire-map,
 // push in rwire-push, audio and its worklet in rwire-audio.
 const EXT_DEST = {
   vim: "../libs/rwire/assets/ext/vim.min.js",
+  a11y: "../libs/rwire/assets/ext/a11y.min.js",
   map: "../libs/rwire-map/assets/map.min.js",
   push: "../libs/rwire-push/assets/push.min.js",
   audio: "../libs/rwire-audio/assets/audio.min.js",

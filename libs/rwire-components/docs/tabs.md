@@ -34,6 +34,24 @@ Tabs::new()
     .build()
 ```
 
+## Switching Tabs
+
+```rust
+#[handler]
+fn select_tab(state: &mut AppState, ctx: &EventContext) {
+    if let Some(index) = ctx.item_index() {
+        state.active_tab = index;
+    }
+}
+
+Tabs::new()
+    .tab(Tab::new("Overview", overview_content.build()))
+    .tab(Tab::new("Settings", settings_content.build()))
+    .active(state.active_tab)
+    .on_select(select_tab_spec()) // each tab sends its 0-based index
+    .build()
+```
+
 ## Dynamic Tabs
 
 ```rust
@@ -47,6 +65,7 @@ tabs.active(current_tab).build()
 
 ## Accessibility
 
-- Tab headers are `<button role="tab">` elements, but nothing is bound on them yet: clicking a tab or pressing an arrow key does nothing ([#85](https://github.com/arte-fact/rwire/issues/85)). Switch tabs with controls of your own (links, buttons) that set the active index
+- Tab headers are `<button role="tab">` elements; with `.on_select(..)` a click chooses a tab, and Left/Right (wrapping), Home and End move to a tab and choose it (the `a11y` runtime extension, loaded by the page on first use)
+- Only the active tab is in the tab order (`tabindex` 0, the others -1)
 - All panels render; inactive ones are hidden
 - Use server state to track the active tab index
