@@ -17,7 +17,9 @@
 //! The microphone needs a secure context: `http://127.0.0.1` or `localhost`
 //! is one; anything else needs https.
 
+use std::collections::BTreeMap;
 use std::error::Error;
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Mutex;
 
 use rwire::theme::Theme;
@@ -36,32 +38,71 @@ enum Cmd {
     Stop,
 }
 
-/// The current audio task's inbox (the latest link wins: one page).
-static INBOX: Mutex<Option<mpsc::UnboundedSender<Cmd>>> = Mutex::new(None);
+/// The audio tasks' inboxes, one per stream. Each page connection names its
+/// own stream (`Me::stream`), so a page's buttons reach its own audio task
+/// only. A handler cannot reach the link any other way: it gets one state and
+/// no handle on the link. An entry lives as long as its link.
+static INBOXES: Mutex<BTreeMap<String, mpsc::UnboundedSender<Cmd>>> = Mutex::new(BTreeMap::new());
 
-/// Opens the inbox of the audio task that plays `stream`.
-fn open_inbox(_stream: &str) -> mpsc::UnboundedReceiver<Cmd> {
-    let (tx, rx) = mpsc::unbounded_channel();
-    *INBOX.lock().unwrap() = Some(tx);
-    rx
+/// A link's entry in [`INBOXES`]. Dropping it (the audio task ends, or is
+/// aborted after its link closed) removes the entry, unless a newer link of
+/// the same stream has taken it over.
+struct Inbox {
+    stream: String,
+    tx: mpsc::UnboundedSender<Cmd>,
 }
 
-/// Sends `cmd` to the audio task that plays `stream`.
-fn send_to(_stream: &str, cmd: Cmd) {
-    if let Some(tx) = INBOX.lock().unwrap().as_ref() {
+impl Drop for Inbox {
+    fn drop(&mut self) {
+        let mut inboxes = INBOXES.lock().unwrap();
+        if inboxes
+            .get(&self.stream)
+            .is_some_and(|t| t.same_channel(&self.tx))
+        {
+            inboxes.remove(&self.stream);
+        }
+    }
+}
+
+/// Opens the inbox of the audio task that plays `stream`. A reconnected link
+/// of the same stream takes the entry over.
+fn open_inbox(stream: &str) -> (Inbox, mpsc::UnboundedReceiver<Cmd>) {
+    let (tx, rx) = mpsc::unbounded_channel();
+    INBOXES
+        .lock()
+        .unwrap()
+        .insert(stream.to_string(), tx.clone());
+    let entry = Inbox {
+        stream: stream.to_string(),
+        tx,
+    };
+    (entry, rx)
+}
+
+/// Sends `cmd` to the audio task that plays `stream`, if it runs.
+fn send_to(stream: &str, cmd: Cmd) {
+    if let Some(tx) = INBOXES.lock().unwrap().get(stream) {
         let _ = tx.send(cmd);
     }
 }
 
-fn send(cmd: Cmd) {
-    send_to("voice", cmd);
-}
-
-/// Per connection: whether the microphone is on.
-#[derive(State, Default)]
+/// Per connection: whether the microphone is on, and the name of the page's
+/// audio stream (unique per page connection).
+#[derive(State)]
 #[storage(memory)]
 struct Me {
     listening: bool,
+    stream: String,
+}
+
+impl Default for Me {
+    fn default() -> Self {
+        static NEXT: AtomicU64 = AtomicU64::new(1);
+        Self {
+            listening: false,
+            stream: format!("voice-{}", NEXT.fetch_add(1, Ordering::Relaxed)),
+        }
+    }
 }
 
 /// What the browser and the audio task report, for every page.
@@ -107,18 +148,18 @@ impl Studio {
 fn toggle_mic(me: &mut Me) {
     me.listening = !me.listening;
     if !me.listening {
-        send(Cmd::Replay);
+        send_to(&me.stream, Cmd::Replay);
     }
 }
 
 #[handler]
-fn play_tone(_me: &mut Me) {
-    send(Cmd::Tone);
+fn play_tone(me: &mut Me) {
+    send_to(&me.stream, Cmd::Tone);
 }
 
 #[handler]
-fn stop_now(_me: &mut Me) {
-    send(Cmd::Stop);
+fn stop_now(me: &mut Me) {
+    send_to(&me.stream, Cmd::Stop);
 }
 
 /// What the browser says about the stream.
@@ -214,7 +255,7 @@ fn ding_wav() -> Vec<u8> {
 
 /// One connection of the page's audio stream.
 async fn on_link(mut link: AudioLink) {
-    let mut inbox = open_inbox(link.name());
+    let (_entry, mut inbox) = open_inbox(link.name());
     let mut heard: Vec<i16> = Vec::new();
     let mut last_end = 0.0;
     let mut batch: Vec<(f64, f32)> = Vec::new();
@@ -296,7 +337,7 @@ fn controls(me: &Me) -> ElementBuilder {
             Button::secondary("Play a tone").on_click(play_tone_spec()),
             Button::secondary("Stop").on_click(stop_now_spec()),
             el(El::Div).attr("id", "stream").audio(
-                Audio::new("voice")
+                Audio::new(&me.stream)
                     .capture(me.listening)
                     .sounds([("ding", "/sounds/ding.wav")])
                     .on_event(on_audio_spec()),
@@ -334,13 +375,38 @@ mod tests {
 
     #[test]
     fn a_page_command_reaches_its_own_link_only() {
-        let mut first = open_inbox("test-cross-1");
-        let mut second = open_inbox("test-cross-2");
+        let (_first_entry, mut first) = open_inbox("test-cross-1");
+        let (_second_entry, mut second) = open_inbox("test-cross-2");
         send_to("test-cross-1", Cmd::Tone);
         assert!(
             matches!(first.try_recv(), Ok(Cmd::Tone)),
             "the first page's command reaches the first link"
         );
         assert!(second.try_recv().is_err(), "the second link hears nothing");
+    }
+
+    #[test]
+    fn a_reconnected_link_keeps_its_inbox_when_the_old_one_ends() {
+        let (old_entry, _old) = open_inbox("test-reconnect");
+        let (_new_entry, mut new) = open_inbox("test-reconnect");
+        drop(old_entry);
+        send_to("test-reconnect", Cmd::Stop);
+        assert!(
+            matches!(new.try_recv(), Ok(Cmd::Stop)),
+            "the new link still gets the commands"
+        );
+    }
+
+    #[test]
+    fn an_ended_link_leaves_no_inbox() {
+        let (entry, _rx) = open_inbox("test-ended");
+        drop(entry);
+        let gone = !INBOXES.lock().unwrap().contains_key("test-ended");
+        assert!(gone, "the entry is removed with its link");
+    }
+
+    #[test]
+    fn each_page_connection_names_its_own_stream() {
+        assert_ne!(Me::default().stream, Me::default().stream);
     }
 }
