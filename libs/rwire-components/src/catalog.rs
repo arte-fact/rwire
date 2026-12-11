@@ -1259,7 +1259,9 @@ fn bool_line(slug: &str, prop: &BoolProp, checked: bool) -> Option<String> {
     match (slug, prop.name) {
         ("status-dot", "label") => when_on(".label(\"Online\")"),
         ("typing-indicator", "label") => when_on(".label(\"assistant is typing…\")"),
-        ("chat-transcript", "writing") => when_on(".writing(Some(\"assistant is typing…\".into()))"),
+        ("chat-transcript", "writing") => {
+            when_on(".writing(Some(\"assistant is typing…\".into()))")
+        }
         ("file-tree", "selected") => when_on(".selected(Some(0))"),
         ("code-editor", "dirty") => when_on(".dirty_lines(&[false, true])"),
         // Demo content only: the playground fills the component differently.
@@ -2817,7 +2819,11 @@ fn chat_demo(_variants: &[usize], bools: &[bool]) -> ElementBuilder {
         .style(rwire::style::Style::new().set("height", "20rem"))
         .st([St::DisplayFlex, St::FlexCol])
         .append([Chat::new(transcript)
-            .composer(Composer::new().placeholder("Message the assistant…").build())
+            .composer(
+                Composer::new()
+                    .placeholder("Message the assistant…")
+                    .build(),
+            )
             .build()])
 }
 
