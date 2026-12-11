@@ -8,7 +8,7 @@ use rwire::icons::{icon, Icon};
 use rwire::router::Link;
 use rwire::style_tokens::St;
 use rwire::theme::{Theme, ThemeStyle};
-use rwire::{el, handler, renderer, theme, El, ElementBuilder, Ev, Server, State};
+use rwire::{el, handler, renderer, theme, At, El, ElementBuilder, Ev, Server, State};
 use rwire_components::*;
 use rwire_markdown::{parse_markdown, DocPage, DocSite, TableOfContents};
 use rwire_themes::{palettes, styles};
@@ -284,7 +284,8 @@ fn search_box(state: &DocsState) -> ElementBuilder {
         .size(InputSize::Sm)
         .id("search-input")
         .value(state.search_query.clone())
-        .on_input_debounced(on_search_input_spec(), 300);
+        .on_input_debounced(on_search_input_spec(), 300)
+        .at_str(At::AriaLabel, "Search docs");
 
     let mut container = el(El::Div).st([St::PositionRelative]);
     container = container.append([input]);
@@ -293,9 +294,12 @@ fn search_box(state: &DocsState) -> ElementBuilder {
         let site = DocSite::load(docs_dir());
         let results = site.search(&state.search_query, 8);
 
-        // Transparent full-screen backdrop for click-outside dismiss
+        // Transparent full-screen backdrop: a click outside dismisses, and so
+        // does Escape (the runtime clicks the `[data-kbd="escape"]` element,
+        // even from inside the field).
         let backdrop = el(El::Div)
             .st([St::PositionFixed, St::Inset0, St::Z40])
+            .data("kbd", "escape")
             .on(Ev::Click, close_search_spec());
 
         // Dropdown panel positioned below input
