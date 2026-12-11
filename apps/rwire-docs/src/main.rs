@@ -107,7 +107,11 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     // a router would route navigation through the outlet swap instead, which this
     // app has no outlet for, freezing the page.)
     let capsule_config =
-        CapsuleConfig::new().font(FontFace::google("Quicksand", &[300, 400, 600, 700]));
+        CapsuleConfig::new()
+        .font(FontFace::google("Quicksand", &[300, 400, 600, 700]))
+        .title("rwire docs")
+        .lang("en")
+        .description("Documentation for rwire: getting started, state, handlers and renderers, components, theming, and the binary protocol.");
 
     Server::bind(&config.bind_addr)?
         .root(root)
