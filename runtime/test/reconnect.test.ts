@@ -30,9 +30,11 @@ class FakeSocket {
 }
 
 let sockets: FakeSocket[] = [];
-let timers: { fn: () => void; ms: number }[] = [];
+let timers: { id: number; fn: () => void; ms: number }[] = [];
+let nextTimer = 1;
 let fetches: string[] = [];
 let reloads = 0;
+let readyDown = false; // /ready answers 503 while the server is still restarting
 let ovStyle: Record<string, string> = {};
 let ovMessage = "";
 
@@ -77,8 +79,10 @@ function def(name: string, value: unknown): void {
 function installGlobals(): void {
   sockets = [];
   timers = [];
+  nextTimer = 1;
   fetches = [];
   reloads = 0;
+  readyDown = false;
   ovMessage = "";
   overlayEl.style.display = "";
   def("WebSocket", FakeSocket);
@@ -96,13 +100,16 @@ function installGlobals(): void {
   });
   def("fetch", (url: string) => {
     fetches.push(url);
-    return Promise.resolve({ ok: true });
+    return readyDown ? Promise.reject(new Error("not ready")) : Promise.resolve({ ok: true });
   });
   def("setTimeout", (fn: () => void, ms: number) => {
-    timers.push({ fn, ms });
-    return timers.length;
+    const id = nextTimer++;
+    timers.push({ id, fn, ms });
+    return id;
   });
-  def("clearTimeout", () => {});
+  def("clearTimeout", (id: number) => {
+    timers = timers.filter((t) => t.id !== id);
+  });
   def("document", {
     hidden: false,
     cookie: "",
@@ -143,14 +150,21 @@ const open = (): void => {
 };
 /** The overlay text currently visible, "" when hidden. */
 const shown = (): string => (overlayEl.style.display === "none" ? "" : ovMessage);
-/** One failed attempt: a close, then the timer that schedules the next socket. */
+/** The socket closes. */
+const dead = (): void => {
+  last().readyState = 3;
+  last().onclose?.();
+};
+/** One failed attempt: a close, then the backoff firing (it opens a socket). */
 const fail = (): number => {
   timers = [];
-  last().onclose?.();
-  const ms = timers[0]?.ms ?? -1;
-  timers[0]?.fn();
-  return ms;
+  dead();
+  const t = timers.shift();
+  t?.fn();
+  return t?.ms ?? -1;
 };
+/** Let the /ready promise chain settle. */
+const tick = (): Promise<void> => new Promise((r) => setImmediate(r));
 
 test("a flapping link (a batch per attempt) never shows the overlay", async () => {
   const c = await fresh();
@@ -238,4 +252,50 @@ test("Retry resets both counters", async () => {
   open();
   assert.equal(shown(), "", "a retry hides the overlay once the socket opens");
   assert.equal(fail(), 1000, "and starts the backoff over");
+});
+
+test("a /ready probe that fails is not the hatch's last chance", async () => {
+  const c = await fresh();
+  c.connect();
+  open();
+  readyDown = true; // the server is still restarting when the capsule goes stale
+  fail();
+  fail();
+  fail(); // rc was 2 before this close: the hatch probes
+  await tick();
+  assert.deepEqual(fetches, ["/ready"]);
+  assert.equal(reloads, 0, "a rejected probe must not reload");
+  readyDown = false; // the new server is up and still serves the stale capsule
+  fail(); // a further close probes again
+  await tick();
+  assert.equal(fetches.length, 2, "the hatch re-arms after a failed probe");
+  assert.equal(reloads, 1);
+});
+
+test("a page recovered from a long outage does not flash at its next blip", async () => {
+  const c = await fresh();
+  c.connect();
+  open();
+  for (let i = 0; i < 8; i++) fail(); // eight closes, no batch: a real outage
+  assert.equal(shown(), "Reconnecting…");
+  open();
+  assert.equal(shown(), "", "the reconnected page shows nothing");
+  c.onBatch(); // and applies a batch
+  assert.equal(fail(), 2000, "the first blip retries after 2 s, not after 30 s");
+  assert.equal(shown(), "", "and does not bring the overlay back");
+});
+
+test("the online and visibility events drop the pending backoff", async () => {
+  const c = await fresh();
+  c.connect();
+  open();
+  dead();
+  assert.equal(timers.length, 1, "the close scheduled a retry");
+  c.reconnectIfDead();
+  assert.equal(timers.length, 0, "the scheduled retry is cancelled, not left to fire");
+  assert.equal(sockets.length, 2, "one socket is opened, not two");
+  dead();
+  c.onVisibilityChange();
+  assert.equal(timers.length, 0);
+  assert.equal(sockets.length, 3);
 });
