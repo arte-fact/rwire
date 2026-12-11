@@ -10,7 +10,7 @@ A mirror of this repository's `main` on our GitLab runs `.gitlab-ci.yml` a few
 minutes after each push:
 
 1. `rust` and `runtime`: the checks of `.github/workflows/ci.yml`.
-2. `image`: `docker build -t rwire-sites:$CI_COMMIT_SHA .` on the deploy host.
+2. `sites-image`: `docker build -t rwire-sites:$CI_COMMIT_SHA .` on the deploy host.
 3. `sites` (**manual for now**, see below): `deploy/deploy.sh`:
    - each binary of the new image must answer `/ready` in a throw-away container,
      or the running sites are left untouched (the containers' own health check is

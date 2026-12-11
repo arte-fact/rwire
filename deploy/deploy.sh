@@ -1,5 +1,5 @@
 #!/bin/sh
-# Deploys rwire-sites:$IMAGE_TAG (built by the `image` job) behind the host's
+# Deploys rwire-sites:$IMAGE_TAG (built by the `sites-image` job) behind the host's
 # Traefik, run by the `sites` CI job. A candidate that does not answer /ready
 # never replaces the running sites; a switch that fails its health checks rolls
 # back to rwire-sites:previous.
