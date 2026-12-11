@@ -18,6 +18,7 @@ struct TodoState {
 
 #[derive(Default, Clone)]
 struct TodoItem {
+    id: u32,
     text: String,
     done: bool,
 }
@@ -82,8 +83,8 @@ On the wire, `ItemRef` encodes as a varint:
 | List Size | Bytes per Ref |
 |-----------|---------------|
 | 0-127 items | 1 byte |
-| 128-16383 items | 2 bytes |
-| 16384+ items | 3 bytes |
+| 128-16,511 items | 2 bytes |
+| 16,512+ items | 3 bytes |
 
 Compare this to the JSON-in-data-attribute approach (`data-id="some-uuid"`), which costs 40+ bytes per element. For a 100-item list, `ItemRef` saves roughly 4KB of wire traffic.
 

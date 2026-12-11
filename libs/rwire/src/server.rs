@@ -472,7 +472,7 @@ impl SharedServerState {
     /// The cache is bounded to [`MAX_CACHED_SESSIONS`]: if inserting would exceed
     /// it, the oldest entry is evicted first. Without this bound, an attacker
     /// looping connect → disconnect with a fresh cookie each time would accumulate
-    /// per-session state for the full 5-minute TTL with no ceiling (memory DoS).
+    /// per-session state for the full 24-hour TTL with no ceiling (memory DoS).
     pub fn cache_session(
         &self,
         session_id: &str,
@@ -1014,7 +1014,8 @@ where
     /// Set the capsule configuration for styled output.
     ///
     /// This enables the styling system with theme support and component CSS.
-    /// The capsule will include tree-shaken CSS for only the components used.
+    /// The capsule carries the global CSS; utility rules stream over the wire
+    /// (`STYLE_DEF`) the first time a connection uses them.
     pub fn capsule_config(mut self, config: CapsuleConfig) -> Self {
         self.capsule_config = Some(config);
         self
@@ -1159,7 +1160,7 @@ where
         let root_element = (self.root)();
 
         // Install the app's router (if any) so each connection's `outlet()` renders the
-        // matched view, and the startup analysis below tree-shakes the "/" view. A router
+        // matched view, and the startup analysis below walks the "/" view. A router
         // with no `outlet()` to drive would leave every navigation frozen: refuse to start.
         if let Some(router) = self.router {
             if !crate::router::has_outlet(&root_element) {
@@ -1181,7 +1182,7 @@ where
             }
         }
 
-        // Analyze the root for tree-shaking. Scoped so the (non-Send) cache
+        // Analyze the root (symbols and composite style patterns). Scoped so the (non-Send) cache
         // read guard is dropped before any `.await`, keeping `run()`'s future
         // Send (it may be spawned).
         {
@@ -1367,7 +1368,7 @@ where
             config.max_connections, config.max_connections_per_ip
         );
 
-        // Spawn session eviction task (5-minute TTL)
+        // Spawn session eviction task (24-hour TTL)
         let eviction = {
             let shared = Arc::clone(&shared);
             // Disconnected sessions keep their state for a day, so a phone that

@@ -13,12 +13,14 @@ ceilings are, and what to do at them.
 
 ## Memory: what a connection costs
 
-A connection's footprint is dominated by *your application state*, not the
-framework. The framework's own per-connection bookkeeping — symbol table,
-sent-names/CSS dedup sets, synced-region hashes, socket buffers — is small
-(a minimal app has held 5,000 live connections in under 4&nbsp;MB total). Budget
-for: `your state size × open connections`, plus the shared/persisted cache
-(one instance per state type, not per connection).
+A live connection costs about 42&nbsp;KB of server memory on a minimal app (one
+button, one renderer): 5,000 connections take the process from 5&nbsp;MB to about
+210&nbsp;MB. That is the framework's own share: the socket and its buffers, the
+symbol table, the sent-names/CSS dedup sets, the synced-region hashes. Richer
+pages cost more.
+Budget for `(~42 KB + your state size + your page) × open connections`, plus the
+shared/persisted cache (one instance per state type, not per connection).
+Measure your own app with `bench/conn-memory` (see its README).
 
 Guard rails, all on by default:
 
@@ -26,20 +28,22 @@ Guard rails, all on by default:
 |---|---|---|
 | Total connections | 10,000 | `ServerConfig::max_connections` |
 | Connections per IP | 100 | `ServerConfig::max_connections_per_ip` |
-| Idle disconnect | 5 min | `ServerConfig::idle_timeout` |
-| State memory per connection | 1 MB | `ServerConfig::state_memory_limit` |
 | Inbound events per connection | 100/s (100 burst) | token bucket, built in |
-| Inbound WS message / total | 64 KB frame path, 256 KB message | built in |
-| Disconnected-session cache | 10,000 sessions, 5 min TTL | built in |
+| Inbound WS frame and message | 256 KB each; 64 KB per decoded event payload | built in |
+| Disconnected-session cache | 10,000 sessions, 24 h TTL | built in |
 
 Over-limit connections get a `503` before the upgrade; `/health` and `/ready`
 answer even at capacity, so probes and load balancers see the truth.
 
+`ServerConfig::idle_timeout` and `ServerConfig::state_memory_limit` exist but are not
+enforced yet ([#89](https://github.com/arte-fact/rwire/issues/89)): there is no idle
+disconnect and no per-connection state ceiling.
+
 ## Reconnects and deploys
 
 The client reconnects with exponential backoff (cap 30s) and re-requests its
-route; **memory state does not survive a disconnect beyond the 5-minute
-session cache**, while `persisted` state survives anything (it's in SQLite).
+route; **memory state does not survive a disconnect beyond the 24-hour
+session cache (or a restart)**, while `persisted` state survives anything (it's in SQLite).
 After a deploy, reconnecting clients probe `/ready` and reload themselves —
 they always run the new capsule, so there is no protocol version skew, ever.
 

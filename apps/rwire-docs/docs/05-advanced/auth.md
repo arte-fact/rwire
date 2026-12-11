@@ -6,10 +6,11 @@ order: 8
 # Authentication & Identity
 
 rwire ships a deliberately small auth story: a **single-credential login
-gate** guarding the whole app, and **session identity in handlers** for
-building your own per-user logic. Multi-user credential stores, roles, and
-OAuth are application concerns (or a future crate) — the framework gives you
-the primitives and stays out of the way.
+gate** guarding the whole app, **delegated auth** when an outside authority
+(an identity hub, an SSO gateway) decides who a request belongs to, and
+**session identity in handlers** for building your own per-user logic.
+Credential stores and roles are application concerns — the framework gives
+you the primitives and stays out of the way.
 
 ## The login gate
 
@@ -24,8 +25,7 @@ Server::bind("0.0.0.0:9000")?
 
 With `auth` set, unauthenticated requests get a login form (a static
 pre-capsule page); a correct login sets an `HttpOnly; SameSite=Strict` token
-cookie (7-day TTL, CSPRNG, constant-time compared; `Secure` auto-added behind
-an `X-Forwarded-Proto: https` proxy) and every request — including the
+cookie (7-day TTL, CSPRNG, constant-time compared) and every request — including the
 WebSocket upgrade — requires it. `GET /logout` clears it. For local tooling,
 `.dev_session("token")` pre-authorizes a fixed token.
 
@@ -77,3 +77,32 @@ In your handlers. A handler is plain Rust running on the server with the full
 state in hand — check `room.members`, an admin set, or anything else before
 mutating, and return early otherwise. There is no framework-level permission
 layer to configure or misconfigure.
+
+## Delegated auth (`auth_with`)
+
+When another service owns the users, hand it the decision:
+
+```rust
+use rwire::{DelegatedAuth, Identity};
+
+let auth = DelegatedAuth::new("hub_session", |request| async move {
+    let token = request.cookie("hub_session")?.to_string();
+    my_hub_lookup(&token).await.map(|user| Identity::new(user.id))
+})
+.login_url("https://hub.example/login");
+
+Server::bind("0.0.0.0:9000")?
+    .root(app)
+    .auth_with(auth)
+    .run()
+    .await
+```
+
+rwire calls the async validator for every page request and WebSocket
+handshake that carries the cookie, caches successes for a short time
+(`.cache_ttl(..)`), redirects a page request without a valid identity to
+`login_url` (with `?next=<path>`) and refuses such a handshake. Open sockets are
+re-validated every `cache_ttl`: a revoked identity closes with code 4401, and
+an authority that stays unreachable past `.outage_grace(..)` closes them with
+1013 (use `DelegatedAuth::with_validation` to tell a revocation from an outage).
+Handlers read the caller with `ctx.identity()`.

@@ -34,11 +34,16 @@ Button::new()
 | `Primary` | Main action (solid accent) |
 | `Secondary` | Alternative action (subtle bg, border) |
 | `Ghost` | Minimal weight (transparent, text only) |
+| `Outline` | Bordered, muted text that lifts on hover (between Secondary and Ghost) |
 | `Destructive` | Dangerous actions (red) |
+
+### Constructors
+
+Each intent has a constructor (`Button::primary`, `secondary`, `ghost`, `outline`, `destructive`); `Button::icon_only(icon, label)` makes an icon button whose label is its accessible name.
 
 ### Sizes
 
-`Sm` (28px), `Md` (36px, default), `Lg` (44px). Loading state shows a CSS spinner overlay with `aria-busy="true"`.
+`Xs` (24px), `Sm` (28px), `Md` (default: 36px at the default density, the theme's density sets it), `Lg` (44px). Loading state shows a CSS spinner overlay with `aria-busy="true"`.
 
 ---
 
@@ -56,6 +61,7 @@ Input::number().value("0").build()
 
 // With event handler
 Input::text()
+    .id("query")
     .placeholder("Type here")
     .name("query")
     .on_input(handle_input_spec())
@@ -87,7 +93,7 @@ Textarea::new()
     .build()
 ```
 
-Defaults to 4 visible rows. Supports the same states as Input: `disabled`, `readonly`, `required`, `invalid`. Sizes: `Sm`, `Md` (default), `Lg`.
+Defaults to 4 visible rows. Supports the same states as Input: `disabled`, `readonly`, `required`, `invalid`.
 
 ---
 
@@ -192,13 +198,14 @@ FormField auto-generates an ID and wires the `<label for="">` to the input. Requ
 Form components offer shorthand methods that call `.build()` and attach a handler in one step:
 
 ```rust
-// These are equivalent:
+// Builds, binds the click, and reflects the action (spinner while loading, error state):
 Button::primary("Save").on_click(handler_spec())
-Button::primary("Save").build().on(Ev::Click, handler_spec())
+// The plain binding, without the reflection:
+Button::primary("Save").reflect(false).on_click(handler_spec())
 
-// Input shortcuts:
-Input::text().on_input(handler_spec())   // fires on every keystroke
-Input::text().on_change(handler_spec())  // fires on blur/commit
+// Input shortcuts (give text inputs a stable id, see below):
+Input::text().id("title").on_input(handler_spec())   // fires on every keystroke
+Input::text().id("title").on_change(handler_spec())  // fires on blur/commit
 
 // Select/Checkbox/Switch/Radio:
 Select::new().option("a", "A").on_change(handler_spec())
@@ -207,3 +214,5 @@ Switch::new().on_change(handler_spec())
 ```
 
 All event handlers are server round-trips. The browser sends the event over WebSocket, the server mutates state, and re-renders the affected regions.
+
+Give every text or number input a stable `id` (`Input::id`, which `FormField` honours): after a re-render the runtime restores the focused element's value by its id, so an update from the server (another user's change, a broadcast) does not clobber what the user is typing.

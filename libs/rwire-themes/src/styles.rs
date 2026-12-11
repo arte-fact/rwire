@@ -243,7 +243,7 @@ fn neon_q_css(css: &mut String, _is_dark: bool) {
     code_ground_css(css);
     css.push_str("--Qd:none;--Qgw:0 0 8px var(--n9),0 0 16px var(--n9);");
     css.push_str("--Qb:2px;--Qbl:var(--Qb);--Qbt:var(--Qb);--Qbc:var(--n9);--Qbs:solid;");
-    css.push_str("--Qol:2px;--Qoo:2px;--Qf:var(--n9);");
+    css.push_str("--Qol:2px;--Qoo:2px;--Qf:var(--K);");
     css.push_str("--Qbf:none;--Qso:1;--Qgr:none;");
     css.push_str("--Qt:50ms;--Qts:0 0 8px currentColor;");
 }

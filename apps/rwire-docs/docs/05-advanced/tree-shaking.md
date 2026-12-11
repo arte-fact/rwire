@@ -6,17 +6,17 @@ order: 4
 # Capsule Size
 
 rwire serves a small JavaScript "capsule" — the entire client runtime — inline in the first HTML
-response. A minimal app's capsule is around **17 KB** (~13 KB runtime + ~4 KB global CSS), and it
+response. A minimal app's capsule is around **30 KB** (~22 KB runtime + ~9 KB global CSS; ~11 KB gzipped as served), and it
 stays small as your app grows, with no per-app configuration.
 
 The key idea: **the capsule is just the runtime.** Everything that *would* grow with app size —
 the CSS rules and the element/event/attribute name tables — is **delivered lazily over the
 WebSocket**, the first time a connection actually uses it, deduped per connection.
 
-> **Note:** Earlier versions filtered per-app lookup tables at startup
-> (`collect_symbols` / `Router::tree_shake_views` / `CapsuleConfig::extra_elements`). That
+> **Note:** Earlier versions filtered per-app lookup tables at startup (the
+> `collect_symbols` tree-shaking pass, `Router::tree_shake_views`, `CapsuleConfig::extra_elements`). That
 > machinery was removed — it's unnecessary with the lazy strategy below, and those APIs no longer
-> exist. There is no static tree-shaking pass.
+> exist (`BuildContext::collect_symbols` remains, for symbol and word interning only). There is no static tree-shaking pass.
 
 ## Name maps stream over the wire (`MAP_DEF`)
 

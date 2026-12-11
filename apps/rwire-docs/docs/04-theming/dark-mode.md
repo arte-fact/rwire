@@ -55,8 +55,9 @@ current mode:
 ```css
 :root{
   --a:oklch(0.985 0 0);   /* bg-app */
-  --k:oklch(0.25 0 0);    /* text-default */
-  --l:oklch(0.55 0 0);    /* text-muted */
+  --j:oklch(0.55 0 0);    /* text-muted */
+  --k:oklch(0.40 0 0);    /* text-default */
+  --l:oklch(0.25 0 0);    /* text-high */
   /* ...the rest of the semantic variables */
 }
 ```

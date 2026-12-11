@@ -1,0 +1,10 @@
+[package]
+name = "conn-memory"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "A minimal rwire app for measuring server memory per live connection (see README.md)"
+
+[dependencies]
+rwire = { path = "../../libs/rwire" }
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
