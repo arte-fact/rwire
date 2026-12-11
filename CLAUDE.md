@@ -59,7 +59,7 @@ rwire/
 │   │       └── primitives.rs # Raw values (spacing, radius, typography, shadows)
 │   ├── rwire-editor/        # FileEditor kit: stateful explorer+editor (autosave, managed ops, guarded saves)
 │   ├── rwire-macros/        # Proc macros (#[handler], #[renderer], #[derive(State)])
-│   ├── rwire-components/    # UI component library (70 components)
+│   ├── rwire-components/    # UI component library (65 components + 5 guides)
 │   ├── rwire-markdown/      # Markdown rendering for docs
 │   ├── rwire-map/           # A pannable, zoomable SVG map: its runtime extension + builder helpers
 │   ├── rwire-push/          # Web Push: VAPID, subscriptions, aes128gcm send + the `push` runtime extension
@@ -72,7 +72,8 @@ rwire/
 │   ├── rwire-website/       # Marketing landing page
 │   ├── rwire-docs/          # Documentation site
 │   ├── rwire-design-system/ # Component showcase
-│   └── rwire-examples/      # Examples gallery
+│   ├── rwire-examples/      # Examples gallery
+│   └── site-chrome/         # Header and footer shared by the four sites
 └── examples/
     ├── async-action/        # Async action lifecycle: deferred handlers, action-aware buttons and forms
     ├── chat/                # Multi-tab chatroom: shared state + Chat family (E2E: runtime/e2e/chat.mjs)
@@ -394,16 +395,16 @@ fn toggle_mode(theme: &mut Theme) {
 
 ### Style Tokens
 
-`St` enum (`#[repr(u16)]`) provides 770+ CSS utility tokens (codes up to `0x408`). Each maps to a CSS class `.u{code}{declaration}`:
+`St` enum (`#[repr(u16)]`) provides 773 CSS utility tokens (codes up to `0x416`). Each maps to a CSS class `.u{code}{declaration}`:
 
 ```rust
 // In style_tokens.rs
-BgApp = 0xC0,  // → .uC0{background:var(--a)}
+BgApp = 0xC0,  // → .u192{background:var(--a)}
 
 // In components
-el(El::Div).st([St::BgApp, St::Px4, St::Py2])
+el(El::Div).st([St::BgApp, St::PxMd, St::PySm])
     .hover([St::BgSubtle])
-    .sm([St::Px6])  // responsive breakpoint
+    .sm([St::PxLg])  // responsive breakpoint
 ```
 
 ### Adding a New Style Token
