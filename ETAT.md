@@ -8,13 +8,13 @@ Step 1 (empty the PR queue) is done. rwire is feature-frozen: it only takes chan
 
 ## Main
 
-Upstream (GitHub) main is **23aaa09**; CI green on that commit (`rust` and `runtime`
+Upstream (GitHub) main is **c541b88**; CI green on that commit (`rust` and `runtime`
 check runs: success). Merged since 107d9cd:
 
 - #49 — this status at 107d9cd, the owner's standing directives.
 - #51 — `.env.production` / `.env.local` untracked, `.env.example` shipped.
 - #52 — downstream projects procedure (`docs/downstream.md`).
-- #53, #56 — continuous deployment of the four sites from main.
+- #53 (+ #56 CI job rename) — continuous deployment of the four sites from main.
 - #64 — done and superseded plans, studies and designs archived.
 - #65 — stale docs updated against the code.
 - #77 — audio example: each page's commands reach its own link (#67).
@@ -32,6 +32,7 @@ check runs: success). Merged since 107d9cd:
 - #110 — rows read with `item_ref::<T>()`, `item_index()` kept for positional payloads (#95).
 - #111 — `Router` + `outlet()` recommended, `on_route` the exception (#100).
 - #112 — a size budget for the default capsule (#101).
+- #113 — rwire.dev in Nord; the public headers keep only the mode toggle (part of #83).
 
 Merged before 107d9cd:
 
@@ -53,10 +54,10 @@ Up to four at a time. Each description carries a "Merge order" line.
 
 | PR | Ticket | Subject | Merge order |
 |---|---|---|---|
-| #113 | #83 (part) | rwire.dev in Nord; public headers keep only the mode toggle (design) | after #103, #108, #109 (merged) |
 | #114 | #74 | where the `no_free_css` guard runs, and the current counts in the skill | independent |
 | #115 | #76 | the API/DX/UX audit doc | independent |
-| #116 | — | this status update (draft until reviewed) | independent |
+| #116 | — | this status update | independent |
+| (being opened) | #82 | website content fixes (design) | see its description |
 
 ## Queue (branches ready, PR opened as a slot frees)
 
@@ -97,10 +98,9 @@ rwire.dev is live. The four sites deploy from the newest main commit whose pipel
    every change against them, and open update MRs or issues in each after a release.
 3. **Continuous deployment** of the rwire sites to raptors (#47).
 
-## Waiting branches (no PR; 1 to 5 unique commits each, 162 commits behind main)
+## Waiting branches (no PR; 1 to 5 unique commits each, 256 commits behind main)
 
-Triaged against 84e2256. Merged since then: #41 and #42 (theme), #43 (ETAT) and #45
-(rwire-audio); none of them touches the waiting branches' files. None of their content is
+Triaged at 84e2256; re-check (merge-tree) before reviving. None of their content is
 on main; none is deleted. Verdicts are measured against the feature freeze (provisional,
 set by the coordinator). Merge results come from `git merge-tree` and
 throwaway merges, not real rebases.
