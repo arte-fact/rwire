@@ -5,5 +5,6 @@
   `aria-current`, the same footer columns. The design system takes the other sites' theme
   (Nord, soft style, a light/dark toggle); its style, palette and density switches move to a
   "Preview theme" panel in its sidebar and on its home page.
-- Breaking (rwire-themes): `Palette` gains a `Cloth` variant, so `Palette::ALL` lists every
-  preset. A `match` on `Palette` needs an arm for it.
+- rwire-themes: `Palette::Cloth` (new public variant), so `Palette::ALL` lists every preset;
+  `Palette` is now `#[non_exhaustive]`. Breaking: a `match` on `Palette` outside the crate
+  needs a wildcard arm (no known consumer has one); later presets will not break it again.

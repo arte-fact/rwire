@@ -328,8 +328,10 @@ pub fn indigo() -> ColorPalette {
     }
 }
 
-/// Convenience enum for all palette presets.
+/// Convenience enum for all palette presets. Non-exhaustive: a new preset is
+/// not a breaking change.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum Palette {
     Nord,
     Indigo,
