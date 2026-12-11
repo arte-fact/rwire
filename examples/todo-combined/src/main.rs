@@ -13,8 +13,8 @@
 //! Open: http://127.0.0.1:9000
 
 use rwire::{
-    el, handler, persist_task, renderer, theme, CapsuleConfig, El, ElementBuilder, Ev, IterWithRef,
-    PersistError, PersistableType, Server, SqliteStore, State, Theme,
+    el, handler, persist_task, renderer, theme, CapsuleConfig, El, ElementBuilder, Ev, HandlerSpec,
+    ItemRef, IterWithRef, PersistError, PersistableType, Server, SqliteStore, State, Theme,
 };
 use rwire_components::{Button, ButtonSize, Card, CardPadding, Gap, Input, Stack};
 use serde::{Deserialize, Serialize};
@@ -303,24 +303,13 @@ fn render_memory_items_list(state: &MemoryTodoState) -> ElementBuilder {
         .items
         .iter_with_ref()
         .map(|(item_ref, item)| {
-            let class = if item.done { "item done" } else { "item" };
-            Stack::row()
-                .gap(Gap::Sm)
-                .align(rwire_components::StackAlign::Center)
-                .class(class)
-                .children([
-                    el(El::Span)
-                        .class("checkbox")
-                        .text(if item.done { "[x]" } else { "[ ]" })
-                        .on_ref(Ev::Click, toggle_memory_item_spec(), item_ref),
-                    el(El::Span).class("text").text(&item.text),
-                    Button::ghost("×")
-                        .size(ButtonSize::Sm)
-                        .class("delete")
-                        .build()
-                        .on_ref(Ev::Click, delete_memory_item_spec(), item_ref),
-                ])
-                .build()
+            item_row(
+                item_ref,
+                &item.text,
+                item.done,
+                toggle_memory_item_spec(),
+                delete_memory_item_spec(),
+            )
         })
         .collect();
 
@@ -328,6 +317,34 @@ fn render_memory_items_list(state: &MemoryTodoState) -> ElementBuilder {
         .gap(Gap::Xs)
         .class("items")
         .children(items)
+        .build()
+}
+
+/// One todo row: its done toggle, its text and its delete button.
+fn item_row<T: 'static>(
+    item_ref: ItemRef<T>,
+    text: &str,
+    done: bool,
+    toggle: HandlerSpec,
+    delete: HandlerSpec,
+) -> ElementBuilder {
+    let class = if done { "item done" } else { "item" };
+    Stack::row()
+        .gap(Gap::Sm)
+        .align(rwire_components::StackAlign::Center)
+        .class(class)
+        .children([
+            el(El::Span)
+                .class("checkbox")
+                .text(if done { "[x]" } else { "[ ]" })
+                .on_ref(Ev::Click, toggle, item_ref),
+            el(El::Span).class("text").text(text),
+            Button::ghost("×")
+                .size(ButtonSize::Sm)
+                .class("delete")
+                .build()
+                .on_ref(Ev::Click, delete, item_ref),
+        ])
         .build()
 }
 
@@ -362,24 +379,13 @@ fn render_persisted_items_list(state: &PersistedTodoState) -> ElementBuilder {
         .items
         .iter_with_ref()
         .map(|(item_ref, item)| {
-            let class = if item.done { "item done" } else { "item" };
-            Stack::row()
-                .gap(Gap::Sm)
-                .align(rwire_components::StackAlign::Center)
-                .class(class)
-                .children([
-                    el(El::Span)
-                        .class("checkbox")
-                        .text(if item.done { "[x]" } else { "[ ]" })
-                        .on_ref(Ev::Click, toggle_persisted_item_spec(), item_ref),
-                    el(El::Span).class("text").text(&item.text),
-                    Button::ghost("×")
-                        .size(ButtonSize::Sm)
-                        .class("delete")
-                        .build()
-                        .on_ref(Ev::Click, delete_persisted_item_spec(), item_ref),
-                ])
-                .build()
+            item_row(
+                item_ref,
+                &item.text,
+                item.done,
+                toggle_persisted_item_spec(),
+                delete_persisted_item_spec(),
+            )
         })
         .collect();
 
@@ -563,4 +569,54 @@ fn save_todo_state(
     }
 
     Ok(())
+}
+
+#[cfg(test)]
+mod guideline_tests {
+    use super::*;
+
+    /// The class names in `html` that are not rwire style tokens (`u…`,
+    /// `h…`, `b…`, `c…` followed by a digit): free CSS.
+    fn free_classes(html: &str) -> Vec<String> {
+        html.split("class=\"")
+            .skip(1)
+            .filter_map(|rest| rest.split('"').next())
+            .flat_map(|list| list.split_whitespace())
+            .filter(|c| {
+                let mut chars = c.chars();
+                !(matches!(chars.next(), Some('u' | 'h' | 'b' | 'c'))
+                    && chars.next().is_some_and(|d| d.is_ascii_digit()))
+            })
+            .map(str::to_string)
+            .collect()
+    }
+
+    #[test]
+    fn the_page_uses_style_tokens_only() {
+        let html = build_app().to_static_html();
+        assert!(free_classes(&html).is_empty(), "{:?}", free_classes(&html));
+    }
+
+    #[test]
+    fn a_row_is_a_real_checkbox_styled_with_tokens_only() {
+        let row = item_row(
+            ItemRef::<MemoryTodoItem>::new(0),
+            "Write the tests",
+            true,
+            toggle_memory_item_spec(),
+            delete_memory_item_spec(),
+        )
+        .to_static_html();
+        assert!(row.contains("type=\"checkbox\""), "{row}");
+        assert!(row.contains("checked"), "{row}");
+        assert!(free_classes(&row).is_empty(), "{:?}", free_classes(&row));
+    }
+
+    #[test]
+    fn both_todo_inputs_have_a_stable_id() {
+        let html = build_app().to_static_html();
+        for id in ["memory-todo", "persisted-todo"] {
+            assert!(html.contains(&format!(" id=\"{id}\"")), "{id}");
+        }
+    }
 }
