@@ -6,8 +6,8 @@
 #   RWIRE_SITES_ENV_FILE   path of the env file as the job sees it (keys: see
 #                          deploy/README.md)
 #
-# Jobs that build or deploy carry `tags: [raptors]`: an untagged job may land on
-# another runner, which has no env file and no access to the deploy host.
+# Every job carries `tags: [raptors]`: an untagged job may land on another
+# runner, which has no env file and no access to the deploy host.
 
 workflow:
   rules:
@@ -56,6 +56,7 @@ default:
 rust:
   stage: test
   image: rust:1.100-bookworm
+  tags: [raptors]
   timeout: 45m
   rules: !reference [.site_rules, rules]
   cache:
@@ -74,6 +75,7 @@ rust:
 runtime:
   stage: test
   image: node:24-bookworm
+  tags: [raptors]
   timeout: 10m
   rules:
     - if: $CI_PIPELINE_SOURCE == "web"

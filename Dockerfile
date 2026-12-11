@@ -7,7 +7,7 @@ FROM rust:1.100-bookworm AS builder
 WORKDIR /app
 COPY . .
 # BuildKit cache mounts keep the registry and target/ on the build host between
-# builds; the scheduled `buildkit-prune` CI job bounds them.
+# builds; the infra team's scheduled BuildKit prune bounds them.
 RUN --mount=type=cache,target=/usr/local/cargo/registry \
     --mount=type=cache,target=/usr/local/cargo/git \
     --mount=type=cache,target=/app/target \

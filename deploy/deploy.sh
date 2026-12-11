@@ -62,10 +62,12 @@ if ! IMAGE_TAG=$IMAGE_TAG compose up -d --wait --wait-timeout 60; then
 fi
 echo "switch: $image:$IMAGE_TAG running"
 
-# 5. Keep the current and the previous image only.
-docker image ls "$image" --format '{{.Tag}}' | while read -r tag; do
-    case "$tag" in
-        "$IMAGE_TAG" | previous) ;;
-        *) docker rmi "$image:$tag" >/dev/null 2>&1 || true ;;
-    esac
-done
+# 5. Remove the images older than this one, except `previous`. Images built
+#    after it (by newer pipelines, not deployed yet) are kept.
+docker image ls "$image" --filter "before=$image:$IMAGE_TAG" --format '{{.Tag}}' |
+    while read -r tag; do
+        case "$tag" in
+            previous) ;;
+            *) docker rmi "$image:$tag" >/dev/null 2>&1 || true ;;
+        esac
+    done

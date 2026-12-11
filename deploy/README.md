@@ -13,12 +13,14 @@ minutes after each push:
 2. `image`: `docker build -t rwire-sites:$CI_COMMIT_SHA .` on the deploy host.
 3. `sites` (**manual for now**, see below): `deploy/deploy.sh`:
    - each binary of the new image must answer `/ready` in a throw-away container,
-     or the running sites are left untouched;
+     or the running sites are left untouched (the containers' own health check is
+     `/health`: `/ready` answers 503 at capacity);
    - the running image is tagged `rwire-sites:previous` (unless it is the same
      commit, or nothing runs yet);
    - `docker compose up -d --wait` switches to the new image, and rolls back to
      `previous` if the health checks fail;
-   - images other than the current and `previous` are removed.
+   - images older than the deployed one are removed, except `previous`; images
+     that newer pipelines built and did not deploy yet are kept.
 
 A push that changes no site path (`.site_paths` in `.gitlab-ci.yml`) runs no job.
 If GitLab cannot compare a push with the previous one (after a history rewrite on
@@ -40,7 +42,13 @@ removes `when: manual` so a push to `main` deploys on its own.
 
 Decided by the owner on #47: the first deploy goes straight to the production names
 (`rwire.dev`, `docs.rwire.dev`, `design.rwire.dev`, `examples.rwire.dev`), with no
-staging names. The switch is announced beforehand, with its time and the rollback.
+staging names. The switch is announced beforehand, with its time, the rollback, and
+these two points:
+
+- Lower the TTL of the four DNS records some time before the switch (at least one old
+  TTL ahead), so that the DNS rollback takes effect quickly.
+- Between the DNS switch (step 2) and the end of the `sites` run (step 3), the names
+  reach the new host before the sites run there: they answer Traefik's 404.
 
 1. **Merge** the implementation PR. `sites` stays manual, so nothing is deployed.
 2. **DNS switch, by the owner:** the four records point at the new host. The current

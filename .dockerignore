@@ -2,5 +2,5 @@ target/
 .git/
 .claude/
 node_modules/
-.env*
-!.env.example
+**/.env*
+!**/.env.example

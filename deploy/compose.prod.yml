@@ -1,10 +1,11 @@
 # The four rwire sites behind the host's Traefik. Run by the `sites` CI job
 # (deploy/deploy.sh); by hand:
-#   IMAGE_TAG=<tag> docker compose -p rwire-sites -f deploy/compose.prod.yml \
-#     --env-file <env file> up -d --wait
+#   IMAGE_TAG=<tag> ENV_FILE=<env file> docker compose -p rwire-sites \
+#     -f deploy/compose.prod.yml --env-file <env file> up -d --wait
 # Everything host-specific (host names, proxy network, certificate resolver)
 # comes from the env file, and ENV_FILE from the job's environment: no host name
-# lives in this repository. Each site has its own container, so all four listen
+# lives in this repository. The container health check is /health (liveness);
+# /ready, which answers 503 at capacity, is the deploy gate in deploy.sh. Each site has its own container, so all four listen
 # on 9000; Traefik's `websecure` entrypoint already redirects HTTP to HTTPS.
 
 x-site: &site
@@ -24,7 +25,7 @@ services:
     # 0.0.0.0, or Traefik cannot reach the app. No `ports:`: Traefik only.
     environment: { BIND_ADDR: "0.0.0.0:9000" }
     healthcheck:
-      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:9000/ready"]
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:9000/health"]
       interval: 5s
       timeout: 2s
       retries: 6
@@ -42,7 +43,7 @@ services:
     command: ["rwire-docs"]
     environment: { BIND_ADDR: "0.0.0.0:9000", DOCS_DIR: /app/docs }
     healthcheck:
-      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:9000/ready"]
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:9000/health"]
       interval: 5s
       timeout: 2s
       retries: 6
@@ -60,7 +61,7 @@ services:
     command: ["rwire-design-system"]
     environment: { BIND_ADDR: "0.0.0.0:9000", DOCS_DIR: /app/components-docs }
     healthcheck:
-      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:9000/ready"]
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:9000/health"]
       interval: 5s
       timeout: 2s
       retries: 6
@@ -78,7 +79,7 @@ services:
     command: ["rwire-examples"]
     environment: { BIND_ADDR: "0.0.0.0:9000" }
     healthcheck:
-      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:9000/ready"]
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:9000/health"]
       interval: 5s
       timeout: 2s
       retries: 6
