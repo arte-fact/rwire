@@ -57,9 +57,16 @@ pipeline's `sites` job is a harmless no-op once a newer site change has its imag
 2. or the tip of `main` is another commit that already has an image (`rwire-sites:<tip>`):
    then the tip's own pipeline deploys that one (`tip … is newer and has an image`).
 
-When the running commit cannot be resolved (`previous` after a rollback, or history
-beyond the fetch), rule 2 alone decides; when the tip cannot be read, the job deploys
-and logs it. A merge that touches no site path (`ETAT.md`, `docs/`, `changelog.d/`) runs
+Rule 1 fails open, visibly, to rule 2 when it cannot decide:
+
+- `previous` runs (after a rollback): no commit to compare;
+- the fetch fails: the log says `fetch failed; the tip rule decides`;
+- the running commit is not in the fetched history: the log says `running commit <sha> not
+  in the fetched history; the tip rule decides`. The fetch takes the last 50 commits of
+  `main`, so a `sites` job delayed by more than 50 merges falls back to the tip rule.
+
+Without `git` in the image both rules are off (`no git: deploy guards disabled`; the pinned
+`docker:cli` image ships it). When the tip cannot be read, the job deploys and logs it. A merge that touches no site path (`ETAT.md`, `docs/`, `changelog.d/`) runs
 no job and builds no image, so it never stops the previous site change from deploying.
 
 So a green `sites` job may have deployed nothing: after a burst of merges, every
@@ -103,6 +110,10 @@ these two points:
 
 ## Recovering
 
+- **Rule 1 applies to every pipeline, web ones included.** If a failed deploy left a
+  newer commit's image running, re-running an older commit's `sites` stops with
+  `running … is newer`. To recover, re-run the newest pipeline on `main`, or use the
+  manual `rollback` job.
 - **A deploy failed and later pushes did not touch a site path:** run a pipeline on
   `main` from the GitLab web UI ("Run pipeline"; path rules are ignored), or re-run
   the `sites` job of the newest pipeline on `main` that built an image.
