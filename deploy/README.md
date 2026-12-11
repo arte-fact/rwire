@@ -36,6 +36,30 @@ been checked by hand: the image is built on every site change, and someone start
 `sites` from the pipeline. After the first validated deploy, a follow-up PR
 removes `when: manual` so a push to `main` deploys on its own.
 
+## First switch to production
+
+Decided by the owner on #47: the first deploy goes straight to the production names
+(`rwire.dev`, `docs.rwire.dev`, `design.rwire.dev`, `examples.rwire.dev`), with no
+staging names. The switch is announced beforehand, with its time and the rollback.
+
+1. **Merge** the implementation PR. `sites` stays manual, so nothing is deployed.
+2. **DNS switch, by the owner:** the four records point at the new host. The current
+   host keeps serving until then, and stays up as the fallback.
+3. **Wait** until the four names resolve to the new host (ACME HTTP-01 needs that),
+   then **run the manual `sites` job**.
+4. **Check** each name: `/ready` answers, and its certificate is a valid one for that
+   name, not Traefik's default.
+
+   ```bash
+   for host in rwire.dev docs.rwire.dev design.rwire.dev examples.rwire.dev; do
+     curl -fsS "https://$host/ready" >/dev/null && echo "$host ready"
+     echo | openssl s_client -connect "$host:443" -servername "$host" 2>/dev/null \
+       | openssl x509 -noout -subject -issuer -enddate
+   done
+   ```
+
+5. **Rollback of the switch:** point the DNS records back at the current host.
+
 ## Recovering
 
 - **A deploy failed and later pushes did not touch a site path:** run a pipeline on
