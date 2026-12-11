@@ -57,7 +57,7 @@ Up to four at a time. Each description carries a "Merge order" line.
 | #114 | #74 | where the `no_free_css` guard runs, and the current counts in the skill | independent |
 | #115 | #76 | the API/DX/UX audit doc | independent |
 | #116 | — | this status update | independent |
-| (being opened) | #82 | website content fixes (design) | see its description |
+| #117 | #82 | website content fixes (design) | see its description |
 
 ## Queue (branches ready, PR opened as a slot frees)
 
