@@ -269,7 +269,7 @@ fn section_stats() -> ElementBuilder {
     let stats = [
         ("~12KB", "Client, gzipped (runtime + styles)"),
         ("~30 bytes", "Per UI update"),
-        ("65", "Catalogued components"),
+        ("70", "Components & patterns"),
         ("~42KB", "Server memory per connection"),
     ];
 
@@ -395,7 +395,7 @@ fn section_features() -> ElementBuilder {
         ),
         (
             Icon::Palette,
-            "Batteries: 65 Components",
+            "Batteries: 70 Components & Patterns",
             "Chat surfaces with seamless history, file trees, a code editor with dirty tracking, streamed content \u{2014} typed, themed, catalogued.",
         ),
         (
@@ -552,7 +552,7 @@ fn section_comparison() -> ElementBuilder {
                     "Client runtime (gzipped)",
                     "~8KB",
                     "~47KB",
-                    "200KB",
+                    "~200KB*",
                     "~17KB",
                 ]))
                 .row(TableRow::new().cells(["Wire format", "Binary", "JSON", "JSON", "HTML"]))
@@ -573,6 +573,9 @@ fn section_comparison() -> ElementBuilder {
                 .row(TableRow::new().cells(["Language", "Rust", "Elixir", "C#", "Any"]))
                 .striped(true)
                 .build()]),
+            el(El::P)
+                .st([St::TextSm, St::TextMuted, St::MtSm])
+                .text("* Not gzipped and not re-measured; the other runtime sizes are gzipped."),
         ])])
 }
 
@@ -717,6 +720,7 @@ mod tests {
 
     #[test]
     fn the_landing_sample_renders_its_button_and_count() {
+        // `main` is part of the sample but never called here: naming it keeps dead_code quiet.
         let _ = main;
         let html = root().to_static_html();
         assert!(html.contains("<button"), "{html}");
