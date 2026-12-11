@@ -1,0 +1,227 @@
+[
+ {
+  "fg": "#875a00",
+  "bg": "#f6d389",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 4.18,
+  "count": 1,
+  "samples": [
+   "Advanced"
+  ],
+  "tags": "span",
+  "sizes": "12",
+  "pass": false
+ },
+ {
+  "fg": "#4c6b94",
+  "bg": "#eceff4",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 4.75,
+  "count": 1,
+  "samples": [
+   "Skip to content"
+  ],
+  "tags": "a",
+  "sizes": "16",
+  "pass": true
+ },
+ {
+  "fg": "#4c6a93",
+  "bg": "#eceff4",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 4.81,
+  "count": 1,
+  "samples": [
+   "View live →"
+  ],
+  "tags": "a",
+  "sizes": "14",
+  "pass": true
+ },
+ {
+  "fg": "#006911",
+  "bg": "#b7e6b7",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 4.96,
+  "count": 2,
+  "samples": [
+   "Beginner",
+   "Beginner"
+  ],
+  "tags": "span",
+  "sizes": "12",
+  "pass": true
+ },
+ {
+  "fg": "#3d5a80",
+  "bg": "#c9dde9",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 5.05,
+  "count": 2,
+  "samples": [
+   "Intermediate",
+   "Intermediate"
+  ],
+  "tags": "span",
+  "sizes": "12",
+  "pass": true
+ },
+ {
+  "fg": "#3a5273",
+  "bg": "#c9dde9",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 5.69,
+  "count": 1,
+  "samples": [
+   "All"
+  ],
+  "tags": "button",
+  "sizes": "12",
+  "pass": true
+ },
+ {
+  "fg": "#434c5e",
+  "bg": "#e5e9f0",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 7.09,
+  "count": 11,
+  "samples": [
+   "$",
+   "$",
+   "$"
+  ],
+  "tags": "span,p,a",
+  "sizes": "12,14",
+  "pass": true
+ },
+ {
+  "fg": "#434c5e",
+  "bg": "#eceff4",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 7.49,
+  "count": 12,
+  "samples": [
+   "Docs",
+   "Components",
+   "Learn by example. Each project demonstra"
+  ],
+  "tags": "a,p,span",
+  "sizes": "14,18,12",
+  "pass": true
+ },
+ {
+  "fg": "#242933",
+  "bg": "#c8ced8",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 9.22,
+  "count": 15,
+  "samples": [
+   "State",
+   "Handlers",
+   "Renderers"
+  ],
+  "tags": "span",
+  "sizes": "12",
+  "pass": true
+ },
+ {
+  "fg": "#2e3440",
+  "bg": "#e5e9f0",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 10.26,
+  "count": 10,
+  "samples": [
+   "//! Counter example - minimal reactive U",
+   "cargo run -p counter",
+   "//! Todolist example - demonstrates reac"
+  ],
+  "tags": "code,span",
+  "sizes": "14,18",
+  "pass": true
+ },
+ {
+  "fg": "#2e3440",
+  "bg": "#eceff4",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 10.84,
+  "count": 6,
+  "samples": [
+   "rwire",
+   "Counter",
+   "Todo List"
+  ],
+  "tags": "a,h3",
+  "sizes": "18",
+  "pass": true
+ },
+ {
+  "fg": "#242933",
+  "bg": "#e5e9f0",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 11.98,
+  "count": 2,
+  "samples": [
+   "Ecosystem",
+   "Community"
+  ],
+  "tags": "div",
+  "sizes": "14",
+  "pass": true
+ },
+ {
+  "fg": "#242933",
+  "bg": "#eceff4",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 12.65,
+  "count": 5,
+  "samples": [
+   "Soft",
+   "Nord",
+   "Beginner"
+  ],
+  "tags": "button",
+  "sizes": "12",
+  "pass": true
+ },
+ {
+  "fg": "#242933",
+  "bg": "#eceff4",
+  "large": true,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 12.65,
+  "count": 1,
+  "samples": [
+   "rwire Examples"
+  ],
+  "tags": "h1",
+  "sizes": "36",
+  "pass": true
+ }
+]

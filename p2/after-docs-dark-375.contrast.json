@@ -1,0 +1,168 @@
+[
+ {
+  "fg": "#a3c9dc",
+  "bg": "#394c64",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 4.99,
+  "count": 1,
+  "samples": [
+   "Installation"
+  ],
+  "tags": "a",
+  "sizes": "14",
+  "pass": true
+ },
+ {
+  "fg": "#88c0d0",
+  "bg": "#2e3440",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 6.24,
+  "count": 6,
+  "samples": [
+   "use",
+   "async",
+   "fn"
+  ],
+  "tags": "span",
+  "sizes": "14",
+  "pass": true
+ },
+ {
+  "fg": "#b8bfc9",
+  "bg": "#2e3440",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 6.74,
+  "count": 18,
+  "samples": [
+   "bash",
+   "toml",
+   "bash"
+  ],
+  "tags": "span,p,a",
+  "sizes": "12,14",
+  "pass": true
+ },
+ {
+  "fg": "#88c0d0",
+  "bg": "#242933",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 7.29,
+  "count": 5,
+  "samples": [
+   "Skip to content",
+   "rustup.rs",
+   "http://127.0.0.1:9000"
+  ],
+  "tags": "a,span",
+  "sizes": "16",
+  "pass": true
+ },
+ {
+  "fg": "#b8bfc9",
+  "bg": "#242933",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 7.87,
+  "count": 8,
+  "samples": [
+   "Components",
+   "Examples",
+   "getting started"
+  ],
+  "tags": "a,span",
+  "sizes": "14,12",
+  "pass": true
+ },
+ {
+  "fg": "#bcd6bc",
+  "bg": "#2e3440",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 8.02,
+  "count": 8,
+  "samples": [
+   "\"0.1\"",
+   "\"1\"",
+   "\"macros\""
+  ],
+  "tags": "span",
+  "sizes": "14",
+  "pass": true
+ },
+ {
+  "fg": "#e5e9f0",
+  "bg": "#2e3440",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 10.26,
+  "count": 37,
+  "samples": [
+   "cargo new my-app\ncd my-app",
+   "Cargo.toml",
+   "[dependencies]\nrwire ="
+  ],
+  "tags": "span,code",
+  "sizes": "14,18",
+  "pass": true
+ },
+ {
+  "fg": "#eceff4",
+  "bg": "#2e3440",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 10.84,
+  "count": 3,
+  "samples": [
+   "Documentation",
+   "Ecosystem",
+   "Community"
+  ],
+  "tags": "div",
+  "sizes": "14",
+  "pass": true
+ },
+ {
+  "fg": "#e5e9f0",
+  "bg": "#242933",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 11.98,
+  "count": 97,
+  "samples": [
+   "Navigation",
+   "Quick Start",
+   "Project Structure"
+  ],
+  "tags": "h2,a,span",
+  "sizes": "18,14,20,16",
+  "pass": true
+ },
+ {
+  "fg": "#e5e9f0",
+  "bg": "#242933",
+  "large": true,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 11.98,
+  "count": 1,
+  "samples": [
+   "Installation"
+  ],
+  "tags": "span",
+  "sizes": "24",
+  "pass": true
+ }
+]

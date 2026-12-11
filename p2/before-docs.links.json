@@ -1,0 +1,342 @@
+[
+ [
+  "Skip to content",
+  "#main"
+ ],
+ [
+  "",
+  "http://127.0.0.1:9100"
+ ],
+ [
+  "Components",
+  "http://127.0.0.1:9102"
+ ],
+ [
+  "Examples",
+  "http://127.0.0.1:9103"
+ ],
+ [
+  "Installation",
+  "/docs/01-getting-started/install"
+ ],
+ [
+  "Quick Start",
+  "/docs/01-getting-started/quick-start"
+ ],
+ [
+  "Project Structure",
+  "/docs/01-getting-started/project-structure"
+ ],
+ [
+  "State",
+  "/docs/02-core-concepts/state"
+ ],
+ [
+  "Handlers",
+  "/docs/02-core-concepts/handlers"
+ ],
+ [
+  "Renderers",
+  "/docs/02-core-concepts/renderers"
+ ],
+ [
+  "Elements",
+  "/docs/02-core-concepts/elements"
+ ],
+ [
+  "Events",
+  "/docs/02-core-concepts/events"
+ ],
+ [
+  "Binary Protocol",
+  "/docs/02-core-concepts/protocol"
+ ],
+ [
+  "Async Actions",
+  "/docs/02-core-concepts/async-actions"
+ ],
+ [
+  "Component Overview",
+  "/docs/03-components/overview"
+ ],
+ [
+  "Layout Components",
+  "/docs/03-components/layout"
+ ],
+ [
+  "Navigation Components",
+  "/docs/03-components/navigation"
+ ],
+ [
+  "Data Display Components",
+  "/docs/03-components/data-display"
+ ],
+ [
+  "Form Components",
+  "/docs/03-components/forms"
+ ],
+ [
+  "Feedback Components",
+  "/docs/03-components/feedback"
+ ],
+ [
+  "Style Tokens",
+  "/docs/04-theming/tokens"
+ ],
+ [
+  "Color Palettes",
+  "/docs/04-theming/palettes"
+ ],
+ [
+  "Dark Mode",
+  "/docs/04-theming/dark-mode"
+ ],
+ [
+  "Theme Styles",
+  "/docs/04-theming/theme-styles"
+ ],
+ [
+  "Custom Themes",
+  "/docs/04-theming/custom"
+ ],
+ [
+  "Responsive Breakpoints",
+  "/docs/04-theming/breakpoints"
+ ],
+ [
+  "Router",
+  "/docs/05-advanced/router"
+ ],
+ [
+  "ItemRef",
+  "/docs/05-advanced/item-ref"
+ ],
+ [
+  "Capsule Size",
+  "/docs/05-advanced/tree-shaking"
+ ],
+ [
+  "Configuration",
+  "/docs/05-advanced/config"
+ ],
+ [
+  "Client Actions",
+  "/docs/05-advanced/client-actions"
+ ],
+ [
+  "How rwire Compares",
+  "/docs/05-advanced/comparison"
+ ],
+ [
+  "Scaling & Deployment Model",
+  "/docs/05-advanced/scaling"
+ ],
+ [
+  "Authentication & Identity",
+  "/docs/05-advanced/auth"
+ ],
+ [
+  "Installation",
+  "/docs/01-getting-started/install"
+ ],
+ [
+  "Quick Start",
+  "/docs/01-getting-started/quick-start"
+ ],
+ [
+  "Project Structure",
+  "/docs/01-getting-started/project-structure"
+ ],
+ [
+  "State",
+  "/docs/02-core-concepts/state"
+ ],
+ [
+  "Handlers",
+  "/docs/02-core-concepts/handlers"
+ ],
+ [
+  "Renderers",
+  "/docs/02-core-concepts/renderers"
+ ],
+ [
+  "Elements",
+  "/docs/02-core-concepts/elements"
+ ],
+ [
+  "Events",
+  "/docs/02-core-concepts/events"
+ ],
+ [
+  "Binary Protocol",
+  "/docs/02-core-concepts/protocol"
+ ],
+ [
+  "Async Actions",
+  "/docs/02-core-concepts/async-actions"
+ ],
+ [
+  "Component Overview",
+  "/docs/03-components/overview"
+ ],
+ [
+  "Layout Components",
+  "/docs/03-components/layout"
+ ],
+ [
+  "Navigation Components",
+  "/docs/03-components/navigation"
+ ],
+ [
+  "Data Display Components",
+  "/docs/03-components/data-display"
+ ],
+ [
+  "Form Components",
+  "/docs/03-components/forms"
+ ],
+ [
+  "Feedback Components",
+  "/docs/03-components/feedback"
+ ],
+ [
+  "Style Tokens",
+  "/docs/04-theming/tokens"
+ ],
+ [
+  "Color Palettes",
+  "/docs/04-theming/palettes"
+ ],
+ [
+  "Dark Mode",
+  "/docs/04-theming/dark-mode"
+ ],
+ [
+  "Theme Styles",
+  "/docs/04-theming/theme-styles"
+ ],
+ [
+  "Custom Themes",
+  "/docs/04-theming/custom"
+ ],
+ [
+  "Responsive Breakpoints",
+  "/docs/04-theming/breakpoints"
+ ],
+ [
+  "Router",
+  "/docs/05-advanced/router"
+ ],
+ [
+  "ItemRef",
+  "/docs/05-advanced/item-ref"
+ ],
+ [
+  "Capsule Size",
+  "/docs/05-advanced/tree-shaking"
+ ],
+ [
+  "Configuration",
+  "/docs/05-advanced/config"
+ ],
+ [
+  "Client Actions",
+  "/docs/05-advanced/client-actions"
+ ],
+ [
+  "How rwire Compares",
+  "/docs/05-advanced/comparison"
+ ],
+ [
+  "Scaling & Deployment Model",
+  "/docs/05-advanced/scaling"
+ ],
+ [
+  "Authentication & Identity",
+  "/docs/05-advanced/auth"
+ ],
+ [
+  "Docs",
+  "/"
+ ],
+ [
+  "rustup.rs",
+  "https://rustup.rs"
+ ],
+ [
+  "http://127.0.0.1:9000",
+  "http://127.0.0.1:9000"
+ ],
+ [
+  "Capsule size",
+  "/docs/05-advanced/tree-shaking"
+ ],
+ [
+  "Quick Start",
+  "./quick-start"
+ ],
+ [
+  "Quick Start →",
+  "/docs/01-getting-started/quick-start"
+ ],
+ [
+  "Installation",
+  "#installation"
+ ],
+ [
+  "Prerequisites",
+  "#prerequisites"
+ ],
+ [
+  "Create a New Project",
+  "#create-a-new-project"
+ ],
+ [
+  "Hello World",
+  "#hello-world"
+ ],
+ [
+  "What Just Happened",
+  "#what-just-happened"
+ ],
+ [
+  "Markdown Rendering",
+  "#markdown-rendering"
+ ],
+ [
+  "Next Steps",
+  "#next-steps"
+ ],
+ [
+  "Getting Started",
+  "/docs/01-getting-started/install"
+ ],
+ [
+  "Core Concepts",
+  "/docs/02-core-concepts/state"
+ ],
+ [
+  "Components",
+  "/docs/03-components/overview"
+ ],
+ [
+  "Website",
+  "http://127.0.0.1:9100"
+ ],
+ [
+  "Components",
+  "http://127.0.0.1:9102"
+ ],
+ [
+  "Examples",
+  "http://127.0.0.1:9103"
+ ],
+ [
+  "GitHub",
+  "https://github.com"
+ ],
+ [
+  "Discord",
+  "https://discord.gg"
+ ]
+]

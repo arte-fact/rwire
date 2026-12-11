@@ -1,0 +1,296 @@
+[
+ {
+  "fg": "#242933",
+  "bg": "#6e94b4",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 4.55,
+  "count": 2,
+  "samples": [
+   "Get Started →",
+   "Read the docs →"
+  ],
+  "tags": "button",
+  "sizes": "14",
+  "pass": true
+ },
+ {
+  "fg": "#88c0d0",
+  "bg": "#3b4252",
+  "large": true,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 5.03,
+  "count": 4,
+  "samples": [
+   "~17KB",
+   "~30 bytes",
+   "50"
+  ],
+  "tags": "div",
+  "sizes": "30",
+  "pass": true
+ },
+ {
+  "fg": "#b8bfc9",
+  "bg": "#3b4252",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 5.43,
+  "count": 10,
+  "samples": [
+   "Client payload (minimal app)",
+   "Per UI update",
+   "Production-ready components"
+  ],
+  "tags": "div,p",
+  "sizes": "14",
+  "pass": true
+ },
+ {
+  "fg": "#a8b0ba",
+  "bg": "#242933",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 6.66,
+  "count": 6,
+  "samples": [
+   "14:31",
+   "14:32",
+   "1"
+  ],
+  "tags": "span",
+  "sizes": "12",
+  "pass": true
+ },
+ {
+  "fg": "#b8bfc9",
+  "bg": "#2e3440",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 6.74,
+  "count": 19,
+  "samples": [
+   "$",
+   "Define state, write handlers, attach ren",
+   "rust"
+  ],
+  "tags": "span,p,a",
+  "sizes": "16,12,14",
+  "pass": true
+ },
+ {
+  "fg": "#e5e9f0",
+  "bg": "#394c64",
+  "large": true,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 7.21,
+  "count": 1,
+  "samples": [
+   "Ready to build?"
+  ],
+  "tags": "h2",
+  "sizes": "30",
+  "pass": true
+ },
+ {
+  "fg": "#88c0d0",
+  "bg": "#242933",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 7.29,
+  "count": 2,
+  "samples": [
+   "Skip to content",
+   "agent"
+  ],
+  "tags": "a,span",
+  "sizes": "16,14",
+  "pass": true
+ },
+ {
+  "fg": "#eceff4",
+  "bg": "#394c64",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 7.62,
+  "count": 1,
+  "samples": [
+   "Browse examples →"
+  ],
+  "tags": "button",
+  "sizes": "14",
+  "pass": true
+ },
+ {
+  "fg": "#b8bfc9",
+  "bg": "#242933",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 7.87,
+  "count": 6,
+  "samples": [
+   "Docs",
+   "Components",
+   "Examples"
+  ],
+  "tags": "a,p,span",
+  "sizes": "14,16,12",
+  "pass": true
+ },
+ {
+  "fg": "#e5e9f0",
+  "bg": "#3b4252",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 8.26,
+  "count": 6,
+  "samples": [
+   "Binary Protocol",
+   "~17KB Client",
+   "Fully Typed"
+  ],
+  "tags": "div",
+  "sizes": "16",
+  "pass": true
+ },
+ {
+  "fg": "#eceff4",
+  "bg": "#3b4252",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 8.73,
+  "count": 4,
+  "samples": [
+   "rwire",
+   "LiveView",
+   "Blazor"
+  ],
+  "tags": "th",
+  "sizes": "14",
+  "pass": true
+ },
+ {
+  "fg": "#e5e9f0",
+  "bg": "#2e3440",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 10.26,
+  "count": 9,
+  "samples": [
+   "cargo add rwire",
+   "use rwire_components::*;\nuse rwire::{el,",
+   "#[derive(State)]"
+  ],
+  "tags": "code,h3,span",
+  "sizes": "14,18",
+  "pass": true
+ },
+ {
+  "fg": "#e5e9f0",
+  "bg": "#2e3440",
+  "large": true,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 10.26,
+  "count": 3,
+  "samples": [
+   "A complete app in 20 lines",
+   "Application surfaces, built in",
+   "How rwire compares"
+  ],
+  "tags": "h2",
+  "sizes": "24",
+  "pass": true
+ },
+ {
+  "fg": "#eceff4",
+  "bg": "#2e3440",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 10.84,
+  "count": 28,
+  "samples": [
+   "Client runtime",
+   "~17KB",
+   "30KB"
+  ],
+  "tags": "td,div",
+  "sizes": "14",
+  "pass": true
+ },
+ {
+  "fg": "#e5e9f0",
+  "bg": "#242933",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 11.98,
+  "count": 4,
+  "samples": [
+   "rwire",
+   "Ship the release?",
+   "Checks are green — shipping."
+  ],
+  "tags": "span,p,textarea",
+  "sizes": "18,14,12",
+  "pass": true
+ },
+ {
+  "fg": "#e5e9f0",
+  "bg": "#242933",
+  "large": true,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 11.98,
+  "count": 1,
+  "samples": [
+   "Why rwire"
+  ],
+  "tags": "h2",
+  "sizes": "24",
+  "pass": true
+ },
+ {
+  "fg": "#eceff4",
+  "bg": "#242933",
+  "large": true,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 12.65,
+  "count": 1,
+  "samples": [
+   "rwire"
+  ],
+  "tags": "h1",
+  "sizes": "30",
+  "pass": true
+ },
+ {
+  "fg": "#eceff4",
+  "bg": "#242933",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 12.65,
+  "count": 1,
+  "samples": [
+   "you"
+  ],
+  "tags": "span",
+  "sizes": "14",
+  "pass": true
+ }
+]

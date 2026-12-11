@@ -1,0 +1,259 @@
+[
+ {
+  "fg": "#875a00",
+  "bg": "#f6d389",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 4.18,
+  "count": 1,
+  "samples": [
+   "Advanced"
+  ],
+  "tags": "span",
+  "sizes": "12",
+  "pass": false
+ },
+ {
+  "fg": "#242933",
+  "bg": "#6e94b4",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 4.55,
+  "count": 1,
+  "samples": [
+   "All"
+  ],
+  "tags": "button",
+  "sizes": "12",
+  "pass": true
+ },
+ {
+  "fg": "#006911",
+  "bg": "#b7e6b7",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 4.96,
+  "count": 2,
+  "samples": [
+   "Beginner",
+   "Beginner"
+  ],
+  "tags": "span",
+  "sizes": "12",
+  "pass": true
+ },
+ {
+  "fg": "#88c0d0",
+  "bg": "#3b4252",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 5.03,
+  "count": 1,
+  "samples": [
+   "View live →"
+  ],
+  "tags": "a",
+  "sizes": "14",
+  "pass": true
+ },
+ {
+  "fg": "#b8bfc9",
+  "bg": "#3b4252",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 5.43,
+  "count": 9,
+  "samples": [
+   "A minimal counter app demonstrating stat",
+   "rust",
+   "A todo list with add, toggle, and filter"
+  ],
+  "tags": "p,span",
+  "sizes": "14,12",
+  "pass": true
+ },
+ {
+  "fg": "#c9dde9",
+  "bg": "#374860",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 6.64,
+  "count": 2,
+  "samples": [
+   "Intermediate",
+   "Intermediate"
+  ],
+  "tags": "span",
+  "sizes": "12",
+  "pass": true
+ },
+ {
+  "fg": "#b8bfc9",
+  "bg": "#2e3440",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 6.74,
+  "count": 11,
+  "samples": [
+   "$",
+   "$",
+   "$"
+  ],
+  "tags": "span,p,a",
+  "sizes": "12,14",
+  "pass": true
+ },
+ {
+  "fg": "#88c0d0",
+  "bg": "#242933",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 7.29,
+  "count": 1,
+  "samples": [
+   "Skip to content"
+  ],
+  "tags": "a",
+  "sizes": "16",
+  "pass": true
+ },
+ {
+  "fg": "#eceff4",
+  "bg": "#434c5e",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 7.49,
+  "count": 15,
+  "samples": [
+   "State",
+   "Handlers",
+   "Renderers"
+  ],
+  "tags": "span",
+  "sizes": "12",
+  "pass": true
+ },
+ {
+  "fg": "#b8bfc9",
+  "bg": "#242933",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 7.87,
+  "count": 3,
+  "samples": [
+   "Docs",
+   "Components",
+   "Learn by example. Each project demonstra"
+  ],
+  "tags": "a,p",
+  "sizes": "14,16",
+  "pass": true
+ },
+ {
+  "fg": "#e5e9f0",
+  "bg": "#3b4252",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 8.26,
+  "count": 5,
+  "samples": [
+   "Counter",
+   "Todo List",
+   "Fine-Grained Reactivity"
+  ],
+  "tags": "h3",
+  "sizes": "18",
+  "pass": true
+ },
+ {
+  "fg": "#e5e9f0",
+  "bg": "#2e3440",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 10.26,
+  "count": 10,
+  "samples": [
+   "//! Counter example - minimal reactive U",
+   "cargo run -p counter",
+   "//! Todolist example - demonstrates reac"
+  ],
+  "tags": "code,span",
+  "sizes": "14,18",
+  "pass": true
+ },
+ {
+  "fg": "#eceff4",
+  "bg": "#2e3440",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 10.84,
+  "count": 2,
+  "samples": [
+   "Ecosystem",
+   "Community"
+  ],
+  "tags": "div",
+  "sizes": "14",
+  "pass": true
+ },
+ {
+  "fg": "#e5e9f0",
+  "bg": "#242933",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 11.98,
+  "count": 1,
+  "samples": [
+   "rwire"
+  ],
+  "tags": "a",
+  "sizes": "18",
+  "pass": true
+ },
+ {
+  "fg": "#eceff4",
+  "bg": "#242933",
+  "large": true,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 12.65,
+  "count": 1,
+  "samples": [
+   "rwire Examples"
+  ],
+  "tags": "h1",
+  "sizes": "30",
+  "pass": true
+ },
+ {
+  "fg": "#eceff4",
+  "bg": "#242933",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 12.65,
+  "count": 3,
+  "samples": [
+   "Beginner",
+   "Intermediate",
+   "Advanced"
+  ],
+  "tags": "button",
+  "sizes": "12",
+  "pass": true
+ }
+]

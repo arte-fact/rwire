@@ -1,0 +1,264 @@
+[
+ {
+  "fg": "#707070",
+  "bg": "#f5f5f5",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 4.54,
+  "count": 19,
+  "samples": [
+   "$",
+   "Define state, write handlers, attach ren",
+   "rust"
+  ],
+  "tags": "span,p,a",
+  "sizes": "16,12,14",
+  "pass": true
+ },
+ {
+  "fg": "#707070",
+  "bg": "#fafafa",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 4.74,
+  "count": 16,
+  "samples": [
+   "Docs",
+   "Components",
+   "Examples"
+  ],
+  "tags": "a,p,div,span",
+  "sizes": "14,20,12,16",
+  "pass": true
+ },
+ {
+  "fg": "#436083",
+  "bg": "#e0e9f3",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 5.28,
+  "count": 2,
+  "samples": [
+   "Get Started →",
+   "Read the docs →"
+  ],
+  "tags": "button",
+  "sizes": "14",
+  "pass": true
+ },
+ {
+  "fg": "#636363",
+  "bg": "#fafafa",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 5.76,
+  "count": 6,
+  "samples": [
+   "14:31",
+   "14:32",
+   "1"
+  ],
+  "tags": "span",
+  "sizes": "12",
+  "pass": true
+ },
+ {
+  "fg": "#466488",
+  "bg": "#fafafa",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 5.85,
+  "count": 2,
+  "samples": [
+   "Skip to content",
+   "agent"
+  ],
+  "tags": "a,span",
+  "sizes": "16,14",
+  "pass": true
+ },
+ {
+  "fg": "#466488",
+  "bg": "#fafafa",
+  "large": true,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 5.85,
+  "count": 4,
+  "samples": [
+   "~17KB",
+   "~30 bytes",
+   "50"
+  ],
+  "tags": "div",
+  "sizes": "30",
+  "pass": true
+ },
+ {
+  "fg": "#484848",
+  "bg": "#e0e9f3",
+  "large": true,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 7.46,
+  "count": 1,
+  "samples": [
+   "Ready to build?"
+  ],
+  "tags": "h2",
+  "sizes": "30",
+  "pass": true
+ },
+ {
+  "fg": "#484848",
+  "bg": "#f5f5f5",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 8.39,
+  "count": 9,
+  "samples": [
+   "cargo add rwire",
+   "use rwire_components::*;\nuse rwire::{el,",
+   "#[derive(State)]"
+  ],
+  "tags": "code,h3,span",
+  "sizes": "14,18",
+  "pass": true
+ },
+ {
+  "fg": "#484848",
+  "bg": "#f5f5f5",
+  "large": true,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 8.39,
+  "count": 3,
+  "samples": [
+   "A complete app in 20 lines",
+   "Application surfaces, built in",
+   "How rwire compares"
+  ],
+  "tags": "h2",
+  "sizes": "24",
+  "pass": true
+ },
+ {
+  "fg": "#484848",
+  "bg": "#fafafa",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 8.76,
+  "count": 10,
+  "samples": [
+   "rwire",
+   "Binary Protocol",
+   "~17KB Client"
+  ],
+  "tags": "span,div,p,textarea",
+  "sizes": "18,16,14,12",
+  "pass": true
+ },
+ {
+  "fg": "#484848",
+  "bg": "#fafafa",
+  "large": true,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 8.76,
+  "count": 1,
+  "samples": [
+   "Why rwire"
+  ],
+  "tags": "h2",
+  "sizes": "24",
+  "pass": true
+ },
+ {
+  "fg": "#222222",
+  "bg": "#e0e9f3",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 12.97,
+  "count": 1,
+  "samples": [
+   "Browse examples →"
+  ],
+  "tags": "button",
+  "sizes": "14",
+  "pass": true
+ },
+ {
+  "fg": "#222222",
+  "bg": "#ebebeb",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 13.35,
+  "count": 4,
+  "samples": [
+   "rwire",
+   "LiveView",
+   "Blazor"
+  ],
+  "tags": "th",
+  "sizes": "14",
+  "pass": true
+ },
+ {
+  "fg": "#222222",
+  "bg": "#f5f5f5",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 14.59,
+  "count": 28,
+  "samples": [
+   "Client runtime",
+   "~17KB",
+   "30KB"
+  ],
+  "tags": "td,div",
+  "sizes": "14",
+  "pass": true
+ },
+ {
+  "fg": "#222222",
+  "bg": "#fafafa",
+  "large": false,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 15.24,
+  "count": 3,
+  "samples": [
+   "Soft",
+   "Nord",
+   "you"
+  ],
+  "tags": "button,span",
+  "sizes": "12,14",
+  "pass": true
+ },
+ {
+  "fg": "#222222",
+  "bg": "#fafafa",
+  "large": true,
+  "disabled": false,
+  "gradient": false,
+  "ratio": 15.24,
+  "count": 1,
+  "samples": [
+   "rwire"
+  ],
+  "tags": "h1",
+  "sizes": "48",
+  "pass": true
+ }
+]
