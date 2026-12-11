@@ -11,7 +11,7 @@ Step 1 (empty the PR queue) is done. rwire is feature-frozen: it only takes chan
 
 ## Main
 
-Upstream (GitHub) main is **76030bf**. Merged since 107d9cd:
+Upstream (GitHub) main is **8faadb52**. Merged since 107d9cd:
 
 - #49 — this status at 107d9cd, the owner's standing directives.
 - #51 — `.env.production` / `.env.local` untracked, `.env.example` shipped.
@@ -24,7 +24,6 @@ Upstream (GitHub) main is **76030bf**. Merged since 107d9cd:
 - #81 — todo-combined on components and tokens, ItemRef throughout (#69).
 - #84 — sites: skip link, main and nav landmarks (#72).
 - #91 — docs search field labelled, results close on Escape (#73).
-- #102 — llama-modnitor reads its rows through ItemRef (#70).
 - #103 — the text on a primary fill reads at AA in every theme.
 - #104 — code blocks are labelled, keyboard-reachable regions (#75).
 - #105 — `session_id` (per browser) vs `current_connection` (per tab) (#94).
@@ -64,6 +63,9 @@ Upstream (GitHub) main is **76030bf**. Merged since 107d9cd:
 - #136 — below 640 px a current-site switch replaces the sites' header links (part of #83).
 - #137 — P7 batch: one code block, readable on-accent text and badges, ordered inks; #107 (text
   hierarchy default > muted > faint) done (part of #83).
+- #135 — this status at 76030bf.
+- #139 — the abandoned and external projects' names leave the sites and the docs; the rwire
+  monitor app leaves the workspace for its own repository (#138), so #71 is moot.
 
 The #82 content audit is closed: every copy fix is merged (#117–#124, #127), and the code gaps it
 found are fixed (#85–#90, in #133 and #134).
@@ -88,6 +90,7 @@ Up to four at a time. Each description carries a "Merge order" line.
 
 | PR | Ticket | Subject | Merge order |
 |---|---|---|---|
+| #140 | #80, part of #83 | tokens batch: self-hosted wordmark (`Fonts::display`), `St` tokens for the sites' inline styles | independent (#135 merged) |
 | this one | — | this status update | independent |
 
 ## Queue (branches ready, PR opened as a slot frees)
@@ -169,10 +172,3 @@ Agents on office push their own branches and open draft PRs.
 PRs state their downstream impact. No state labels on GitHub: tickets are tracked by their
 open/closed state and this file.
 
-## claw-rwire (provisional)
-
-On tokio since claw-rwire #1; no open PR.
-Checked against main da113ae (claw-rwire 46f4c5a): it never sets `state_memory_limit`, so #133
-does not touch it. It does not build: `cargo check` stops on 270 errors, all from #36 (handler
-calls `x()` must become `x_spec()`; E0308 `HandlerSpec` found `()`, E0061 argument counts). The
-fix is the claw-rwire team's.
