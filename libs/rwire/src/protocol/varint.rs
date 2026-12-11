@@ -3,7 +3,7 @@
 //! Allows support for >255 elements per message using a compact encoding:
 //! - 0x00-0x7F: Single byte (0-127)
 //! - 0x80-0xBF: Two bytes (128-16,511)
-//! - 0xC0-0xFF: Three bytes (16,512-1,048,575)
+//! - 0xC0-0xFF: Three bytes (16,512-4,210,687, [`VARINT_MAX`])
 //!
 //! This provides backward compatibility for simple UIs while supporting
 //! complex UIs with thousands of elements.

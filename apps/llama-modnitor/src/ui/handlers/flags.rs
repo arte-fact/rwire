@@ -17,9 +17,9 @@ pub struct FlagRow;
 /// the element dataset, so the row index must ride in the `on_ref` param bytes
 /// alongside the node index.
 ///
-/// Bounds: row indices stay below 4096 (the stride), and node indices below
-/// 256, because the packed value must fit rwire's 3-byte varint (at most
-/// 1,048,575, `libs/rwire/src/protocol/varint.rs:6`).
+/// Bounds: row indices stay below 4096 (the stride), and the packed value must
+/// fit rwire's 3-byte varint, at most `VARINT_MAX` = 4,210,687
+/// (`libs/rwire/src/protocol/varint.rs`): node indices below 1028.
 pub const FLAG_STRIDE: usize = 4096;
 
 /// Build the composite `ItemRef` for a flag row's change/input handlers.
@@ -28,11 +28,12 @@ pub fn flag_ref(node_index: usize, row_index: usize) -> rwire::ItemRef<FlagRow> 
         row_index < FLAG_STRIDE,
         "flag row {row_index} >= FLAG_STRIDE"
     );
+    let packed = node_index * FLAG_STRIDE + row_index;
     debug_assert!(
-        node_index < 256,
+        packed <= rwire::protocol::varint::VARINT_MAX as usize,
         "node {node_index} does not fit the 3-byte varint"
     );
-    rwire::ItemRef::new(node_index * FLAG_STRIDE + row_index)
+    rwire::ItemRef::new(packed)
 }
 
 /// Split a packed composite index into `(node_index, row_index)`.
