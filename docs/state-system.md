@@ -286,7 +286,13 @@ ctx.identity()           // The delegated-auth identity, if any
 ## Example: Multi-Storage Todo
 
 ```rust
-use rwire::{State, el, El, Ev, handler, renderer};
+use rwire::{handler, State};
+
+#[derive(Default, Clone)]
+struct TodoItem {
+    text: String,
+    done: bool,
+}
 
 // UI state - one copy per connection
 #[derive(State, Default)]
@@ -332,7 +338,8 @@ fn add_todo(state: &mut TodoState, ctx: &EventContext) {
 
 Persisted state needs the `persist` feature (on by default) and a SQLite store, hydrated
 before `run()` and flushed by a background task (the full version, with a child table, is
-`examples/todo-combined`):
+`examples/todo-combined`). Both snippets on this page compile as written, with a
+`build_app()` root function added:
 
 ```rust
 use rwire::persist::SqliteStore;
