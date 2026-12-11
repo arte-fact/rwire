@@ -704,3 +704,22 @@ mod landmark_tests {
         );
     }
 }
+
+#[cfg(test)]
+mod shell_link_tests {
+    use super::*;
+
+    /// #82 D2: the header's logo link has a text, like the other sites.
+    #[test]
+    fn the_logo_link_names_rwire() {
+        assert!(root().to_static_html().contains(">rwire</a>"));
+    }
+
+    /// #82 D1: the footer points at the repository, not at placeholders.
+    #[test]
+    fn the_footer_links_the_repository() {
+        let html = root().to_static_html();
+        assert!(html.contains("href=\"https://github.com/arte-fact/rwire\""));
+        assert!(!html.contains("discord.gg"));
+    }
+}
