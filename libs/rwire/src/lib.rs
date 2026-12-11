@@ -154,7 +154,7 @@ macro_rules! __persisted_storage_check {
 }
 
 // Config exports
-pub use config::{ProxyDecision, ProxyResolver, ServerConfig};
+pub use config::{ProxyDecision, ProxyResolver, ServerConfig, MIN_IDLE_TIMEOUT};
 
 // Registry exports
 pub use pwa::{Pwa, PwaDisplay};

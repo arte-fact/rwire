@@ -9,8 +9,8 @@
   `styles::cloth()` / `styles::studio()`).
 - The rwire crate description gives the real runtime size (~22KB, ~8KB gzipped), not ~13KB.
 - Disconnected sessions are kept 24 hours, not 5 minutes (docs and two code comments).
-- Scaling: `idle_timeout` and `state_memory_limit` are documented as not enforced yet
-  (#89), and the frame and message limits are the real ones.
+- Scaling: the frame and message limits are the real ones (`idle_timeout` and
+  `state_memory_limit`: see their own entries, #89).
 - Auth: a section on delegated auth (`auth_with`), and the login cookie no longer
   claims an automatic `Secure` flag (#90).
 - The comparison table gives gzipped client runtimes, the same figures as the website: rwire

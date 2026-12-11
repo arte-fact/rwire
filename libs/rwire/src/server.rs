@@ -2133,6 +2133,18 @@ fn forwarded_https(request: &str) -> bool {
     false
 }
 
+/// The `Set-Cookie` value of the login cookie: `Secure` when the client-facing
+/// connection is HTTPS (the same rule as the session cookie), else the browser
+/// would send it over plain HTTP too. `max_age` 0 clears it (logout).
+fn auth_cookie(token: &str, max_age: u64, secure: bool) -> String {
+    let mut cookie =
+        format!("{AUTH_COOKIE}={token}; Path=/; HttpOnly; SameSite=Strict; Max-Age={max_age}");
+    if secure {
+        cookie.push_str("; Secure");
+    }
+    cookie
+}
+
 /// Build the capsule config used to render the static login page: the app theme
 /// (for `:root` vars) plus the composite classes, so the login uses the design
 /// system. Cheap enough to build per login-page render (a rare request).
@@ -2411,10 +2423,8 @@ async fn handle_client<F>(
             }
             if let Some(token) = gate.login(request_body(&request)) {
                 println!("[{peer_addr}] login OK");
-                let cookie = format!(
-                    "{AUTH_COOKIE}={token}; Path=/; HttpOnly; SameSite=Strict; Max-Age={}",
-                    AUTH_TTL.as_secs()
-                );
+                let secure = config.secure_cookies || forwarded_https(&request);
+                let cookie = auth_cookie(&token, AUTH_TTL.as_secs(), secure);
                 let _ = capsule::serve_redirect(stream, "/", Some(&cookie)).await;
             } else {
                 println!("[{peer_addr}] login failed");
@@ -2441,7 +2451,8 @@ async fn handle_client<F>(
                     break;
                 }
             }
-            let expired = format!("{AUTH_COOKIE}=; Path=/; HttpOnly; SameSite=Strict; Max-Age=0");
+            let secure = config.secure_cookies || forwarded_https(&peek_str);
+            let expired = auth_cookie("", 0, secure);
             let _ = capsule::serve_redirect(stream, "/", Some(&expired)).await;
             return;
         }
@@ -2733,6 +2744,7 @@ async fn handle_client<F>(
                             let head = d.revalidation_head(&peek_str);
                             (d, head)
                         }),
+                        idle_timeout: config.idle_timeout,
                     },
                 ))
                 .await
@@ -3556,6 +3568,63 @@ struct ConnContext<F> {
     identity: Option<crate::delegated_auth::Identity>,
     /// Delegated auth and the handshake head, to re-validate the open connection.
     revalidate: Option<(Arc<crate::delegated_auth::DelegatedAuth>, String)>,
+    /// `ServerConfig::idle_timeout`: how long an unresponsive peer is kept.
+    idle_timeout: Duration,
+}
+
+/// Dead-peer detection (`ServerConfig::idle_timeout`). After half the idle
+/// timeout without a message from the peer the server pings; a peer still
+/// silent half a timeout later is closed. Browsers answer Pings on their own,
+/// so a live tab is never closed however idle its user. Only messages from the
+/// peer count: what the server sends proves nothing about the peer.
+#[derive(Debug)]
+struct Heartbeat {
+    interval: Duration,
+    quiet_since: Instant,
+    awaiting_pong: bool,
+}
+
+/// What the heartbeat asks for once its interval has run out.
+#[derive(Debug, PartialEq, Eq)]
+enum Beat {
+    Ping,
+    Close,
+}
+
+impl Heartbeat {
+    fn new(idle_timeout: Duration, now: Instant) -> Self {
+        Self {
+            interval: idle_timeout.max(crate::config::MIN_IDLE_TIMEOUT) / 2,
+            quiet_since: now,
+            awaiting_pong: false,
+        }
+    }
+
+    /// The peer sent something: it is alive.
+    fn heard(&mut self, now: Instant) {
+        self.quiet_since = now;
+        self.awaiting_pong = false;
+    }
+
+    /// How long until [`Self::due`] has something to do.
+    fn wait(&self, now: Instant) -> Duration {
+        self.interval
+            .saturating_sub(now.saturating_duration_since(self.quiet_since))
+    }
+
+    /// `None` before the interval has run out; then a Ping, or Close if the
+    /// last Ping went unanswered.
+    fn due(&mut self, now: Instant) -> Option<Beat> {
+        if now.saturating_duration_since(self.quiet_since) < self.interval {
+            return None;
+        }
+        self.quiet_since = now;
+        if self.awaiting_pong {
+            return Some(Beat::Close);
+        }
+        self.awaiting_pong = true;
+        Some(Beat::Ping)
+    }
 }
 
 /// How long a new connection waits for the runtime's `R<path>` before
@@ -3588,6 +3657,7 @@ where
         metrics,
         identity,
         revalidate,
+        idle_timeout,
     } = cx;
     let (mut write, mut read) = ws_stream.split();
 
@@ -3778,11 +3848,7 @@ where
     // Handle incoming messages
     let mut consecutive_decode_errors: u32 = 0;
     const MAX_CONSECUTIVE_DECODE_ERRORS: u32 = 10;
-    const HEARTBEAT_INTERVAL: Duration = Duration::from_secs(30);
-    let mut awaiting_pong = false;
-    // Last time the client was heard from (or pinged): the heartbeat fires
-    // HEARTBEAT_INTERVAL after it. Reads may also wake earlier to re-validate.
-    let mut quiet_since = Instant::now();
+    let mut heartbeat = Heartbeat::new(idle_timeout, Instant::now());
     let revalidate_every = revalidate.as_ref().map(|(auth, _)| auth.revalidate_every());
     let mut next_revalidation = revalidate_every.map(|every| Instant::now() + every);
     // Delegated auth: when the identity was last confirmed (an outage is
@@ -3864,7 +3930,7 @@ where
                 next_revalidation = revalidate_every.map(|every| Instant::now() + every);
             }
         }
-        let mut wait = HEARTBEAT_INTERVAL.saturating_sub(quiet_since.elapsed());
+        let mut wait = heartbeat.wait(Instant::now());
         if let Some(due) = next_revalidation {
             wait = wait.min(due.saturating_duration_since(Instant::now()));
         }
@@ -3911,9 +3977,8 @@ where
                     if !update.is_empty() {
                         write.send(Message::Binary(update.to_vec())).await?;
                     }
-                    // As before re-validation existed, any loop turn restarts the
-                    // heartbeat wait.
-                    quiet_since = Instant::now();
+                    // Sending is no sign of life from the peer: the heartbeat
+                    // keeps counting, so a dead peer on a busy page is found too.
                     continue;
                 }
             }
@@ -3923,29 +3988,25 @@ where
 
         let msg = match read_result {
             Ok(Some(msg)) => {
-                awaiting_pong = false; // any message = alive
-                quiet_since = Instant::now();
+                heartbeat.heard(Instant::now()); // any message = alive
                 metrics.messages_received.inc();
                 msg
             }
             Ok(None) => break, // stream ended
-            Err(_) => {
+            Err(_) => match heartbeat.due(Instant::now()) {
                 // Woken early to re-validate (handled at the top of the loop).
-                if quiet_since.elapsed() < HEARTBEAT_INTERVAL {
+                None => continue,
+                Some(Beat::Ping) => {
+                    if write.send(Message::Ping(vec![])).await.is_err() {
+                        break;
+                    }
                     continue;
                 }
-                // Timeout — no message in 30s
-                quiet_since = Instant::now();
-                if awaiting_pong {
+                Some(Beat::Close) => {
                     println!("[{}] Heartbeat timeout, disconnecting", peer_addr);
                     break;
                 }
-                if write.send(Message::Ping(vec![])).await.is_err() {
-                    break;
-                }
-                awaiting_pong = true;
-                continue;
-            }
+            },
         };
         match msg {
             Ok(Message::Binary(data)) => {
@@ -4750,6 +4811,49 @@ mod tests {
             cookie,
             Some("foo=bar; rwire_sid=xyz789; other=value".to_string())
         );
+    }
+
+    #[test]
+    fn the_heartbeat_pings_then_closes_a_silent_peer() {
+        use super::{Beat, Heartbeat};
+        let t0 = std::time::Instant::now();
+        let s = |secs| t0 + Duration::from_secs(secs);
+        let mut hb = Heartbeat::new(Duration::from_secs(60), t0);
+        assert_eq!(hb.wait(t0), Duration::from_secs(30));
+        assert_eq!(hb.due(s(29)), None, "not yet");
+        assert_eq!(
+            hb.due(s(30)),
+            Some(Beat::Ping),
+            "silent for half the timeout"
+        );
+        assert_eq!(hb.wait(s(30)), Duration::from_secs(30));
+        assert_eq!(hb.due(s(59)), None);
+        assert_eq!(hb.due(s(60)), Some(Beat::Close), "no answer by the timeout");
+    }
+
+    #[test]
+    fn the_heartbeat_floors_the_idle_timeout() {
+        use super::Heartbeat;
+        // A struct-literal config skips the builder's floor; the heartbeat
+        // applies it too.
+        let t0 = std::time::Instant::now();
+        let mut hb = Heartbeat::new(Duration::ZERO, t0);
+        assert_eq!(hb.wait(t0), crate::config::MIN_IDLE_TIMEOUT / 2);
+        assert_eq!(hb.due(t0), None, "no ping at once");
+    }
+
+    #[test]
+    fn an_answer_keeps_the_peer() {
+        use super::{Beat, Heartbeat};
+        let t0 = std::time::Instant::now();
+        let s = |secs| t0 + Duration::from_secs(secs);
+        let mut hb = Heartbeat::new(Duration::from_secs(60), t0);
+        assert_eq!(hb.due(s(30)), Some(Beat::Ping));
+        hb.heard(s(31)); // the Pong
+        assert_eq!(hb.due(s(60)), None, "the wait restarts from the answer");
+        assert_eq!(hb.due(s(61)), Some(Beat::Ping), "a new round, not a close");
+        hb.heard(s(70));
+        assert_eq!(hb.due(s(100)), Some(Beat::Ping));
     }
 
     #[test]

@@ -47,6 +47,10 @@ impl std::fmt::Debug for ProxyResolver {
     }
 }
 
+/// The shortest `idle_timeout` rwire uses: the Ping goes out after half of it,
+/// and a peer must get a chance to answer over a slow link.
+pub const MIN_IDLE_TIMEOUT: Duration = Duration::from_secs(2);
+
 /// Configuration for the rwire server.
 ///
 /// Controls connection limits, timeouts, and resource constraints.
@@ -58,11 +62,15 @@ pub struct ServerConfig {
     /// Maximum connections from a single IP address. Default: 100
     pub max_connections_per_ip: usize,
 
-    /// Disconnect clients after this duration of inactivity. Default: 5 minutes
+    /// How long an unresponsive peer is kept. After half of it without a
+    /// message the server sends a WebSocket Ping; a peer that has still sent
+    /// nothing (not even the Pong) when it runs out is disconnected. This
+    /// detects dead peers (a laptop asleep, a dropped network); it does not
+    /// close a tab whose user is idle, since browsers answer Pings on their own.
+    /// Default: 60 seconds (ping after 30 s of silence). Floor:
+    /// [`MIN_IDLE_TIMEOUT`] (2 s), applied by the builder and by the server, since
+    /// a shorter one would drop live connections at their first round trip.
     pub idle_timeout: Duration,
-
-    /// Maximum memory per connection state in bytes. Default: 1MB
-    pub state_memory_limit: usize,
 
     /// Extra origins allowed to open WebSocket connections, as full origin
     /// strings (e.g. `https://app.example.com`). Same-origin requests (the
@@ -72,8 +80,8 @@ pub struct ServerConfig {
     /// domain embedding this app). Default: empty.
     pub allowed_origins: Vec<String>,
 
-    /// Force the `Secure` attribute on the session cookie regardless of the
-    /// request scheme. Default: false.
+    /// Force the `Secure` attribute on the session and login cookies regardless
+    /// of the request scheme. Default: false.
     ///
     /// Normally this is unnecessary: the server auto-detects HTTPS from the
     /// proxy's `X-Forwarded-Proto` header and marks the cookie `Secure` then,
@@ -98,8 +106,7 @@ impl Default for ServerConfig {
         Self {
             max_connections: 10_000,
             max_connections_per_ip: 100,
-            idle_timeout: Duration::from_secs(300),
-            state_memory_limit: 1024 * 1024, // 1MB
+            idle_timeout: Duration::from_secs(60),
             allowed_origins: Vec::new(),
             secure_cookies: false,
             proxy: None,
@@ -143,19 +150,15 @@ impl ServerConfig {
         self
     }
 
+    /// Set the unresponsive-peer timeout (see [`Self::idle_timeout`] the field);
+    /// raised to [`MIN_IDLE_TIMEOUT`] if shorter.
     pub fn idle_timeout(mut self, timeout: Duration) -> Self {
-        self.idle_timeout = timeout;
+        self.idle_timeout = timeout.max(MIN_IDLE_TIMEOUT);
         self
     }
 
-    /// Set the maximum memory per connection state.
-    pub fn state_memory_limit(mut self, limit: usize) -> Self {
-        self.state_memory_limit = limit;
-        self
-    }
-
-    /// Force the `Secure` attribute on the session cookie even without an
-    /// `X-Forwarded-Proto: https` header (which is otherwise auto-detected).
+    /// Force the `Secure` attribute on the session and login cookies even without
+    /// an `X-Forwarded-Proto: https` header (which is otherwise auto-detected).
     pub fn secure_cookies(mut self, secure: bool) -> Self {
         self.secure_cookies = secure;
         self
@@ -178,8 +181,7 @@ mod tests {
         let config = ServerConfig::default();
         assert_eq!(config.max_connections, 10_000);
         assert_eq!(config.max_connections_per_ip, 100);
-        assert_eq!(config.idle_timeout, Duration::from_secs(300));
-        assert_eq!(config.state_memory_limit, 1024 * 1024);
+        assert_eq!(config.idle_timeout, Duration::from_secs(60));
     }
 
     #[test]
@@ -187,12 +189,21 @@ mod tests {
         let config = ServerConfig::new()
             .max_connections(5000)
             .max_connections_per_ip(50)
-            .idle_timeout(Duration::from_secs(120))
-            .state_memory_limit(512 * 1024);
+            .idle_timeout(Duration::from_secs(120));
 
         assert_eq!(config.max_connections, 5000);
         assert_eq!(config.max_connections_per_ip, 50);
         assert_eq!(config.idle_timeout, Duration::from_secs(120));
-        assert_eq!(config.state_memory_limit, 512 * 1024);
+    }
+
+    #[test]
+    fn idle_timeout_has_a_floor() {
+        // Zero or a few milliseconds would drop every connection at its first
+        // round trip.
+        let zero = ServerConfig::new().idle_timeout(Duration::ZERO);
+        assert_eq!(zero.idle_timeout, MIN_IDLE_TIMEOUT);
+        let tiny = ServerConfig::new().idle_timeout(Duration::from_millis(5));
+        assert_eq!(tiny.idle_timeout, MIN_IDLE_TIMEOUT);
+        assert_eq!(MIN_IDLE_TIMEOUT, Duration::from_secs(2));
     }
 }
