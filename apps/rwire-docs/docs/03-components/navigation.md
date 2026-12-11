@@ -35,16 +35,28 @@ Link::new("/about").text("About").build()
 
 ### Routing Setup
 
-Register route handlers on the server with `Router`:
+Register the routes on the server with `.routes(Router)`, and put `outlet()` in the root where the page swaps (a `Router` without an outlet stops `run()`). Each view takes the route's `&RouteParams`:
 
 ```rust
-use rwire::Router;
+use rwire::{el, outlet, El, ElementBuilder, Router, Server};
 
-let router = Router::new()
-    .page("/", render_home)
-    .page("/docs", render_docs)
-    .page("/docs/:slug", render_doc_page);
+Server::bind("127.0.0.1:9000")?
+    .root(shell)
+    .routes(
+        Router::new()
+            .page("/", |_| home())
+            .page("/docs", |_| docs())
+            .page("/docs/:slug", |params| doc_page(params.get("slug").unwrap_or(""))),
+    )
+    .run()
+    .await
+
+fn shell() -> ElementBuilder {
+    el(El::Div).append([nav_bar(), outlet()])
+}
 ```
+
+The `examples/router` app is the complete version, and the [Router](/docs/05-advanced/router) page explains the model.
 
 ---
 
@@ -81,13 +93,13 @@ Breadcrumb::new()
     .build()
 ```
 
-The last item renders as text (not a link) with `aria-current="page"`. Earlier items are clickable links with a `/` separator generated via CSS `::after`.
+The last item renders as text (not a link) with `aria-current="page"`. Earlier items are client-routed links (`.external_links()` makes them plain anchors, for a trail that leaves the app) with a `/` separator generated via CSS `::after`. Below the `md` breakpoint only the direct parent and the current page show.
 
 ---
 
 ## Tabs
 
-Tab navigation with content panels. Only the active panel renders.
+Tab navigation with content panels. All panels render; the inactive ones are hidden.
 
 ```rust
 use rwire_components::{Tabs, Tab};
@@ -100,20 +112,13 @@ Tabs::new()
     .build()
 ```
 
-Tab buttons use `role="tab"` and panels use `role="tabpanel"`. The active tab shows an accent-colored bottom border. Connect `.active()` to server state and use a handler to switch tabs:
-
-```rust
-#[handler]
-fn switch_tab(state: &mut AppState, ctx: &EventContext) {
-    state.active_tab = ctx.value().parse().unwrap_or(0);
-}
-```
+Tab buttons use `role="tab"` and panels use `role="tabpanel"`. The active tab shows an accent-colored bottom border. Connect `.active()` to server state. The tab buttons bind no event yet ([#85](https://github.com/arte-fact/rwire/issues/85)), so switching tabs needs controls of your own that set that state.
 
 ---
 
 ## Pagination
 
-Page navigation with Previous/Next buttons and page numbers.
+Page navigation with Previous/Next buttons and page numbers. It is display-only today: the buttons bind no event and `max_visible` is not applied yet ([#85](https://github.com/arte-fact/rwire/issues/85)).
 
 ```rust
 use rwire_components::Pagination;

@@ -37,7 +37,7 @@ Alert::success()
 |--------|-----------|--------|
 | `Info` | Blue | Blue |
 | `Success` | Green | Green |
-| `Warning` | Yellow | Yellow |
+| `Warning` | Amber | Amber |
 | `Error` | Red | Red |
 
 Alerts render with `role="alert"` for screen reader announcements.
@@ -150,7 +150,7 @@ All shapes use a shimmer animation background. Multi-line text wraps in a flex c
 
 ## Modal
 
-Dialog overlay with backdrop, focus management, and keyboard handling. Modal visibility is controlled by server state.
+Dialog overlay with a backdrop. Modal visibility is controlled by server state.
 
 ```rust
 use rwire_components::{Modal, ModalSize};
@@ -178,7 +178,7 @@ Modal::new()
 | `Xl` | 1000px |
 | `Full` | 100% viewport |
 
-When `open` is `false`, the modal renders as `display:none`. When open, it shows a semi-transparent backdrop (clickable to close by default), a centered panel with the title bar, scrollable content area, and an optional footer. Set `.close_on_backdrop_click(false)` to require explicit dismissal. The modal uses `role="dialog"` and `aria-modal="true"`.
+When `open` is `false`, the modal stays in the DOM, faded out (opacity 0, no pointer events), so opening and closing can transition. When open, it shows a semi-transparent backdrop (a click on it closes the modal when `.on_close(..)` is set), a centered panel with the title bar, scrollable content area, and an optional footer. Set `.close_on_backdrop_click(false)` to require explicit dismissal. The modal uses `role="dialog"` and `aria-modal="true"`.
 
 ---
 

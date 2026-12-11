@@ -23,9 +23,10 @@ Card::new()
 
 ## Import
 
-A single glob import brings in all components, their enums, and helper types:
+A single glob import brings in all components, their enums, and helper types. The core types the samples also use (`el`, `El`, `Ev`, `St`) come from `rwire`:
 
 ```rust
+use rwire::{el, El, Ev, St};
 use rwire_components::*;
 ```
 
@@ -46,11 +47,13 @@ Button::new()
     .build()
     .on(Ev::Click, delete_handler_spec())
 
-// Shorthand -- .on_click() calls .build() internally
+// Shorthand -- .on_click() builds, binds the click and reflects the action
 Button::destructive("Delete")
     .size(ButtonSize::Sm)
     .on_click(delete_handler_spec())
 ```
+
+The two are not identical: `.on_click()` also wraps the button in an action-reflection region, so it shows a spinner while a deferred action is loading and turns destructive, with a tooltip, when it fails. `.reflect(false)` before `.on_click()` gives the plain `build().on(Ev::Click, ..)`. Set classes and attributes on the `Button` before `.on_click()`: anything chained after it lands on the wrapper.
 
 ## Style Tokens
 
@@ -72,7 +75,7 @@ Pseudo-class styles (hover, focus, disabled) are applied automatically by each c
 
 ## Escape Hatches
 
-Every component exposes `.class()` for adding a custom CSS class string and `.attr()` on the resulting `ElementBuilder` for arbitrary HTML attributes:
+Most components expose `.class()` for adding a custom CSS class string (for the others, such as `Modal` or `Composer`, call `.class()` on the built `ElementBuilder`), and `.attr()` on the resulting `ElementBuilder` sets arbitrary HTML attributes:
 
 ```rust
 Button::primary("Custom")
@@ -107,11 +110,13 @@ Stack::column()
 
 ## Full Component List
 
-rwire ships 50 components organized into categories:
+rwire ships 65 components in six categories, the same as the design-system catalogue (which also has five guide pages: Three-column shell, Navigation, Density, Tones, Canvas & fonts):
 
-- **Layout**: Stack, Grid, Container, AppShell, Spacer, Divider, Footer
-- **Navigation**: Link, NavMenu, Breadcrumb, Tabs, Pagination, DropdownMenu
-- **Data Display**: Card, Badge, Table, Code, Stat, Timeline, Tag, Avatar, AvatarGroup, Image, Kbd
-- **Forms**: Button, Input, Label, Textarea, Select, Checkbox, Radio, Switch, FormField, Slider
-- **Feedback**: Alert, Toast, Spinner, Progress, Skeleton, Modal, Drawer, EmptyState, Tooltip
-- **Utilities**: CopyButton, ThemeToggle, Accordion, Blockquote, Text, List, Stepper
+- **Layout**: Stack, Grid, Container, Card, ChatScroll, AppShell, Spacer, Divider, SplitPane
+- **Navigation**: Link, NavMenu, Breadcrumb, Tabs, Chip, Pagination, Footer, TreeView, FileTree
+- **Forms**: Button, Input, Textarea, Select, Checkbox, Radio, Switch, Slider, Label, FormField, Composer, CodeEditor
+- **Data Display**: Text, Badge, StatusDot, Tag, Code, Kbd, Table, Stat, Avatar, AvatarGroup, Image, List, Blockquote, Timeline, StreamedContent, ChatEntry, ChatTranscript, Chat, DocumentView, ChatCalls
+- **Feedback**: Alert, Toast, Spinner, Progress, Skeleton, EmptyState, Tooltip, TypingIndicator
+- **Overlay**: Modal, Drawer, DropdownMenu, Accordion, CopyButton, ThemeToggle, Stepper
+
+These pages cover the most used ones; the design-system site shows every component with its variants and a live demo.

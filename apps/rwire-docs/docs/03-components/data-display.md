@@ -159,9 +159,9 @@ Text::new()
     .build()
 ```
 
-Constructors: `Text::heading1/2/3()`, `Text::body()`, `Text::body_small()`, `Text::caption()`.
-Variants: `Body`, `BodySmall`, `Label`, `Caption`. Colors: `Default`, `High`, `Muted`, `Accent`,
-`Success`, `Warning`, `Error` (or the `.muted()` shorthand).
+Constructors: `Text::heading1/2/3()`, `Text::body()`, `Text::body_small()`, `Text::label()`, `Text::caption()`.
+Variants: `Body`, `BodySmall`, `Heading1`, `Heading2`, `Heading3`, `Label`, `Caption`. Colors: `Default`, `High`, `Muted`, `Accent`,
+`Success`, `Warning`, `Error` (or the `.muted()`, `.accent()`, `.success()`, `.warning()` and `.error()` shorthands).
 
 ## StreamedContent
 
