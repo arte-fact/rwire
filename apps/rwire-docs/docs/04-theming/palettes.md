@@ -95,7 +95,7 @@ let palette = palettes::nord();
 
 ## Built-in Palettes
 
-`rwire_themes::palettes` has `nord()`, `indigo()`, `catppuccin()`, `dracula()`, `solarized()`, `gruvbox()`, `tokyo_night()`, `rose_pine()`, `one_dark()` and `cloth()` (made for `styles::cloth()`). The `Palette` enum lists the first nine, with `Palette::ALL` for a switcher.
+`rwire_themes::palettes` has `nord()`, `indigo()`, `catppuccin()`, `dracula()`, `solarized()`, `gruvbox()`, `tokyo_night()`, `rose_pine()`, `one_dark()` and `cloth()` (made for `styles::cloth()`). The `Palette` enum lists all ten, with `Palette::ALL` for a switcher.
 
 ## Custom Palettes
 

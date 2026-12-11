@@ -4,6 +4,7 @@ version = "0.1.0"
 edition = "2021"
 
 [dependencies]
+site-chrome = { path = "../site-chrome" }
 rwire = { path = "../../libs/rwire" }
 rwire-components = { path = "../../libs/rwire-components" }
 rwire-markdown = { path = "../../libs/rwire-markdown" }

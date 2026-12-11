@@ -289,66 +289,22 @@ fn root() -> ElementBuilder {
 // ============================================================================
 
 fn build_header() -> ElementBuilder {
-    let left = el(El::A)
-        .attr("href", website_url())
-        .attr(
-            "style",
-            "font-family:'Quicksand',sans-serif;font-weight:300;letter-spacing:0.02em",
-        )
-        .st([
-            St::TextLg,
-            St::CursorPointer,
-            St::TextDefault,
-            St::NoDecoration,
-        ])
-        .text("rwire");
+    site_chrome::header(
+        site_chrome::Site::Examples,
+        &site_links(),
+        None,
+        vec![],
+        render_theme_toggle(),
+    )
+}
 
-    let right = Stack::row()
-        .gap(Gap::Sm)
-        .align(StackAlign::Center)
-        .children([
-            el(El::Nav)
-                .st([St::DisplayFlex, St::ItemsCenter, St::GapSm])
-                .append([
-                    el(El::A)
-                        .attr("href", docs_url())
-                        .st([
-                            St::TextSm,
-                            St::TextMuted,
-                            St::NoDecoration,
-                            St::CursorPointer,
-                        ])
-                        .hover([St::TextDefault])
-                        .text("Docs"),
-                    el(El::A)
-                        .attr("href", design_system_url())
-                        .st([
-                            St::TextSm,
-                            St::TextMuted,
-                            St::NoDecoration,
-                            St::CursorPointer,
-                        ])
-                        .hover([St::TextDefault])
-                        .text("Components"),
-                ]),
-            render_theme_toggle(),
-        ])
-        .build();
-
-    el(El::Header)
-        .st([
-            St::PositionSticky,
-            St::Top0,
-            St::Z50,
-            St::BgApp,
-            St::BorderBDefault,
-            St::DisplayFlex,
-            St::ItemsCenter,
-            St::JustifyBetween,
-            St::PxMd,
-        ])
-        .st([St::HHeader])
-        .append([left, right])
+fn site_links() -> site_chrome::SiteLinks<'static> {
+    site_chrome::SiteLinks {
+        website: website_url(),
+        docs: docs_url(),
+        design_system: design_system_url(),
+        examples: "/",
+    }
 }
 
 #[renderer]
@@ -364,23 +320,10 @@ fn render_theme_toggle(theme: &Theme) -> ElementBuilder {
 // ============================================================================
 
 fn build_hero() -> ElementBuilder {
-    el(El::Div)
-        .st([St::TextCenter, St::MxAuto, St::MaxW48rem, St::PxSm])
-        .st([St::PtXl, St::PbLg])
-        .append([
-            el(El::H1)
-                .attr(
-                    "style",
-                    "font-family:'Quicksand',sans-serif;font-weight:300;letter-spacing:0.02em",
-                )
-                .st([St::Text3xl, St::LeadingTight, St::TextHigh, St::MbSm])
-                .md([St::Text4xl])
-                .text("rwire Examples"),
-            el(El::P)
-                .st([St::TextBase, St::TextMuted, St::LeadingRelaxed])
-                .md([St::TextLg])
-                .text("Learn by example. Each project demonstrates a different rwire capability."),
-        ])
+    site_chrome::hero(
+        "rwire Examples",
+        "Learn by example. Each project demonstrates a different rwire capability.",
+    )
 }
 
 // ============================================================================
@@ -538,29 +481,7 @@ fn build_example_card(example: &Example) -> ElementBuilder {
 // ============================================================================
 
 fn build_footer() -> ElementBuilder {
-    Footer::new()
-        .logo(
-            el(El::Span)
-                .attr(
-                    "style",
-                    "font-family:'Quicksand',sans-serif;font-weight:300;letter-spacing:0.02em",
-                )
-                .st([St::TextLg, St::TextDefault])
-                .text("rwire"),
-        )
-        .tagline("Server-side UI framework with a binary protocol.")
-        .column(
-            FooterColumn::new("Ecosystem")
-                .external_link("Website", website_url())
-                .external_link("Docs", docs_url())
-                .external_link("Components", design_system_url()),
-        )
-        .column(
-            FooterColumn::new("Community")
-                .external_link("GitHub", "https://github.com/arte-fact/rwire"),
-        )
-        .copyright("\u{00a9} 2026 rwire contributors. MIT or Apache-2.0.")
-        .build()
+    site_chrome::footer(&site_links())
 }
 
 // ============================================================================

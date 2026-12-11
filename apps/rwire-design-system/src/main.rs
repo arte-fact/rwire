@@ -6,11 +6,12 @@ use rwire::capsule_gen::{CapsuleConfig, FontFace};
 use rwire::icons::{icon, Icon};
 use rwire::router::Link;
 use rwire::style_tokens::St;
-use rwire::theme::{Density, Fonts, Theme, ThemeMode, ThemeStyle};
+use rwire::theme::{Density, IntoPalette, Theme, ThemeStyle};
 use rwire::{el, handler, renderer, theme, At, Av, El, ElementBuilder, Ev, Server, State};
 use rwire_components::catalog::{self, Category, ComponentEntry};
 use rwire_components::*;
 use rwire_markdown::Markdown;
+use rwire_themes::palettes::Palette;
 use rwire_themes::{palettes, styles};
 
 // ============================================================================
@@ -79,18 +80,8 @@ struct DesignSystemState {
 
 #[theme]
 fn app_theme() -> Theme {
-    // Follows the OS until the visitor picks a mode (the 3-state toggle in the header).
-    // The R1 foundations: studio surfaces, the reading face, the system's mode.
-    Theme::default()
-        .mode(ThemeMode::System)
-        .palette(palettes::nord())
-        .style(styles::studio())
-        .fonts(
-            Fonts::new()
-                .ui("Inter, system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif")
-                .read("\"Source Serif 4\", Georgia, \"Times New Roman\", serif")
-                .mono("\"JetBrains Mono\", ui-monospace, SFMono-Regular, Menlo, monospace"),
-        )
+    // The same theme as the other sites; the "Preview theme" panel switches it.
+    Theme::default().palette(palettes::nord())
 }
 
 #[tokio::main]
@@ -185,7 +176,7 @@ fn root(state: &DesignSystemState) -> ElementBuilder {
             .md([St::DisplayBlock])
             .attr(
                 "style",
-                "position:sticky;top:56px;height:calc(100vh - 56px);width:240px;flex-shrink:0",
+                "position:sticky;top:56px;height:calc(100vh - 56px);width:260px;flex-shrink:0",
             )
             .append([build_sidebar(slug_str)]);
 
@@ -208,7 +199,7 @@ fn root(state: &DesignSystemState) -> ElementBuilder {
             el(El::Main)
                 .attr("id", "main")
                 .at(At::Tabindex, Av::MinusOne)
-                .st([St::ScrollMtHeader, St::Flex1, St::MinW0, St::PMd, St::PbXl])
+                .st([St::ScrollMtHeader, St::Flex1, St::MinW0, St::PMd])
                 .append([main_content]),
         ])
     };
@@ -245,79 +236,22 @@ fn build_header() -> ElementBuilder {
         .at_str(At::AriaLabel, "Open menu")
         .on(Ev::Click, toggle_sidebar_spec())
         .append([icon(Icon::Menu)]);
+    site_chrome::header(
+        site_chrome::Site::DesignSystem,
+        &site_links(),
+        Some(hamburger),
+        vec![],
+        render_theme_toggle(),
+    )
+}
 
-    let left = Stack::row()
-        .gap(Gap::Sm)
-        .align(StackAlign::Center)
-        .children([
-            hamburger,
-            el(El::A)
-                .attr("href", website_url())
-                .attr(
-                    "style",
-                    "font-family:'Quicksand',sans-serif;font-weight:300;letter-spacing:0.02em",
-                )
-                .st([
-                    St::TextLg,
-                    St::CursorPointer,
-                    St::TextDefault,
-                    St::NoDecoration,
-                ])
-                .text("rwire"),
-            Badge::primary("Design System").build(),
-        ])
-        .build();
-
-    let right = Stack::row()
-        .gap(Gap::Sm)
-        .align(StackAlign::Center)
-        .children([
-            el(El::Nav)
-                .st([St::DisplayFlex, St::ItemsCenter, St::GapSm])
-                .append([
-                    el(El::A)
-                        .attr("href", docs_url())
-                        .st([
-                            St::TextSm,
-                            St::TextMuted,
-                            St::NoDecoration,
-                            St::CursorPointer,
-                        ])
-                        .hover([St::TextDefault])
-                        .text("Docs"),
-                    el(El::A)
-                        .attr("href", examples_url())
-                        .st([
-                            St::TextSm,
-                            St::TextMuted,
-                            St::NoDecoration,
-                            St::CursorPointer,
-                        ])
-                        .hover([St::TextDefault])
-                        .text("Examples"),
-                ]),
-            el(El::Div)
-                .st([St::DisplayNone])
-                .md([St::DisplayFlex])
-                .append([render_style_switcher()]),
-            render_theme_toggle(),
-        ])
-        .build();
-
-    el(El::Header)
-        .st([
-            St::PositionSticky,
-            St::Top0,
-            St::Z50,
-            St::BgApp,
-            St::BorderBDefault,
-            St::DisplayFlex,
-            St::ItemsCenter,
-            St::JustifyBetween,
-            St::PxMd,
-        ])
-        .st([St::HHeader])
-        .append([left, right])
+fn site_links() -> site_chrome::SiteLinks<'static> {
+    site_chrome::SiteLinks {
+        website: website_url(),
+        docs: docs_url(),
+        design_system: "/",
+        examples: examples_url(),
+    }
 }
 
 #[renderer]
@@ -328,35 +262,54 @@ fn render_theme_toggle(theme: &Theme) -> ElementBuilder {
         .build()
 }
 
+/// The design system's own controls, out of the shared header: preview the
+/// catalogue in another style, palette or density.
+fn theme_panel() -> ElementBuilder {
+    el(El::Div)
+        .st([
+            St::BgSubtle,
+            St::RoundedMd,
+            St::PSm,
+            St::DisplayFlex,
+            St::FlexCol,
+            St::GapXs,
+        ])
+        .append([
+            el(El::Span)
+                .st([
+                    St::TextXs,
+                    St::FontSemibold,
+                    St::TextMuted,
+                    St::TextUppercase,
+                    St::TrackingWider,
+                ])
+                .text("Preview theme"),
+            render_style_switcher(),
+        ])
+}
+
 #[renderer]
 fn render_style_switcher(theme: &Theme) -> ElementBuilder {
+    let palette = current_palette(theme).map_or("Default", |p| p.label());
+    let density = match theme.current_density() {
+        Density::Compact => "Compact",
+        Density::Comfortable => "Comfortable",
+    };
+    // Each button shows the current value and cycles to the next one.
     Stack::row()
         .gap(Gap::Xs)
         .align(StackAlign::Center)
+        .wrap(true)
         .children([
-            Button::ghost(theme.style.label())
-                .size(ButtonSize::Sm)
+            Button::outline(format!("Style: {}", theme.style.label()))
+                .size(ButtonSize::Xs)
                 .on_click(cycle_theme_style_spec()),
-            Button::ghost({
-                let is_nord = theme
-                    .palette_ref()
-                    .is_some_and(|p| p.accent.step(8) == "#5E81AC");
-                if is_nord {
-                    "Nord"
-                } else if theme.palette_ref().is_some() {
-                    "Indigo"
-                } else {
-                    "Default"
-                }
-            })
-            .size(ButtonSize::Sm)
-            .on_click(cycle_palette_spec()),
-            Button::ghost(match theme.current_density() {
-                Density::Compact => "Compact",
-                Density::Comfortable => "Comfortable",
-            })
-            .size(ButtonSize::Sm)
-            .on_click(toggle_density_spec()),
+            Button::outline(format!("Palette: {palette}"))
+                .size(ButtonSize::Xs)
+                .on_click(cycle_palette_spec()),
+            Button::outline(format!("Density: {density}"))
+                .size(ButtonSize::Xs)
+                .on_click(toggle_density_spec()),
         ])
         .build()
 }
@@ -374,6 +327,7 @@ fn build_sidebar(active_slug: &str) -> ElementBuilder {
         St::PxSm,
         St::TextSm,
     ]);
+    nav = nav.append([theme_panel()]);
 
     for category in Category::ALL {
         let category_entries: Vec<&ComponentEntry> =
@@ -447,22 +401,14 @@ fn build_landing() -> ElementBuilder {
     let (guides, components): (Vec<&ComponentEntry>, Vec<&ComponentEntry>) =
         catalog.iter().partition(|e| e.is_guide());
 
-    let hero = Stack::column()
-        .gap(Gap::Md)
-        .align(StackAlign::Center)
-        .children([
-            el(El::H1)
-                .st([St::Text3xl, St::FontBold, St::TextCenter])
-                .text("rwire Design System"),
-            el(El::P)
-                .st([St::TextLg, St::TextMuted, St::TextCenter, St::MaxWLg])
-                .text(&format!(
-                    "{} components and {} guides, with type-safe variants, design tokens, and theme support.",
-                    components.len(),
-                    guides.len()
-                )),
-        ])
-        .build();
+    let hero = site_chrome::hero(
+        "rwire Design System",
+        &format!(
+            "{} components and {} guides, with type-safe variants, design tokens, and theme support.",
+            components.len(),
+            guides.len()
+        ),
+    );
 
     let card = |href: String, title: &str, lines: [String; 2]| {
         Link::to_with_content(
@@ -522,23 +468,21 @@ fn build_landing() -> ElementBuilder {
             .append(cards)
     };
 
-    Container::new()
-        .centered(true)
-        .padding(true)
-        .child(
-            Stack::column()
-                .gap(Gap::Xl)
-                .children([
-                    el(El::Div).st([St::PtXl, St::PbLg]).append([hero]),
-                    grid(category_cards),
-                    el(El::H2)
-                        .st([St::Text2xl, St::FontSemibold, St::TextDefault])
-                        .text("Guides"),
-                    grid(guide_cards),
-                ])
-                .build(),
-        )
-        .build()
+    // The same column as rwire.dev and the examples gallery.
+    el(El::Div)
+        .st([St::MxAuto, St::MaxW56rem, St::PxMd, St::PbXl])
+        .append([Stack::column()
+            .gap(Gap::Xl)
+            .children([
+                hero,
+                theme_panel(),
+                grid(category_cards),
+                el(El::H2)
+                    .st([St::Text2xl, St::FontSemibold, St::TextDefault])
+                    .text("Guides"),
+                grid(guide_cards),
+            ])
+            .build()])
 }
 
 // ============================================================================
@@ -1041,29 +985,7 @@ fn build_markdown_docs(entry: &ComponentEntry) -> ElementBuilder {
 // ============================================================================
 
 fn build_footer() -> ElementBuilder {
-    Footer::new()
-        .logo(
-            el(El::Span)
-                .attr(
-                    "style",
-                    "font-family:'Quicksand',sans-serif;font-weight:300;letter-spacing:0.02em",
-                )
-                .st([St::TextLg, St::TextDefault])
-                .text("rwire"),
-        )
-        .tagline("Server-side UI framework with a binary protocol.")
-        .column(
-            FooterColumn::new("Ecosystem")
-                .external_link("Website", website_url())
-                .external_link("Docs", docs_url())
-                .external_link("Examples", examples_url()),
-        )
-        .column(
-            FooterColumn::new("Community")
-                .external_link("GitHub", "https://github.com/arte-fact/rwire"),
-        )
-        .copyright("\u{00a9} 2026 rwire contributors. MIT or Apache-2.0.")
-        .build()
+    site_chrome::footer(&site_links())
 }
 
 // ============================================================================
@@ -1182,8 +1104,7 @@ fn set_text_3(state: &mut DesignSystemState, ctx: &rwire::EventContext) {
 
 #[handler]
 fn toggle_theme(theme: &mut Theme) {
-    // Three states: follow the OS, then force light, then dark.
-    theme.mode = theme.mode.cycle();
+    theme.mode = theme.mode.toggle();
 }
 
 #[handler]
@@ -1203,21 +1124,55 @@ fn toggle_density(theme: &mut Theme) {
     *theme = theme.clone().density(next);
 }
 
+/// The preset the theme's palette is, if any.
+fn current_palette(theme: &Theme) -> Option<Palette> {
+    let palette = theme.palette_ref()?;
+    Palette::ALL.iter().copied().find(|preset| {
+        let preset = preset.into_palette();
+        preset.accent.steps() == palette.accent.steps()
+            && preset.neutral.steps() == palette.neutral.steps()
+    })
+}
+
+/// Every palette in turn, then the framework default, like the style.
 #[handler]
 fn cycle_palette(theme: &mut Theme) {
-    // Cycle: Indigo → Nord → default (no palette)
-    let is_nord = theme
-        .palette_ref()
-        .is_some_and(|p| p.accent.step(8) == "#5E81AC");
-    let is_indigo = theme
-        .palette_ref()
-        .is_some_and(|p| p.accent.step(8) == "#3730A3");
-    if is_indigo {
-        theme.set_palette(palettes::nord());
-    } else if is_nord {
-        theme.clear_palette();
-    } else {
-        theme.set_palette(palettes::nord());
+    let next = match current_palette(theme) {
+        None => Palette::ALL.first().copied(),
+        Some(current) => Palette::ALL
+            .iter()
+            .skip_while(|p| **p != current)
+            .nth(1)
+            .copied(),
+    };
+    match next {
+        Some(palette) => theme.set_palette(palette),
+        None => theme.clear_palette(),
+    }
+}
+
+#[cfg(test)]
+mod palette_tests {
+    use super::*;
+
+    #[test]
+    fn the_palette_preview_visits_every_palette_then_the_default() {
+        let mut theme = Theme::default();
+        let mut seen = vec![current_palette(&theme)];
+        for _ in 0..Palette::ALL.len() {
+            cycle_palette(&mut theme);
+            seen.push(current_palette(&theme));
+        }
+        let mut expected = vec![None];
+        expected.extend(Palette::ALL.iter().copied().map(Some));
+        assert_eq!(seen, expected);
+        cycle_palette(&mut theme);
+        assert_eq!(current_palette(&theme), None, "back to the default");
+    }
+
+    #[test]
+    fn the_sites_nord_palette_is_recognised() {
+        assert_eq!(current_palette(&app_theme().init()), Some(Palette::Nord));
     }
 }
 

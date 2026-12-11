@@ -117,72 +117,22 @@ fn root() -> ElementBuilder {
 // ============================================================================
 
 fn build_header() -> ElementBuilder {
-    // Left side: logo
-    let left = el(El::Span)
-        .attr(
-            "style",
-            "font-family:'Quicksand',sans-serif;font-weight:300;letter-spacing:0.02em",
-        )
-        .st([St::TextLg, St::TextDefault])
-        .text("rwire");
+    site_chrome::header(
+        site_chrome::Site::Website,
+        &site_links(),
+        None,
+        vec![],
+        render_theme_toggle(),
+    )
+}
 
-    // Right side: nav links + theme controls
-    let right = Stack::row()
-        .gap(Gap::Sm)
-        .align(StackAlign::Center)
-        .children([
-            el(El::Nav)
-                .st([St::DisplayFlex, St::ItemsCenter, St::GapSm])
-                .append([
-                    el(El::A)
-                        .attr("href", docs_url())
-                        .st([
-                            St::TextSm,
-                            St::TextMuted,
-                            St::NoDecoration,
-                            St::CursorPointer,
-                        ])
-                        .hover([St::TextDefault])
-                        .text("Docs"),
-                    el(El::A)
-                        .attr("href", design_system_url())
-                        .st([
-                            St::TextSm,
-                            St::TextMuted,
-                            St::NoDecoration,
-                            St::CursorPointer,
-                        ])
-                        .hover([St::TextDefault])
-                        .text("Components"),
-                    el(El::A)
-                        .attr("href", examples_url())
-                        .st([
-                            St::TextSm,
-                            St::TextMuted,
-                            St::NoDecoration,
-                            St::CursorPointer,
-                        ])
-                        .hover([St::TextDefault])
-                        .text("Examples"),
-                ]),
-            render_theme_toggle(),
-        ])
-        .build();
-
-    el(El::Header)
-        .st([
-            St::PositionSticky,
-            St::Top0,
-            St::Z50,
-            St::BgApp,
-            St::BorderBDefault,
-            St::DisplayFlex,
-            St::ItemsCenter,
-            St::JustifyBetween,
-            St::PxMd,
-        ])
-        .st([St::HHeader])
-        .append([left, right])
+fn site_links() -> site_chrome::SiteLinks<'static> {
+    site_chrome::SiteLinks {
+        website: "/",
+        docs: docs_url(),
+        design_system: design_system_url(),
+        examples: examples_url(),
+    }
 }
 
 #[renderer]
@@ -635,46 +585,7 @@ fn section_cta() -> ElementBuilder {
 // ============================================================================
 
 fn build_footer() -> ElementBuilder {
-    let docs_base = docs_url().trim_end_matches('/');
-
-    Footer::new()
-        .logo(
-            el(El::Span)
-                .attr(
-                    "style",
-                    "font-family:'Quicksand',sans-serif;font-weight:300;letter-spacing:0.02em",
-                )
-                .st([St::TextLg, St::TextDefault])
-                .text("rwire"),
-        )
-        .tagline("Server-side UI framework with a binary protocol.")
-        .column(
-            FooterColumn::new("Documentation")
-                .external_link(
-                    "Getting Started",
-                    &format!("{docs_base}/docs/01-getting-started/install"),
-                )
-                .external_link(
-                    "Core Concepts",
-                    &format!("{docs_base}/docs/02-core-concepts/state"),
-                )
-                .external_link(
-                    "Components",
-                    &format!("{docs_base}/docs/03-components/overview"),
-                ),
-        )
-        .column(
-            FooterColumn::new("Ecosystem")
-                .external_link("Docs", docs_url())
-                .external_link("Components", design_system_url())
-                .external_link("Examples", examples_url()),
-        )
-        .column(
-            FooterColumn::new("Community")
-                .external_link("GitHub", "https://github.com/arte-fact/rwire"),
-        )
-        .copyright("\u{00a9} 2026 rwire contributors. MIT or Apache-2.0.")
-        .build()
+    site_chrome::footer(&site_links())
 }
 
 // ============================================================================
