@@ -17,7 +17,7 @@
 //! ```
 
 use rwire::style_tokens::St;
-use rwire::{el, El, ElementBuilder};
+use rwire::{el, At, Av, El, ElementBuilder};
 use std::borrow::Cow;
 
 /// Code display mode.
@@ -123,8 +123,17 @@ impl Code {
                     .st(Self::compute_block_code_tokens())
                     .text(&self.content);
 
+                // A named region the keyboard can reach: the block scrolls
+                // horizontally (#63 item 8).
+                let name = match &self.language {
+                    Some(lang) => format!("Code ({lang})"),
+                    None => "Code".to_string(),
+                };
                 let mut pre = el(El::Pre)
                     .st(Self::compute_block_tokens())
+                    .at_str(At::Role, "region")
+                    .at(At::Tabindex, Av::Zero)
+                    .at_str(At::AriaLabel, &name)
                     .append([code_el]);
 
                 if let Some(ref extra) = self.extra_class {
@@ -149,6 +158,23 @@ impl Code {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// #63 item 8: a code block is a named region that the keyboard can reach
+    /// (it scrolls horizontally).
+    #[test]
+    fn a_code_block_is_a_labelled_focusable_region() {
+        let html = Code::block("fn main() {}")
+            .language("rust")
+            .build()
+            .to_static_html();
+        let pre = html
+            .find("<pre")
+            .map(|at| &html[at..at + html[at..].find('>').unwrap_or(0)])
+            .unwrap_or("");
+        assert!(pre.contains(" role=\"region\""), "{pre}");
+        assert!(pre.contains(" tabindex=\"0\""), "{pre}");
+        assert!(pre.contains(" aria-label=\"Code (rust)\""), "{pre}");
+    }
 
     #[test]
     fn test_code_inline() {

@@ -9,7 +9,7 @@ use std::collections::HashMap;
 
 use rwire::theme::{contrast_ratio, generate_theme_css, Theme, ThemeStyle, MIN_TEXT_CONTRAST};
 use rwire::tokens::palette::css_color_to_hex;
-use rwire::{ColorPalette, St};
+use rwire::{ColorPalette, ColorScale, St};
 use rwire_themes::{palettes, styles};
 
 /// (text token, background token).
@@ -25,9 +25,17 @@ const PAIRS: &[(St, St)] = &[
     (St::TextOnInfoSubtle, St::BgInfoSubtle),
     (St::TextOnDestructiveSubtle, St::BgDestructiveSubtle),
     (St::TextOnPrimarySubtle, St::BgPrimarySubtle),
+    // The text on the solid primary fill (buttons, the skip link) and on its hover.
+    (St::TextOnPrimary, St::BgPrimary),
+    (St::TextOnPrimary, St::BgPrimaryHover),
     // Ordinary text on the accent-subtle ground (a selected row).
     (St::TextDefault, St::BgAccentSubtle),
     (St::TextHigh, St::BgAccentSubtle),
+    // The muted text (secondary text, help, breadcrumbs) on the plain grounds.
+    (St::TextMuted, St::BgApp),
+    (St::TextMuted, St::BgSubtle),
+    (St::TextMuted, St::BgSurface),
+    (St::TextMuted, St::BgSurfaceRaised),
     // Ordinary text on the plain subtle ground.
     (St::TextDefault, St::BgSubtle),
     (St::TextHigh, St::BgSubtle),
@@ -97,6 +105,12 @@ fn palettes() -> Vec<(&'static str, Option<ColorPalette>)> {
     vec![
         ("default", None),
         ("nord", Some(palettes::nord())),
+        // The rwire website's theme: the default palette with a seeded accent
+        // (`apps/rwire-website/src/main.rs`, `site_theme`), not a built-in.
+        (
+            "website",
+            Some(ColorPalette::default().with_accent(ColorScale::from_color("#5e81ac"))),
+        ),
         ("catppuccin", Some(palettes::catppuccin())),
         ("dracula", Some(palettes::dracula())),
         ("solarized", Some(palettes::solarized())),
