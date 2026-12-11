@@ -9,7 +9,7 @@ use std::collections::HashMap;
 
 use rwire::theme::{contrast_ratio, generate_theme_css, Theme, ThemeStyle, MIN_TEXT_CONTRAST};
 use rwire::tokens::palette::css_color_to_hex;
-use rwire::{ColorPalette, St};
+use rwire::{ColorPalette, ColorScale, St};
 use rwire_themes::{palettes, styles};
 
 /// (text token, background token).
@@ -97,6 +97,12 @@ fn palettes() -> Vec<(&'static str, Option<ColorPalette>)> {
     vec![
         ("default", None),
         ("nord", Some(palettes::nord())),
+        // The rwire website's theme: the default palette with a seeded accent
+        // (`apps/rwire-website/src/main.rs`, `site_theme`), not a built-in.
+        (
+            "website",
+            Some(ColorPalette::default().with_accent(ColorScale::from_color("#5e81ac"))),
+        ),
         ("catppuccin", Some(palettes::catppuccin())),
         ("dracula", Some(palettes::dracula())),
         ("solarized", Some(palettes::solarized())),
