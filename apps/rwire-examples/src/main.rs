@@ -4,10 +4,10 @@
 
 use rwire::capsule_gen::{CapsuleConfig, FontFace};
 use rwire::style_tokens::St;
-use rwire::theme::{Theme, ThemeStyle};
+use rwire::theme::Theme;
 use rwire::{el, handler, renderer, theme, At, Av, El, ElementBuilder, Server, State};
 use rwire_components::*;
-use rwire_themes::{palettes, styles};
+use rwire_themes::palettes;
 
 // ============================================================================
 // Configuration
@@ -326,10 +326,6 @@ fn build_header() -> ElementBuilder {
                         .hover([St::TextDefault])
                         .text("Components"),
                 ]),
-            el(El::Div)
-                .st([St::DisplayNone])
-                .md([St::DisplayFlex])
-                .append([render_style_switcher()]),
             render_theme_toggle(),
         ])
         .build();
@@ -355,26 +351,6 @@ fn render_theme_toggle(theme: &Theme) -> ElementBuilder {
     ThemeToggle::new()
         .mode(theme.mode.into())
         .on_toggle(toggle_theme_spec())
-        .build()
-}
-
-#[renderer]
-fn render_style_switcher(theme: &Theme) -> ElementBuilder {
-    Stack::row()
-        .gap(Gap::Xs)
-        .align(StackAlign::Center)
-        .children([
-            Button::ghost(theme.style.label())
-                .size(ButtonSize::Sm)
-                .on_click(cycle_theme_style_spec()),
-            Button::ghost(if theme.palette_ref().is_some() {
-                "Nord"
-            } else {
-                "Default"
-            })
-            .size(ButtonSize::Sm)
-            .on_click(cycle_palette_spec()),
-        ])
         .build()
 }
 
@@ -609,23 +585,6 @@ fn set_filter_advanced(state: &mut GalleryState) {
 #[handler]
 fn toggle_theme(theme: &mut Theme) {
     theme.mode = theme.mode.toggle();
-}
-
-#[handler]
-fn cycle_theme_style(theme: &mut Theme) {
-    let mut all = vec![ThemeStyle::soft()];
-    all.extend(styles::ALL.iter().map(|f| f()));
-    let idx = all.iter().position(|s| *s == theme.style).unwrap_or(0);
-    theme.style = all[(idx + 1) % all.len()];
-}
-
-#[handler]
-fn cycle_palette(theme: &mut Theme) {
-    if theme.palette_ref().is_some() {
-        theme.clear_palette();
-    } else {
-        theme.set_palette(palettes::nord());
-    }
 }
 
 /// About 20 lines of an example's source, from its first state, handler or

@@ -14,8 +14,7 @@ use rwire::server::Server;
 use rwire::router::Router;
 
 Server::bind("0.0.0.0:9000")?
-    .root(root)
-    .on_route(handle_route_spec())
+    .root(root)                       // the shell; it holds an `outlet()`
     .routes(
         Router::new()
             .page("/", |_| build_home())
@@ -24,6 +23,10 @@ Server::bind("0.0.0.0:9000")?
     .run()
     .await
 ```
+
+This is the recommended routing model, `Router` + `outlet()`. The other model,
+`.on_route(handler)` with a root renderer that owns the whole page, replaces
+`.routes(...)`: never use both (see [Router](/docs/05-advanced/router)).
 
 ### Server::bind
 
@@ -50,7 +53,9 @@ fn root() -> ElementBuilder {
 
 ### .on_route(handler)
 
-Registers a handler that fires on every client-side navigation. The handler receives the new path via `ctx.text()`:
+The exception model, for an app whose root renderer owns the whole page and keeps the route as a
+field of its state; it takes the place of `.routes(...)`. Registers a handler that fires on every
+client-side navigation. The handler receives the new path via `ctx.text()`:
 
 ```rust
 #[handler]

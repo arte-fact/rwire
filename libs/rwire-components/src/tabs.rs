@@ -111,7 +111,7 @@ impl Tabs {
                 button_tokens.push(St::TextAccent);
                 button_tokens.push(St::BorderB2Accent);
             } else {
-                button_tokens.push(St::TextMedium);
+                button_tokens.push(St::TextMuted);
                 button_tokens.push(St::BorderB2Transparent);
             }
 
