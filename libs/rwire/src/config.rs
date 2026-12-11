@@ -22,7 +22,7 @@ pub enum ProxyDecision {
 ///
 /// The mechanism lives here; the *policy* (which paths map to which upstreams) is the host app's
 /// closure. It's how one origin can front several sibling servers behind a single auth gate — e.g.
-/// a preview supervisor mapping `/preview/<id>/…` to a pooled port (claw's P2 CD flow).
+/// a preview supervisor mapping `/preview/<id>/…` to a pooled port.
 type ProxyFn = dyn Fn(&str) -> Option<ProxyDecision> + Send + Sync;
 
 #[derive(Clone)]

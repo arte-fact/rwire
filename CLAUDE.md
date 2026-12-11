@@ -69,7 +69,6 @@ rwire/
 ├── bench/
 │   └── conn-memory/         # Server memory per live connection (the figure the website quotes)
 ├── apps/
-│   ├── llama-modnitor/      # LLM launcher + hardware monitor (real-world app; runtime data gitignored)
 │   ├── rwire-website/       # Marketing landing page
 │   ├── rwire-docs/          # Documentation site
 │   ├── rwire-design-system/ # Component showcase
@@ -434,9 +433,6 @@ cargo test --workspace
 
 # Format code (if rustfmt is configured)
 cargo fmt --all
-
-# After breaking framework changes: the out-of-tree consumer must still build
-[ -d ../claw-rwire ] && cargo check --manifest-path ../claw-rwire/Cargo.toml
 ```
 
 **Goal: Zero warnings.** All clippy warnings should be fixed, not suppressed.
@@ -480,13 +476,11 @@ Don't refactor:
 ### Deprecation Process
 
 - We are in an experimental phase; breaking changes are allowed.
-- Consumers: the in-workspace apps/examples (covered by `cargo test --workspace`,
-  including `apps/llama-modnitor`) and the out-of-tree **`../claw-rwire`** (personal
-  assistant app; other agents commit rwire changes from there). Do breaking changes,
-  then fix consumers using compiler errors as guidance — and run the claw-rwire
-  smoke-check from "Before Committing" so it doesn't rot silently. The per-change
-  check for out-of-tree consumers is in `docs/downstream.md`; the team keeps their
-  inventory internally.
+- Consumers: the in-workspace apps/examples (covered by `cargo test --workspace`)
+  and the out-of-tree projects. Do breaking changes,
+  then fix consumers using compiler errors as guidance. The per-change check for
+  out-of-tree projects is in `docs/downstream.md`; the team keeps their inventory
+  internally.
 - Versioning: 0.x semver discipline once published — breaking changes bump the
   minor and get a changelog entry, written as a fragment in `changelog.d/`
   (one file per PR, never `CHANGELOG.md` directly); the wire protocol is explicitly unstable

@@ -27,7 +27,7 @@
 //!
 //! Composer::new()
 //!     .id(format!("composer-{}", messages.len()))
-//!     .placeholder("Message claw…")
+//!     .placeholder("Message the assistant…")
 //!     .hint("⏎ send · ⇧⏎ newline")
 //!     .on_submit(send_message_spec())
 //!     .build()

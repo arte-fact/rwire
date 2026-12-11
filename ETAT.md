@@ -4,12 +4,14 @@ Status maintained by the rwire group coordinator; the project index lives in the
 
 ## Roadmap step
 
-Step 1 (empty the PR queue) is done. rwire is feature-frozen: it only takes changes the mcp-agents rwire front (MR !20) needs now and that block a page, through the roadmap lead — one queue, **up to four open PRs at a time**, each stating its merge order in its description (the owner, 2026-12-11).
+Step 1 (empty the PR queue) is done. rwire is feature-frozen: it only takes changes the mcp-agents rwire front (MR !20) needs now and that block a page, through the roadmap lead (the owner, 2026-12-11):
+
+- **up to four open PRs at a time**, each with a "Merge order" line in its description;
+- **batching**: related tickets go in one PR, one commit per ticket, one `Closes #N` line per ticket.
 
 ## Main
 
-Upstream (GitHub) main is **724d2ef**; CI green on that commit (`rust` and `runtime`
-check runs: success). Merged since 107d9cd:
+Upstream (GitHub) main is **76030bf**. Merged since 107d9cd:
 
 - #49 — this status at 107d9cd, the owner's standing directives.
 - #51 — `.env.production` / `.env.local` untracked, `.env.example` shipped.
@@ -47,8 +49,24 @@ check runs: success). Merged since 107d9cd:
 - #126 — page title, lang and meta description on the four sites (part of #83).
 - #127 — every design-system snippet compiles; `TextareaSize` exported (part of #82 and #90).
 - #129 — `multi_state_pattern` takes a free port, not 19201 (test only).
+- #131 — `TextareaSize` shown again in the docs.
+- #130 — this status at 724d2ef.
+- #128 — the `sites` deploy is automatic on main; a late pipeline never puts an older image
+  back; DNS before the router (#79).
+- #132 — one header and footer for the four sites; the design system takes the shared shell
+  (#98, part of #83 and #80).
+- #133 — the `rwire_auth` cookie gets `Secure` like the session cookie (#90); `idle_timeout`
+  drives the heartbeat (dead-peer detection, floor `MIN_IDLE_TIMEOUT` = 2 s, default 60 s);
+  `state_memory_limit` removed, breaking (#89).
+- #134 — components accessibility: accessible names (#88), FormField ARIA (#87), Tabs and
+  Pagination events and keys (#85), overlays with Escape, focus trap and focus return (#86),
+  through the new lazy `a11y` runtime extension.
+- #136 — below 640 px a current-site switch replaces the sites' header links (part of #83).
+- #137 — P7 batch: one code block, readable on-accent text and badges, ordered inks; #107 (text
+  hierarchy default > muted > faint) done (part of #83).
 
-The #82 content audit is closed: every copy fix is merged (#117–#124, #127).
+The #82 content audit is closed: every copy fix is merged (#117–#124, #127), and the code gaps it
+found are fixed (#85–#90, in #133 and #134).
 
 Merged before 107d9cd:
 
@@ -70,30 +88,32 @@ Up to four at a time. Each description carries a "Merge order" line.
 
 | PR | Ticket | Subject | Merge order |
 |---|---|---|---|
-| #128 | #79 | the `sites` deploy becomes automatic (tip-of-`main` guard); DNS before the router. **Held:** a site change can go undeployed when a non-site merge lands during its build; waiting for the infra team (always build and deploy on `main`, or a site-path diff guard; `git` in the `docker:cli` image) | independent |
 | this one | — | this status update | independent |
 
 ## Queue (branches ready, PR opened as a slot frees)
 
-Empty. Design: proposal P3 of #83 is being reworked at the owner's request (harmonise the
-four sites).
+Empty.
 
 ## Deploy
 
-rwire.dev is live. The four sites deploy from the newest main commit whose pipeline is green
-(#53, #56); `sites` is still a manual job until #128 (#79) lands.
+rwire.dev is live. Every merge to main that touches a site path deploys the four sites
+automatically (#53, #56, #128); `deploy/README.md` gives the ordering rules, the fail-opens and
+the recovery (`rollback` job).
 
 ## Waiting for the owner
 
+Undecided; nothing starts on them without the owner's go.
+
 - #57 — publish rwire 0.1 on crates.io and announce.
-- Code gaps found by the #82 content audit: #85 (Tabs and Pagination bind no events), #86
-  (overlays: no Escape, no focus trap), #87 (FormField ARIA), #88 (accessible names), #89
-  (`idle_timeout` / `state_memory_limit` never enforced), #90 (auth cookie `Secure`; its
-  `TextareaSize` part landed in #127).
 - API changes from the #76 audit, beyond the freeze: #93 (persistence by derive), #92 (handlers
-  read the connection's own state), #96 (one form system), #97 (typed app configuration), #98
-  (shared site chrome).
-- #107 — keep the text hierarchy (default > muted > faint) once all three are contrast-computed.
+  read the connection's own state), #96 (one form system), #97 (typed app configuration).
+- #58 — deduplicate the component catalog, the app header/footer and the form-control trio
+  (header/footer done in #132).
+- #59 — highlight HTML and Markdown code blocks.
+- #60 — a Code of Conduct.
+- #61 — vim mode: its docs-site page.
+- #62 — scroll: restore the position on back/forward; optional `SCROLL_TO` opcode.
+- #63 — accessibility checklist for the sites.
 
 
 ## Standing directives (the owner, 2026-12-11)
@@ -152,3 +172,7 @@ open/closed state and this file.
 ## claw-rwire (provisional)
 
 On tokio since claw-rwire #1; no open PR.
+Checked against main da113ae (claw-rwire 46f4c5a): it never sets `state_memory_limit`, so #133
+does not touch it. It does not build: `cargo check` stops on 270 errors, all from #36 (handler
+calls `x()` must become `x_spec()`; E0308 `HandlerSpec` found `()`, E0061 argument counts). The
+fix is the claw-rwire team's.

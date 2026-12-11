@@ -2279,7 +2279,7 @@ pub fn s268() -> ElementBuilder {
 // chat-transcript
 pub fn s269() -> ElementBuilder {
     ChatTranscript::new()
-        .writing(Some("claw is typing…".into()))
+        .writing(Some("assistant is typing…".into()))
         .build()
 }
 
@@ -2298,7 +2298,7 @@ pub fn s271() -> ElementBuilder {
 // typing-indicator
 pub fn s272() -> ElementBuilder {
     TypingIndicator::new()
-        .label("claw is typing…")
+        .label("assistant is typing…")
         .build()
 }
 

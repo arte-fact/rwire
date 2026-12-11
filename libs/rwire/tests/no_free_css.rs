@@ -18,18 +18,6 @@ use std::path::{Path, PathBuf};
 /// The bypasses still allowed: `(file, counter, count)`. Every entry names
 /// why it is there and what removes it.
 const BUDGET: &[(&str, &str, usize)] = &[
-    // llama-modnitor's own look: inline styles with constant values, to become
-    // tokens and components (#71).
-    ("apps/llama-modnitor/src/ui/cards.rs", "style", 3),
-    ("apps/llama-modnitor/src/ui/cards.rs", "style_new", 3),
-    ("apps/llama-modnitor/src/ui/dashboard.rs", "style", 6),
-    ("apps/llama-modnitor/src/ui/dashboard.rs", "style_new", 6),
-    ("apps/llama-modnitor/src/ui/form.rs", "style", 9),
-    ("apps/llama-modnitor/src/ui/form.rs", "style_new", 9),
-    ("apps/llama-modnitor/src/ui/mod.rs", "style", 7),
-    ("apps/llama-modnitor/src/ui/mod.rs", "style_new", 7),
-    // Not CSS: `GpuCard::class()` (the material class of a GPU card).
-    ("apps/llama-modnitor/src/ui/mod.rs", "class", 1),
     // The sticky sidebar of the docs and the design system. What stays inline is
     // its height, `calc(100vh - 56px)` — the documented `calc()`/`vh` exception
     // (#80) — and `width:260px`, which has no token. `position:sticky`,

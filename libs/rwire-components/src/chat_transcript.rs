@@ -82,7 +82,7 @@ impl ChatTranscript {
     }
 
     /// The writing-state row (someone/something is producing a turn): `Some(label)` shows a
-    /// `TypingIndicator` carrying that label ("claw is typing…"); `None` hides it. This makes the
+    /// `TypingIndicator` carrying that label ("assistant is typing…"); `None` hides it. This makes the
     /// idiomatic `.writing(sending.then(|| "…".into()))` show the row *only* while a turn is in
     /// flight — passing `None` no longer renders a stray unlabeled indicator.
     pub fn writing(mut self, label: Option<Cow<'static, str>>) -> Self {
@@ -168,8 +168,8 @@ mod tests {
         fn author(&self) -> ChatAuthor {
             match self {
                 Item::Msg { who: "you", .. } => ChatAuthor::user("you"),
-                Item::Msg { .. } => ChatAuthor::agent("claw"),
-                _ => ChatAuthor::agent("claw").muted(),
+                Item::Msg { .. } => ChatAuthor::agent("assistant"),
+                _ => ChatAuthor::agent("assistant").muted(),
             }
         }
         fn body(&self, _ctx: &ChatItemCtx<Self>) -> ElementBuilder {
@@ -243,7 +243,7 @@ mod tests {
             },
             Item::Msg {
                 id: 4,
-                who: "claw",
+                who: "assistant",
                 text: "done",
             },
         ]
@@ -269,7 +269,7 @@ mod tests {
         let with_history = ChatTranscript::new()
             .items_plain(items().iter())
             .on_load_older(handler(), 7, true)
-            .writing(Some("claw is typing…".into()))
+            .writing(Some("assistant is typing…".into()))
             .build();
         let rows = with_history.children();
         assert_eq!(rows.len(), 7, "sentinel + 5 items + typing row");
