@@ -7,7 +7,7 @@ use rwire::icons::{icon, Icon};
 use rwire::router::Link;
 use rwire::style_tokens::St;
 use rwire::theme::{Density, Fonts, Theme, ThemeMode, ThemeStyle};
-use rwire::{el, handler, renderer, theme, At, El, ElementBuilder, Ev, Server, State};
+use rwire::{el, handler, renderer, theme, At, Av, El, ElementBuilder, Ev, Server, State};
 use rwire_components::catalog::{self, Category, ComponentEntry};
 use rwire_components::*;
 use rwire_markdown::Markdown;
@@ -163,8 +163,8 @@ fn root(state: &DesignSystemState) -> ElementBuilder {
             .st([St::DisplayFlex, St::MinHScreen])
             .append([el(El::Main)
                 .attr("id", "main")
-                .attr("tabindex", "-1")
-                .st([St::Flex1, St::MinW0])
+                .at(At::Tabindex, Av::MinusOne)
+                .st([St::ScrollMtHeader, St::Flex1, St::MinW0])
                 .append([build_landing()])])
     } else {
         let entry = catalog::find(slug_str);
@@ -203,8 +203,8 @@ fn root(state: &DesignSystemState) -> ElementBuilder {
             desktop_sidebar,
             el(El::Main)
                 .attr("id", "main")
-                .attr("tabindex", "-1")
-                .st([St::Flex1, St::MinW0, St::PMd, St::PbXl])
+                .at(At::Tabindex, Av::MinusOne)
+                .st([St::ScrollMtHeader, St::Flex1, St::MinW0, St::PMd, St::PbXl])
                 .append([main_content]),
         ])
     };
@@ -1210,9 +1210,13 @@ mod landmark_tests {
             "a <main id=\"main\">"
         );
         assert!(html.contains("<nav"), "a <nav>");
+        let main_tag = html
+            .find("<main")
+            .map(|at| &html[at..at + html[at..].find('>').unwrap_or(0)])
+            .unwrap_or("");
         assert!(
-            html.contains(" tabindex=\"-1\""),
-            "<main> takes focus when the skip link is followed"
+            main_tag.contains(" tabindex=\"-1\""),
+            "<main> takes focus when the skip link is followed: {main_tag}"
         );
     }
 }

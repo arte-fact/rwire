@@ -1296,6 +1296,9 @@ define_token_enum! {
         PbSidebarHead = 0x405 => "padding-bottom:10px",
         /// Undoes `SrOnly`'s clip, for an element shown on focus (a skip link).
         ClipAuto = 0x406 => "clip:auto",
+        /// Keeps a scrolled-to target (a skip link's `<main>`) clear of the sticky
+        /// header: `scroll-margin-top` of the header height.
+        ScrollMtHeader = 0x407 => "scroll-margin-top:var(--Qh,3.5rem)",
     }
 }
 

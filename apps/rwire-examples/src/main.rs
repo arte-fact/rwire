@@ -5,7 +5,7 @@
 use rwire::capsule_gen::{CapsuleConfig, FontFace};
 use rwire::style_tokens::St;
 use rwire::theme::{Theme, ThemeStyle};
-use rwire::{el, handler, renderer, theme, El, ElementBuilder, Server, State};
+use rwire::{el, handler, renderer, theme, At, Av, El, ElementBuilder, Server, State};
 use rwire_components::*;
 use rwire_themes::{palettes, styles};
 
@@ -202,7 +202,8 @@ fn root() -> ElementBuilder {
             build_header(),
             el(El::Main)
                 .attr("id", "main")
-                .attr("tabindex", "-1")
+                .at(At::Tabindex, Av::MinusOne)
+                .st([St::ScrollMtHeader])
                 .append([build_hero(), render_gallery()]),
             build_footer(),
         ])
@@ -577,9 +578,13 @@ mod landmark_tests {
             "a <main id=\"main\">"
         );
         assert!(html.contains("<nav"), "a <nav>");
+        let main_tag = html
+            .find("<main")
+            .map(|at| &html[at..at + html[at..].find('>').unwrap_or(0)])
+            .unwrap_or("");
         assert!(
-            html.contains(" tabindex=\"-1\""),
-            "<main> takes focus when the skip link is followed"
+            main_tag.contains(" tabindex=\"-1\""),
+            "<main> takes focus when the skip link is followed: {main_tag}"
         );
     }
 }

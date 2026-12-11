@@ -8,7 +8,7 @@ use rwire::icons::{icon, Icon};
 use rwire::router::Link;
 use rwire::style_tokens::St;
 use rwire::theme::{Theme, ThemeStyle};
-use rwire::{el, handler, renderer, theme, El, ElementBuilder, Ev, Server, State};
+use rwire::{el, handler, renderer, theme, At, Av, El, ElementBuilder, Ev, Server, State};
 use rwire_components::*;
 use rwire_markdown::{parse_markdown, DocPage, DocSite, TableOfContents};
 use rwire_themes::{palettes, styles};
@@ -169,8 +169,8 @@ fn root(state: &DocsState) -> ElementBuilder {
         desktop_sidebar,
         el(El::Main)
             .attr("id", "main")
-            .attr("tabindex", "-1")
-            .st([St::Flex1, St::MinW0, St::PMd])
+            .at(At::Tabindex, Av::MinusOne)
+            .st([St::ScrollMtHeader, St::Flex1, St::MinW0, St::PMd])
             .append([main_content]),
     ]);
 
@@ -675,9 +675,13 @@ mod landmark_tests {
             "a <main id=\"main\">"
         );
         assert!(html.contains("<nav"), "a <nav>");
+        let main_tag = html
+            .find("<main")
+            .map(|at| &html[at..at + html[at..].find('>').unwrap_or(0)])
+            .unwrap_or("");
         assert!(
-            html.contains(" tabindex=\"-1\""),
-            "<main> takes focus when the skip link is followed"
+            main_tag.contains(" tabindex=\"-1\""),
+            "<main> takes focus when the skip link is followed: {main_tag}"
         );
     }
 }
