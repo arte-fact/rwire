@@ -7,6 +7,9 @@ here for #54 (main 3764ea3); open work was moved to tickets first.
 - `AUDIT_ROADMAP.md`: audit remediation, 15/16 items done; the open L6 deduplication is #58 (AUDIT_ROADMAP.md:24-32, :360).
 - `PWA_ROADMAP.md`: PWA support, 10/10 items done (PWA_ROADMAP.md:23-27; `libs/rwire/src/pwa.rs`).
 - `RELEASE_ROADMAP.md`: release engineering, 28/28 phases closed; publishing is #57, HTML/Markdown highlighting #59, the Code of Conduct #60 (RELEASE_ROADMAP.md:13, :22-26, :84-92).
+- `api-dx-audit.md`: API/DX/UX audit of #76 (PR #115), written against main 2308273; the
+  freeze-compatible items are merged (#105, #106, #110, #111, #112) and its last open one, #98,
+  shipped as `apps/site-chrome` (a77a1a3); the remaining API changes are #92, #93, #96, #97.
 - `async-action-design.md`: implemented (`libs/rwire/src/actions.rs`, `examples/async-action`).
 - `chat-component-design.md`: implemented as the `ChatItem` trait (`libs/rwire-components/src/chat_item.rs:164`; RELEASE_ROADMAP F7).
 - `comparative-study.md`: superseded by the public `apps/rwire-docs/docs/05-advanced/comparison.md` (its own note, :3-6).

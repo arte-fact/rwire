@@ -128,4 +128,4 @@ cargo metadata --format-version 1 | grep -o 'rwire?rev=[0-9a-f]*' | sort -u
 Written against the rwire tree at the merge commit on `main` this skill ships with — see
 `git log -1 --format=%H` for the exact SHA, and `ETAT.md` for the current status and process.
 rwire is feature-frozen: it takes only changes a downstream page needs now, through the roadmap
-lead, one open PR at a time, and `main` is merged by the owner only.
+lead, up to four open PRs at a time each stating its merge order, and `main` is merged by the owner only.
