@@ -694,6 +694,7 @@ fn build_playground(entry: &ComponentEntry, state: &DesignSystemState) -> Elemen
                 el(El::Div)
                     .attr("style", "width:96px")
                     .append([Input::number()
+                        .id(format!("prop-{}-num-{i}", entry.slug))
                         .value(cur.to_string())
                         .size(InputSize::Sm)
                         .on_input_debounced(h, 400)
@@ -732,6 +733,7 @@ fn build_playground(entry: &ComponentEntry, state: &DesignSystemState) -> Elemen
             _ => set_text_3_spec(),
         };
         let input = Input::text()
+            .id(format!("prop-{}-text-{i}", entry.slug))
             .value(texts[i].clone())
             .size(InputSize::Sm)
             .on_input_debounced(h, 300);
@@ -1173,5 +1175,28 @@ fn cycle_palette(theme: &mut Theme) {
         theme.clear_palette();
     } else {
         theme.set_palette(palettes::nord());
+    }
+}
+
+#[cfg(test)]
+mod input_id_tests {
+    use super::*;
+
+    /// Each playground control (a number prop that is not a slider, a text
+    /// prop) renders an input with a stable id, `prop-<slug>-…`. The live
+    /// demo of the component is the component's own markup and is not counted.
+    #[test]
+    fn every_playground_input_has_a_stable_id() {
+        let state = DesignSystemState::default();
+        for entry in catalog::catalog() {
+            let html = build_playground(entry, &state).to_static_html();
+            let controls = catalog::num_props(entry.slug)
+                .iter()
+                .filter(|np| !np.slider)
+                .count()
+                + catalog::text_props(entry.slug).len();
+            let with_id = html.matches(&format!(" id=\"prop-{}-", entry.slug)).count();
+            assert_eq!(with_id, controls, "{}", entry.slug);
+        }
     }
 }
