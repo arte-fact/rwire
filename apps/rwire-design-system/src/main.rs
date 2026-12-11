@@ -460,7 +460,7 @@ fn build_landing() -> ElementBuilder {
                         .gap(Gap::Sm)
                         .children([
                             el(El::H3)
-                                .st([St::FontSemibold, St::TextLg])
+                                .st([St::FontSemibold, St::TextLg, St::TextDefault])
                                 .text(category.label()),
                             el(El::P)
                                 .st([St::TextSm, St::TextMuted])
@@ -488,7 +488,7 @@ fn build_landing() -> ElementBuilder {
                 .children([
                     el(El::Div).st([St::PtXl, St::PbLg]).append([hero]),
                     Grid::new()
-                        .columns(GridColumns::Fixed3)
+                        .columns(GridColumns::Auto)
                         .gap(Gap::Md)
                         .children(cards)
                         .build(),

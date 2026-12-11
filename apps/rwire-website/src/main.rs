@@ -60,7 +60,7 @@ fn examples_url() -> &'static str {
 
 #[theme]
 fn site_theme() -> Theme {
-    Theme::default().accent("#5e81ac")
+    Theme::default().palette(palettes::nord())
 }
 
 #[tokio::main]
@@ -151,7 +151,7 @@ fn build_header() -> ElementBuilder {
             el(El::Div)
                 .st([St::DisplayNone])
                 .md([St::DisplayFlex])
-                .append([render_style_switcher()]),
+                .append(Vec::<ElementBuilder>::new()),
             render_theme_toggle(),
         ])
         .build();
