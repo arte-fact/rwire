@@ -8,7 +8,7 @@ Step 1 (empty the PR queue) is done. rwire is feature-frozen: it only takes chan
 
 ## Main
 
-Upstream (GitHub) main is **0cb41a9**; CI green on that commit (`rust` and `runtime`
+Upstream (GitHub) main is **107d9cd**; CI green on that commit (`rust` and `runtime`
 check runs: success). Merged by the owner since the last status:
 
 - #35 — docs: multi-state renderers and nested regions (guide, skill, pitfalls).
@@ -19,24 +19,33 @@ check runs: success). Merged by the owner since the last status:
 - #40 — client toggles first met after a connection's first render are bound.
 - #41 — the accent scale gets a dark variant, so accent text reads in dark mode.
 - #42 — accent text reads at AA in light mode.
+- #43 — this status refreshed at 0cb41a9, waiting branches triaged against the freeze (closes #44).
+- #45 — rwire-audio closes a link's input and bounds its task on every exit, page close
+  included (closes #32, under the freeze exception granted by the owner on 2026-12-10).
 
 ## Open PRs
 
-This ETAT refresh (`docs/etat-refresh`), as a draft. Queue, one open PR at a time:
+This status update (`docs/etat-directives`, closes #48) only. The queue is otherwise empty;
+one open PR at a time.
 
-1. This ETAT refresh.
-2. The #32 fix (`fix/audio-page-closed-closes-queue`), opened once this PR is merged or closed.
+## Standing directives (the owner, 2026-12-11)
 
-The doc-reader team has nothing queued.
+1. **Idle-time backlog**, when the queue is empty:
+   - docs cleanup: superseded docs move to an archive folder with a one-line reason; nothing
+     is deleted;
+   - guidelines conformance audit of the apps and sites;
+   - API/DX/UX audit against the original vision: a short doc, and each optimisation it
+     finds becomes a ticket for the owner.
+2. **Downstream projects** (#46): keep an inventory of the projects that use rwire, check
+   every change against them, and open update MRs or issues in each after a release.
+3. **Continuous deployment** of the rwire sites to raptors (#47).
 
-Issue #32 (rwire-audio: `page_closed` leaves the link queue open): exception to the
-freeze granted by the owner on 2026-12-10; the fix is ready and cross-reviewed on its branch.
+## Waiting branches (no PR; 1 to 5 unique commits each, 162 commits behind main)
 
-## Waiting branches (no PR; 1 to 5 unique commits each, 152 commits behind main)
-
-Triaged against 84e2256 (#41 and #42 since then touch only the theme): none of their
-content is on main; none is deleted. Verdicts are measured against the feature freeze
-(provisional, set by the coordinator). Merge results come from `git merge-tree` and
+Triaged against 84e2256. Merged since then: #41 and #42 (theme), #43 (ETAT) and #45
+(rwire-audio); none of them touches the waiting branches' files. None of their content is
+on main; none is deleted. Verdicts are measured against the feature freeze (provisional,
+set by the coordinator). Merge results come from `git merge-tree` and
 throwaway merges, not real rebases.
 
 Keep; rebase when the front needs it:
@@ -70,6 +79,8 @@ From §5 of the rwire trial notes (MR !20):
 
 Changelog fragments in `changelog.d/`; never push to `main`; merges by the owner only.
 Agents on office push their own branches and open draft PRs.
+PRs state their downstream impact. No state labels on GitHub: tickets are tracked by their
+open/closed state and this file.
 
 ## claw-rwire (provisional)
 
