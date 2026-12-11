@@ -148,7 +148,7 @@ The runtime integrates with the History API:
 
 - `Link::to()` clicks push an entry with `history.pushState`
 - Back/forward fire `popstate`, which sends a route message to the server
-- On load, if the URL isn't `/`, the runtime sends the current path as the initial route
+- On every (re)connect, the runtime sends the current path, `/` included, as the initial route
 
 So bookmarks, history, and the back button all work as expected.
 

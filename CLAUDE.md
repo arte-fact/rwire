@@ -339,8 +339,9 @@ CSS uses short variable names for minimal wire size. Semantic variables are defi
 | `--a` | bg-app | `oklch(0.985 0 0)` |
 | `--b` | bg-subtle | `oklch(0.97 0 0)` |
 | `--c` | bg-muted | `oklch(0.94 0 0)` |
-| `--k` | text-default | `oklch(0.25 0 0)` |
-| `--l` | text-muted | `oklch(0.55 0 0)` |
+| `--j` | text-muted | `oklch(0.55 0 0)` |
+| `--k` | text-default | `oklch(0.40 0 0)` |
+| `--l` | text-high | `oklch(0.25 0 0)` |
 | `--n1`..`--n12` | accent scale | resolved from palette |
 | `--r`/`--s` | surface bg/hover | |
 | `--v`/`--x`/`--w` | primary bg / hover / text on it | `--w` computed: ≥ 4.5:1 on both fills (`on_primary`) |

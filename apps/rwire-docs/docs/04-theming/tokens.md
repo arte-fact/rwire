@@ -22,7 +22,7 @@ el(El::Div).st([
 ])
 ```
 
-Each `St` variant maps to a single CSS declaration. The framework encodes tokens as `u16` integers on the wire, and the browser applies them as CSS classes via a generated lookup table.
+Each `St` variant maps to a single CSS declaration. The framework encodes tokens as `u16` integers on the wire, and the browser applies them as `.u{code}` classes whose rules stream over the wire (`STYLE_DEF`) the first time a connection uses them.
 
 ## Token Categories
 
@@ -91,7 +91,7 @@ St::RoundedMd         // border-radius: md
 St::RoundedLg         // border-radius: lg
 St::BorderDefault     // border: 1px solid (theme border color)
 St::BorderSubtle      // border: 1px solid (lighter border)
-St::TransitionColors  // transition: colors 150ms
+St::TransitionColors  // transition: color, background-color 0.2s
 St::CursorPointer     // cursor: pointer
 ```
 

@@ -93,6 +93,10 @@ let palette = palettes::nord();
 - **Green**: Aurora Green (#A3BE8C)
 - **Amber**: Aurora Yellow (#EBCB8B)
 
+## Built-in Palettes
+
+`rwire_themes::palettes` has `nord()`, `indigo()`, `catppuccin()`, `dracula()`, `solarized()`, `gruvbox()`, `tokyo_night()`, `rose_pine()`, `one_dark()` and `cloth()` (made for `styles::cloth()`). The `Palette` enum lists the first nine, with `Palette::ALL` for a switcher.
+
 ## Custom Palettes
 
 For full control, build a palette from explicit 12-step hex scales:
@@ -143,16 +147,19 @@ Optional seeds: `.error("#BF616A")`, `.success("#A3BE8C")`, `.warning("#EBCB8B")
 Colors are resolved to final values during capsule generation. The output CSS contains direct oklch values instead of `var()` indirection:
 
 ```css
-:root,[data-theme="light"]{
-  --a:oklch(0.985 0 0);    /* bg-app */
-  --b:oklch(0.97 0 0);     /* bg-subtle */
-  --k:oklch(0.25 0.02 250); /* text-default */
-  --n9:oklch(0.55 0.08 250); /* accent step 9 */
+:root{
+  color-scheme:light;
+  --a:oklch(0.985 0 0);      /* bg-app */
+  --b:oklch(0.97 0 0);       /* bg-subtle */
+  --k:oklch(0.40 0 0);       /* text-default */
+  --n9:oklch(0.55 0.18 250); /* accent step 9 */
 }
-[data-theme="dark"]{
-  --a:oklch(0.15 0 0);     /* bg-app (inverted) */
-  --k:oklch(0.97 0 0);     /* text-default (inverted) */
-}
+```
+
+A forced mode emits that one `:root{}` block. `ThemeMode::System` adds the other mode in a media query:
+
+```css
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--a:oklch(0.25 0 0);--k:oklch(0.97 0 0);…}}
 ```
 
 Short variable names (`--a` through `--L`, `--n1`..`--n12`) minimize CSS size. The Rust `St` enum variant names (`St::BgApp`, `St::TextDefault`) serve as human-readable documentation.

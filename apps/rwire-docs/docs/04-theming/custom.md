@@ -5,7 +5,7 @@ order: 5
 ---
 # Custom Themes
 
-rwire's theming system is configured through `Theme` and `CapsuleConfig`. You can customize the color palette, accent color, border radius, font, and style preset -- all on the `Theme` builder.
+rwire's theming system is configured through `Theme` and `CapsuleConfig`. You can customize the color palette, accent color, border radius, font stacks and style preset on the `Theme` builder; web fonts are loaded through `CapsuleConfig`.
 
 ```rust
 use rwire::capsule_gen::{CapsuleConfig, FontFace};
@@ -115,34 +115,34 @@ let config = CapsuleConfig::new()
         .weight(400));
 ```
 
-Google Fonts generate an `@import` tag in the capsule HTML. The base CSS sets `font-family: system-ui, ...` by default, so adding a custom font requires updating the body font via additional CSS.
-
-## Adding Custom CSS
-
-For styles beyond what tokens cover, pass extra CSS alongside the capsule config:
+Google Fonts generate an `@import` tag in the capsule HTML. The body reads its face from the `--Qft` variable (falling back to `system-ui`), so a loaded font is put to use with the theme's font stacks, no extra CSS needed:
 
 ```rust
-let extra_css = r#"
-    .custom-gradient {
-        background: linear-gradient(135deg, var(--n3), var(--n5));
-    }
-"#;
+Theme::new().fonts(
+    Fonts::new()
+        .ui("Inter, system-ui, sans-serif")   // --Qft, the interface face
+        .read("Georgia, serif")               // --Qfr, St::FontRead
+        .mono("'JetBrains Mono', monospace"), // --Qm, St::FontMono
+)
 ```
 
-Reference short semantic CSS variables (`--a` through `--L`, `--n1`..`--n12`) or primitive variables (`--S*` spacing, `--R*` radius, `--T*` text size, `--Z*` shadow) in custom CSS.
+## Beyond the tokens
+
+There is no API for extra CSS: style with `St` tokens and the theme. For a value only known at render time (a computed width, a position), set an inline `Style` on the element with `.style(..)`, and reference the theme's short variables (`--a` through `--L`, `--n1`..`--n12`) or the primitives (`--S*` spacing, `--R*` radius, `--T*` text size, `--Z*` shadow) rather than hard-coded colors.
 
 ## How It All Fits Together
 
 The capsule CSS is assembled in layers:
 
-1. **Base reset** -- Box-sizing, body margins, system font
-2. **Non-color primitives** -- Spacing, radius, typography, shadows (tree-shaken)
-3. **Color primitives** -- Only palette colors still referenced by tokens (tree-shaken)
-4. **Resolved semantics** -- Light and dark mappings with direct oklch values
-5. **Radius override** -- Adjusts component radius (if non-default)
-6. **Style preset** -- Remaps semantic variables for Soft/Brutalist/Minimal
-7. **Component CSS** -- Tree-shaken token classes
+1. **Base reset** -- Box-sizing, body margins, the body font (`--Qft`)
+2. **All CSS variables** -- Spacing, radius, typography, shadows and the color primitives, shipped whole (lazy rules reference them, and the set is small)
+3. **Theme `:root`** -- The semantic variables for the mode, with the style preset and radius applied
+4. **Keyframes** used by the animation utilities
+5. **Composite classes** (`.c{id}`)
+6. **Font faces** from `CapsuleConfig::font`
 
-All color values are resolved at build time from the palette. There is no runtime accent switching -- the server knows the full theme configuration and emits final CSS values. Only light/dark mode switching remains at runtime via the `data-theme` attribute.
+The utility, pseudo-class and breakpoint rules are not in the capsule: they stream over the wire (`STYLE_DEF`) the first time a connection uses them.
 
-The total theme CSS stays under 4KB.
+The theme is state: a handler can change any of its fields at runtime (mode, palette or accent, style, radius), and the built-in renderer re-emits the `:root{}` block. There are no `data-theme` selectors.
+
+The theme block is about 3.3KB for a forced light or dark mode and about 5.5KB with `ThemeMode::System` (both palettes); the whole global CSS of a default capsule is about 9KB.

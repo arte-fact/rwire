@@ -5,7 +5,7 @@ order: 5
 ---
 # Configuration
 
-rwire configuration happens at two levels: the server (bind address, routes, persistence) and the capsule (theme, fonts, tree-shaking). Both use builder APIs.
+rwire configuration happens at two levels: the server (bind address, routes, persistence) and the capsule (theme, fonts, title, favicon, SSR, PWA). Both use builder APIs.
 
 ## Server Configuration
 
@@ -168,7 +168,7 @@ Color configuration methods on `Theme`:
 
 Apply a named palette with `Theme::dark().palette(rwire_themes::palettes::nord())`. The
 `rwire-themes` crate ships nord, indigo, catppuccin, dracula, solarized, gruvbox, tokyo_night,
-rose_pine, and one_dark.
+rose_pine, one_dark, and cloth (made for `styles::cloth()`).
 
 ### .title(text)
 
@@ -251,8 +251,8 @@ install, so offline its paint shows the shared state of that time.
 Responses are gzipped for a client whose `Accept-Encoding` takes gzip, with
 `Vary: Accept-Encoding`:
 
-- the page: the fixed capsule is compressed once at startup (about 28 KB to
-  10 KB); with `ssr(true)` the per-request page is compressed as it is served
+- the page: the fixed capsule is compressed once at startup (about 30–33 KB to
+  11–12 KB); with `ssr(true)` the per-request page is compressed as it is served
   (well under a millisecond);
 - text files registered with `.asset(..)` (and the bundled extension
   modules), compressed once at startup when it saves at least a tenth.
@@ -263,7 +263,7 @@ and the short 404 are sent as they are. Only gzip is offered.
 ## Unknown paths
 
 A path the app has no page for gets a **short `404 Not Found`** (a line of
-text, not the 20–30 KB page): `/favicon.ico`, `/robots.txt`, probes.
+text, not the ~30 KB page): `/favicon.ico`, `/robots.txt`, probes.
 
 - With `.routes(router)`: a path no route matches gets the short 404, unless
   the router declares a not-found view (`Router::not_found`); then the page is
@@ -313,10 +313,6 @@ a private network):
 
 ## Session Management
 
-Each WebSocket connection gets a unique session ID. Sessions are used to:
-
-- Route events to the correct connection
-- Scope server-side state per client
-- Track symbol tables (string interning is per-session)
+Each browser gets a session ID, the `rwire_sid` cookie, shared by its tabs and stable across reconnects. Each WebSocket connection has its own state and its own symbol table (string interning is per connection); when a connection drops, its state is cached under the session ID for 24 hours, so a reconnecting tab resumes it.
 
 Session IDs are generated server-side and communicated via cookies. No session configuration is needed for typical applications.
