@@ -88,12 +88,19 @@ impl FormField {
     pub fn build(self) -> ElementBuilder {
         // ID for input-label association: keep an explicit id on the input (stable
         // across re-renders, so the runtime can restore focus/value), else generate.
-        // Without one, derive it from the label (stable across renders); only a
-        // field with neither gets a generated, per-render id.
+        // Without one, derive it from the input's name (unique within a form),
+        // else from the label: stable across renders. Only a field with none of
+        // them (or no ASCII letter or digit in them) gets a per-render id.
         let field_id = self
             .input
             .as_ref()
             .and_then(|i| i.element_id().map(str::to_string))
+            .or_else(|| {
+                self.input
+                    .as_ref()
+                    .and_then(|i| i.attr_value(At::Name))
+                    .and_then(label_id)
+            })
             .or_else(|| self.label.as_deref().and_then(label_id))
             .unwrap_or_else(|| rwire::builder::generate_element_id("field_"));
         let help_id = format!("{field_id}-help");
@@ -164,8 +171,9 @@ impl FormField {
     }
 }
 
-/// `field-<label slug>`: lowercase ASCII letters and digits, runs of anything
-/// else become one `-`. `None` when nothing is left.
+/// `field-<slug>` of a name or label: lowercase ASCII letters and digits, runs
+/// of anything else become one `-`. `None` when nothing is left (a label with
+/// no ASCII letter or digit).
 fn label_id(label: &str) -> Option<String> {
     let mut slug = String::new();
     for c in label.chars() {

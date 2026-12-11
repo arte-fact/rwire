@@ -1450,6 +1450,23 @@ impl ElementBuilder {
         }) || self.attrs.iter().any(|(k, _)| k == key.name())
     }
 
+    /// The value of the string attribute `key`, if set (typed via `at_str`, or
+    /// raw under the same name).
+    pub fn attr_value(&self, key: At) -> Option<&str> {
+        self.typed_attrs
+            .iter()
+            .find_map(|ta| match ta {
+                TypedAttr::KeySym(k, v) if *k == key => Some(v.as_str()),
+                _ => None,
+            })
+            .or_else(|| {
+                self.attrs
+                    .iter()
+                    .find(|(k, _)| k == key.name())
+                    .map(|(_, v)| v.as_str())
+            })
+    }
+
     /// The element's `id` attribute, if one was set (raw or via `At::Id`).
     pub fn element_id(&self) -> Option<&str> {
         self.typed_attrs

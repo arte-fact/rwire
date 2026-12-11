@@ -46,7 +46,7 @@ FormField::new()
 
 ## Accessibility
 
-- Associates the label with the input via its id: the input's own `.id(..)`, else `field-<label>` (stable across renders, so the runtime can restore a focused value; give fields with the same label their own ids)
+- Associates the label with the input via its id: the input's own `.id(..)`, else `field-<name>` from the input's `.name(..)` (unique within a form), else `field-<label>`. All are stable across renders, so the runtime can restore a focused value. Two fields with the same label and no name (billing and shipping "City") would share an id: give them an explicit `.id(..)` or a name. The slug keeps ASCII letters and digits only; a label with none ("日本語") falls back to a generated id that changes on every render, so give such a field an `.id(..)` or a name
 - The input is `aria-describedby` its help and error texts (`<id>-help`, `<id>-error`)
 - `.error(..)` sets `aria-invalid="true"` on the input
 - `.required(true)` adds an asterisk to the label and `required` to the input

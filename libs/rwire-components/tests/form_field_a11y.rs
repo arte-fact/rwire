@@ -94,3 +94,40 @@ fn without_an_input_id_the_id_comes_from_the_label() {
     );
     assert_eq!(html, render(), "the same field renders the same ids");
 }
+
+#[test]
+fn same_label_fields_with_names_get_distinct_ids() {
+    let city = |name: &'static str| {
+        FormField::new()
+            .label("City")
+            .input(Input::text().name(name).build())
+            .help("h")
+            .build()
+            .to_static_html()
+    };
+    let billing = city("billing_city");
+    let shipping = city("shipping[city]");
+    let billing_input = tag_with(&billing, "<input");
+    let shipping_input = tag_with(&shipping, "<input");
+    assert!(
+        billing_input.contains(" id=\"field-billing-city\""),
+        "{billing_input}"
+    );
+    assert!(
+        shipping_input.contains(" id=\"field-shipping-city\""),
+        "{shipping_input}"
+    );
+    assert!(tag_with(&billing, "<label").contains(" for=\"field-billing-city\""));
+    assert!(billing_input.contains(" aria-describedby=\"field-billing-city-help\""));
+}
+
+#[test]
+fn a_label_with_no_ascii_letter_falls_back_to_a_generated_id() {
+    let html = FormField::new()
+        .label("日本語")
+        .input(Input::text().build())
+        .build()
+        .to_static_html();
+    let input = tag_with(&html, "<input");
+    assert!(input.contains(" id=\"field_"), "{input}");
+}
