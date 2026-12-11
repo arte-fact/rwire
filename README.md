@@ -48,7 +48,7 @@ what one process gives you and how to deploy behind a proxy.
 ## Quick Start
 
 ```rust
-use rwire::{el, handler, renderer, El, Ev, Server, State};
+use rwire::{el, handler, renderer, El, ElementBuilder, Ev, Server, State};
 
 #[derive(State, Default)]
 #[storage(memory)]
@@ -127,7 +127,7 @@ const E={},V={},P={},Y={},AT={},AV={},SE={};
 //   E[0]="div", E[1]="span", E[2]="button"; V[1]="click"
 ```
 
-So a minimal app's capsule is ~32KB (~22KB runtime + ~10KB global CSS; ~12KB gzipped as served), and it stays small as the app grows — a connection only ever receives the names and CSS its pages actually render. See `apps/rwire-docs/docs/05-advanced/tree-shaking.md`.
+So a minimal app's capsule is ~31KB (~22KB runtime + ~9KB global CSS; ~11KB gzipped as served), and it stays small as the app grows — a connection only ever receives the names and CSS its pages actually render. See `apps/rwire-docs/docs/05-advanced/tree-shaking.md`.
 
 ### Reactive State
 
@@ -193,9 +193,9 @@ Styles are applied with the `St` token enum (700+ utility tokens) rather than CS
 
 ```rust
 el(El::Div)
-    .st([St::BgApp, St::Px4, St::Py2])
+    .st([St::BgApp, St::PxMd, St::PySm])
     .hover([St::BgSubtle])   // pseudo-class styles
-    .sm([St::Px6]);          // responsive breakpoint
+    .sm([St::PxLg]);         // responsive breakpoint
 ```
 
 ### Theme as State
@@ -231,20 +231,29 @@ rwire/
 │   ├── rwire-macros/        # Proc macros: #[handler], #[renderer], #[derive(State)], #[theme]
 │   ├── rwire-components/    # UI component library (65 components + 5 guides)
 │   ├── rwire-editor/        # FileEditor kit: file explorer + code editor + vim mode
-│   ├── rwire-themes/        # Predefined palettes + style presets
-│   └── rwire-markdown/      # Markdown rendering for docs
+│   ├── rwire-markdown/      # Markdown rendering for docs
+│   ├── rwire-map/           # Pannable, zoomable SVG map (runtime extension + builder helpers)
+│   ├── rwire-push/          # Web Push: VAPID, subscriptions, aes128gcm
+│   ├── rwire-audio/         # Microphone capture + playback over a dedicated audio socket
+│   └── rwire-themes/        # Predefined palettes + style presets
 ├── apps/
 │   ├── rwire-website/       # Marketing landing page
 │   ├── rwire-docs/          # Documentation site
 │   ├── rwire-design-system/ # Component catalog / showcase
-│   └── rwire-examples/      # Examples gallery
+│   ├── rwire-examples/      # Examples gallery
+│   └── site-chrome/         # The header and footer the four sites share
 ├── examples/
+│   ├── async-action/        # Deferred handlers, action-aware buttons and forms
+│   ├── audio/               # Microphone capture and playback (rwire-audio)
 │   ├── chat/                # Multi-tab chatroom on shared state (ChatItem + broadcast)
-│   ├── editor/              # File explorer + view/edit: dirty marks, gated save, resizable split, vim mode
 │   ├── counter/             # Simple counter
-│   ├── todolist/            # Todo list with filtering
+│   ├── editor/              # File explorer + view/edit: dirty marks, gated save, vim mode
+│   ├── fine-grained/        # Fine-grained reactivity demo
+│   ├── nested/              # A synced region nested in another one
+│   ├── push/                # Web Push: subscribe button, test send (rwire-push)
+│   ├── router/              # Persistent shell + outlet: Link navigation, deep links
 │   ├── todo-combined/       # Todo list with ItemRef + JSON file persistence
-│   └── fine-grained/        # Fine-grained reactivity demo
+│   └── todolist/            # Todo list with filtering
 ```
 
 ## Real-world consumers

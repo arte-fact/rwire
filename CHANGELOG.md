@@ -151,7 +151,7 @@ plain task, and handlers can `tokio::spawn` directly. The `serve_*` helpers of
 
 First public release. Highlights of what the framework ships with:
 
-- **Core**: server-owned state over a binary WebSocket protocol; ~16KB
+- **Core**: server-owned state over a binary WebSocket protocol; ~21KB
   TypeScript-built browser runtime (`runtime/`, embedded as a vendored
   artifact); lazy per-connection delivery of element/event/attr names
   (`MAP_DEF`), utility CSS (`STYLE_DEF`), and lazy runtime extensions
@@ -167,13 +167,13 @@ First public release. Highlights of what the framework ships with:
   `Composer`, and form-submit are action-aware by default (`.reflect(false)`
   opts out); `ActionErrors` / `ActionToasts` are opt-in page-level error
   surfaces. Identity is keyless `(session, handler_id, param)`. See
-  `docs/async-action-design.md` and the `async-action` example.
+  `docs/archive/async-action-design.md` and the `async-action` example.
 - **State tiers**: per-connection memory, SQLite-persisted (schema generated
   from the derive), and shared-with-broadcast across connections.
 - **Streaming**: one-shot visibility sentinels (`on_visible`) and the
   `StreamedContent` component — progressive content with structural
   one-request-in-flight backpressure.
-- **Components**: 90+ including the Chat family (`ChatItem` trait,
+- **Components**: 65 including the Chat family (`ChatItem` trait,
   `ChatTranscript` with seamless history, `Composer`, `TypingIndicator`),
   a `FileEditor` kit (sandboxed file explorer + code editor with line
   numbers, dirty marks, autosave, guarded saves), and `StreamedContent`.
