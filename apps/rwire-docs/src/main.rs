@@ -581,7 +581,7 @@ fn build_footer() -> ElementBuilder {
                 .external_link("GitHub", "https://github.com")
                 .external_link("Discord", "https://discord.gg"),
         )
-        .copyright("\u{00a9} 2026 rwire contributors. MIT License.")
+        .copyright("\u{00a9} 2026 rwire contributors. MIT or Apache-2.0.")
         .build()
 }
 

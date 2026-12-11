@@ -1062,7 +1062,7 @@ fn build_footer() -> ElementBuilder {
             FooterColumn::new("Community")
                 .external_link("GitHub", "https://github.com/arte-fact/rwire"),
         )
-        .copyright("\u{00a9} 2026 rwire contributors. MIT License.")
+        .copyright("\u{00a9} 2026 rwire contributors. MIT or Apache-2.0.")
         .build()
 }
 
