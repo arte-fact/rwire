@@ -20,7 +20,9 @@ minutes after each push:
    - `docker compose up -d --wait` switches to the new image, and rolls back to
      `previous` if the health checks fail;
    - images older than the deployed one are removed, except `previous`; images
-     that newer pipelines built and did not deploy yet are kept.
+     that newer pipelines built and did not deploy yet are kept. Untagged
+     (dangling) images of this deployment, such as an earlier `previous`, are
+     pruned (`label=rwire.sites=1`).
 
 A push that changes no site path (`.site_paths` in `.gitlab-ci.yml`) runs no job.
 If GitLab cannot compare a push with the previous one (after a history rewrite on

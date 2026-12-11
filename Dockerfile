@@ -18,6 +18,8 @@ RUN --mount=type=cache,target=/usr/local/cargo/registry \
           target/release/rwire-design-system target/release/rwire-examples /out/
 
 FROM debian:bookworm-slim
+# Lets deploy.sh prune this image's dangling predecessors, and nothing else.
+LABEL rwire.sites=1
 # curl: the container health check calls /ready.
 RUN apt-get update \
     && apt-get install -y --no-install-recommends ca-certificates curl \

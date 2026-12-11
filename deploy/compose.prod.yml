@@ -5,8 +5,9 @@
 # Everything host-specific (host names, proxy network, certificate resolver)
 # comes from the env file, and ENV_FILE from the job's environment: no host name
 # lives in this repository. The container health check is /health (liveness);
-# /ready, which answers 503 at capacity, is the deploy gate in deploy.sh. Each site has its own container, so all four listen
-# on 9000; Traefik's `websecure` entrypoint already redirects HTTP to HTTPS.
+# /ready, which answers 503 at capacity, is the deploy gate in deploy.sh. Each
+# site has its own container, so all four listen on 9000; Traefik's `websecure`
+# entrypoint already redirects HTTP to HTTPS.
 
 x-site: &site
   image: rwire-sites:${IMAGE_TAG:?set IMAGE_TAG}
