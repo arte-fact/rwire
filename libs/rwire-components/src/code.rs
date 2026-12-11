@@ -150,6 +150,23 @@ impl Code {
 mod tests {
     use super::*;
 
+    /// #63 item 8: a code block is a named region that the keyboard can reach
+    /// (it scrolls horizontally).
+    #[test]
+    fn a_code_block_is_a_labelled_focusable_region() {
+        let html = Code::block("fn main() {}")
+            .language("rust")
+            .build()
+            .to_static_html();
+        let pre = html
+            .find("<pre")
+            .map(|at| &html[at..at + html[at..].find('>').unwrap_or(0)])
+            .unwrap_or("");
+        assert!(pre.contains(" role=\"region\""), "{pre}");
+        assert!(pre.contains(" tabindex=\"0\""), "{pre}");
+        assert!(pre.contains(" aria-label=\"Code (rust)\""), "{pre}");
+    }
+
     #[test]
     fn test_code_inline() {
         let code = Code::inline("let x = 42");
