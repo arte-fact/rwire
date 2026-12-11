@@ -1124,11 +1124,22 @@ fn image_rich(p: &DemoParams) -> ElementBuilder {
 }
 
 /// Full catalog entry for one component.
+/// What a catalogue entry documents.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum EntryKind {
+    /// One component.
+    Component,
+    /// A guide page: a pattern shown with live components (a shell, navigation, tones…).
+    Guide,
+}
+
 pub struct ComponentEntry {
     pub name: &'static str,
     pub slug: &'static str,
     pub description: &'static str,
     pub category: Category,
+    /// A component, or a guide page (a pattern shown with live components).
+    pub kind: EntryKind,
     pub order: u32,
     pub variants: &'static [VariantAxis],
     pub bool_props: &'static [BoolProp],
@@ -1144,14 +1155,10 @@ pub fn catalog() -> &'static [ComponentEntry] {
     ENTRIES
 }
 
-/// The entries that are guides (a pattern shown with live components: a shell,
-/// navigation, tones, surfaces, density) rather than one component.
-const GUIDES: &[&str] = &["shell", "navigation", "tones", "surfaces", "density"];
-
 impl ComponentEntry {
     /// Whether this entry is a guide page rather than a component.
     pub fn is_guide(&self) -> bool {
-        GUIDES.contains(&self.slug)
+        self.kind == EntryKind::Guide
     }
 }
 
@@ -4389,6 +4396,7 @@ const ENTRIES: &[ComponentEntry] = &[
         slug: "chat-scroll",
         description: "Bottom-pinned autoscroll for chat logs and live feeds — pure CSS, no JS.",
         category: Category::Layout,
+        kind: EntryKind::Component,
         order: 103,
         variants: &[],
         bool_props: &[],
@@ -4399,6 +4407,7 @@ const ENTRIES: &[ComponentEntry] = &[
         slug: "stack",
         description: "Flexbox layout with configurable direction and spacing.",
         category: Category::Layout,
+        kind: EntryKind::Component,
         order: 100,
         variants: STACK_VARIANTS,
         bool_props: &[BoolProp {
@@ -4413,6 +4422,7 @@ const ENTRIES: &[ComponentEntry] = &[
         slug: "grid",
         description: "CSS Grid layout with configurable columns.",
         category: Category::Layout,
+        kind: EntryKind::Component,
         order: 101,
         variants: GRID_VARIANTS,
         bool_props: &[],
@@ -4423,6 +4433,7 @@ const ENTRIES: &[ComponentEntry] = &[
         slug: "container",
         description: "Constrained-width content wrapper.",
         category: Category::Layout,
+        kind: EntryKind::Component,
         order: 102,
         variants: CONTAINER_VARIANTS,
         bool_props: &[
@@ -4444,6 +4455,7 @@ const ENTRIES: &[ComponentEntry] = &[
         slug: "card",
         description: "Surface container with padding, border, and shadow.",
         category: Category::Layout,
+        kind: EntryKind::Component,
         order: 103,
         variants: CARD_VARIANTS,
         bool_props: &[BoolProp {
@@ -4458,6 +4470,7 @@ const ENTRIES: &[ComponentEntry] = &[
         slug: "app-shell",
         description: "Application shell with header, sidebar, and main content areas.",
         category: Category::Layout,
+        kind: EntryKind::Component,
         order: 104,
         variants: &[],
         bool_props: &[],
@@ -4468,6 +4481,7 @@ const ENTRIES: &[ComponentEntry] = &[
         slug: "shell",
         description: "AppShell with a sidebar, a main column and a panel: resize handles (double-click resets), a drawer below 1100 px, one column below 760 px.",
         category: Category::Layout,
+        kind: EntryKind::Guide,
         order: 105,
         variants: &[],
         bool_props: &[
@@ -4494,6 +4508,7 @@ const ENTRIES: &[ComponentEntry] = &[
         slug: "navigation",
         description: "NavList, NavGroup, NavRow: machines and sessions, dense, with status dots, runtime badges and the current row.",
         category: Category::Navigation,
+        kind: EntryKind::Guide,
         order: 405,
         variants: &[],
         bool_props: &[BoolProp {
@@ -4508,6 +4523,7 @@ const ENTRIES: &[ComponentEntry] = &[
         slug: "spacer",
         description: "Creates space between elements.",
         category: Category::Layout,
+        kind: EntryKind::Component,
         order: 105,
         variants: SPACING_SIZE_VARIANTS,
         bool_props: &[BoolProp {
@@ -4522,6 +4538,7 @@ const ENTRIES: &[ComponentEntry] = &[
         slug: "divider",
         description: "Horizontal or vertical separator line.",
         category: Category::Layout,
+        kind: EntryKind::Component,
         order: 106,
         variants: &[VariantAxis {
             name: "margin",
@@ -4568,6 +4585,7 @@ const ENTRIES: &[ComponentEntry] = &[
         slug: "button",
         description: "Trigger actions with primary, secondary, ghost, and destructive variants.",
         category: Category::Forms,
+        kind: EntryKind::Component,
         order: 200,
         variants: BUTTON_VARIANTS,
         bool_props: &[
@@ -4599,6 +4617,7 @@ const ENTRIES: &[ComponentEntry] = &[
         slug: "input",
         description: "Text inputs with various types and sizes.",
         category: Category::Forms,
+        kind: EntryKind::Component,
         order: 201,
         variants: INPUT_VARIANTS,
         bool_props: INPUT_BOOL,
@@ -4609,6 +4628,7 @@ const ENTRIES: &[ComponentEntry] = &[
         slug: "textarea",
         description: "Multi-line text input with customizable rows.",
         category: Category::Forms,
+        kind: EntryKind::Component,
         order: 202,
         variants: TEXTAREA_VARIANTS,
         bool_props: BOOL_FORM_FULL,
@@ -4619,6 +4639,7 @@ const ENTRIES: &[ComponentEntry] = &[
         slug: "select",
         description: "Dropdown select with options.",
         category: Category::Forms,
+        kind: EntryKind::Component,
         order: 203,
         variants: &[],
         bool_props: &[
@@ -4645,6 +4666,7 @@ const ENTRIES: &[ComponentEntry] = &[
         slug: "checkbox",
         description: "Boolean checkbox with optional label.",
         category: Category::Forms,
+        kind: EntryKind::Component,
         order: 204,
         variants: &[],
         bool_props: &[
@@ -4676,6 +4698,7 @@ const ENTRIES: &[ComponentEntry] = &[
         slug: "radio",
         description: "Radio buttons for mutually exclusive options.",
         category: Category::Forms,
+        kind: EntryKind::Component,
         order: 205,
         variants: &[],
         bool_props: BOOL_CHECK_FORM,
@@ -4686,6 +4709,7 @@ const ENTRIES: &[ComponentEntry] = &[
         slug: "switch",
         description: "Toggle switch for boolean states.",
         category: Category::Forms,
+        kind: EntryKind::Component,
         order: 206,
         variants: &[],
         bool_props: BOOL_CHECK_FORM,
@@ -4696,6 +4720,7 @@ const ENTRIES: &[ComponentEntry] = &[
         slug: "slider",
         description: "Range slider for numeric values.",
         category: Category::Forms,
+        kind: EntryKind::Component,
         order: 207,
         variants: &[],
         bool_props: BOOL_DISABLED,
@@ -4706,6 +4731,7 @@ const ENTRIES: &[ComponentEntry] = &[
         slug: "label",
         description: "Form labels with optional required indicator.",
         category: Category::Forms,
+        kind: EntryKind::Component,
         order: 208,
         variants: &[],
         bool_props: &[BoolProp {
@@ -4720,6 +4746,7 @@ const ENTRIES: &[ComponentEntry] = &[
         slug: "tones",
         description: "Theme tones: neutral, accent, info, success, warning, danger and six categorical colors, each a ground with its ink.",
         category: Category::DataDisplay,
+        kind: EntryKind::Guide,
         order: 310,
         variants: &[],
         bool_props: &[BoolProp {
@@ -4734,6 +4761,7 @@ const ENTRIES: &[ComponentEntry] = &[
         slug: "surfaces",
         description: "The sunken canvas (St::BgCanvas) under a card, the reading, interface and mono faces, and the three inks.",
         category: Category::Layout,
+        kind: EntryKind::Guide,
         order: 110,
         variants: &[],
         bool_props: &[],
@@ -4744,6 +4772,7 @@ const ENTRIES: &[ComponentEntry] = &[
         slug: "density",
         description: "Controls sized by the theme's density (switch it in the header): 32 px icon buttons when compact, 44 px under a finger.",
         category: Category::Forms,
+        kind: EntryKind::Guide,
         order: 212,
         variants: &[],
         bool_props: &[],
@@ -4754,6 +4783,7 @@ const ENTRIES: &[ComponentEntry] = &[
         slug: "composer",
         description: "Chat message bar: auto-growing field, Enter submits, Shift+Enter newline.",
         category: Category::Forms,
+        kind: EntryKind::Component,
         order: 211,
         variants: &[],
         bool_props: &[
@@ -4775,6 +4805,7 @@ const ENTRIES: &[ComponentEntry] = &[
         slug: "form-field",
         description: "Composition wrapper with label, input, help text, and validation.",
         category: Category::Forms,
+        kind: EntryKind::Component,
         order: 209,
         variants: &[],
         bool_props: &[
@@ -4797,6 +4828,7 @@ const ENTRIES: &[ComponentEntry] = &[
         slug: "text",
         description: "Typography component with semantic variants and colors.",
         category: Category::DataDisplay,
+        kind: EntryKind::Component,
         order: 300,
         variants: TEXT_VARIANTS,
         bool_props: &[],
@@ -4807,6 +4839,7 @@ const ENTRIES: &[ComponentEntry] = &[
         slug: "badge",
         description: "Status indicators and labels.",
         category: Category::DataDisplay,
+        kind: EntryKind::Component,
         order: 301,
         variants: BADGE_VARIANTS,
         bool_props: &[BoolProp {
@@ -4821,6 +4854,7 @@ const ENTRIES: &[ComponentEntry] = &[
         slug: "status-dot",
         description: "Presence/status dot with optional pulse and inline label.",
         category: Category::DataDisplay,
+        kind: EntryKind::Component,
         order: 302,
         variants: STATUS_DOT_VARIANTS,
         bool_props: &[
@@ -4847,6 +4881,7 @@ const ENTRIES: &[ComponentEntry] = &[
         slug: "tag",
         description: "Categorization labels with optional remove action.",
         category: Category::DataDisplay,
+        kind: EntryKind::Component,
         order: 302,
         variants: TAG_VARIANTS,
         bool_props: &[BoolProp {
@@ -4861,6 +4896,7 @@ const ENTRIES: &[ComponentEntry] = &[
         slug: "code",
         description: "Inline and block code display.",
         category: Category::DataDisplay,
+        kind: EntryKind::Component,
         order: 303,
         variants: CODE_VARIANTS,
         bool_props: &[],
@@ -4871,6 +4907,7 @@ const ENTRIES: &[ComponentEntry] = &[
         slug: "kbd",
         description: "Keyboard shortcut indicators.",
         category: Category::DataDisplay,
+        kind: EntryKind::Component,
         order: 304,
         variants: &[],
         bool_props: &[],
@@ -4881,6 +4918,7 @@ const ENTRIES: &[ComponentEntry] = &[
         slug: "table",
         description: "Data tables with headers and rows.",
         category: Category::DataDisplay,
+        kind: EntryKind::Component,
         order: 305,
         variants: &[],
         bool_props: &[BoolProp {
@@ -4895,6 +4933,7 @@ const ENTRIES: &[ComponentEntry] = &[
         slug: "stat",
         description: "Key metric display with trend indicator.",
         category: Category::DataDisplay,
+        kind: EntryKind::Component,
         order: 306,
         variants: STAT_VARIANTS,
         bool_props: &[],
@@ -4905,6 +4944,7 @@ const ENTRIES: &[ComponentEntry] = &[
         slug: "avatar",
         description: "User avatars with image or fallback text.",
         category: Category::DataDisplay,
+        kind: EntryKind::Component,
         order: 307,
         variants: AVATAR_SIZE,
         bool_props: &[],
@@ -4915,6 +4955,7 @@ const ENTRIES: &[ComponentEntry] = &[
         slug: "avatar-group",
         description: "Group of avatars with overflow count.",
         category: Category::DataDisplay,
+        kind: EntryKind::Component,
         order: 308,
         variants: &[],
         bool_props: &[],
@@ -4925,6 +4966,7 @@ const ENTRIES: &[ComponentEntry] = &[
         slug: "image",
         description: "Responsive images with fit and aspect controls.",
         category: Category::DataDisplay,
+        kind: EntryKind::Component,
         order: 309,
         variants: IMAGE_VARIANTS,
         bool_props: &[
@@ -4946,6 +4988,7 @@ const ENTRIES: &[ComponentEntry] = &[
         slug: "list",
         description: "Ordered and unordered lists.",
         category: Category::DataDisplay,
+        kind: EntryKind::Component,
         order: 310,
         variants: &[],
         bool_props: &[BoolProp {
@@ -4960,6 +5003,7 @@ const ENTRIES: &[ComponentEntry] = &[
         slug: "blockquote",
         description: "Quoted text with optional citation.",
         category: Category::DataDisplay,
+        kind: EntryKind::Component,
         order: 311,
         variants: &[],
         bool_props: &[],
@@ -4970,6 +5014,7 @@ const ENTRIES: &[ComponentEntry] = &[
         slug: "timeline",
         description: "Vertical timeline of events.",
         category: Category::DataDisplay,
+        kind: EntryKind::Component,
         order: 312,
         variants: &[],
         bool_props: &[],
@@ -4981,6 +5026,7 @@ const ENTRIES: &[ComponentEntry] = &[
         slug: "alert",
         description: "Alert messages with different intent levels.",
         category: Category::Feedback,
+        kind: EntryKind::Component,
         order: 400,
         variants: ALERT_VARIANTS,
         bool_props: &[],
@@ -4991,6 +5037,7 @@ const ENTRIES: &[ComponentEntry] = &[
         slug: "toast",
         description: "Temporary notification messages.",
         category: Category::Feedback,
+        kind: EntryKind::Component,
         order: 401,
         variants: TOAST_VARIANTS,
         bool_props: &[],
@@ -5001,6 +5048,7 @@ const ENTRIES: &[ComponentEntry] = &[
         slug: "spinner",
         description: "Loading indicators with size variants.",
         category: Category::Feedback,
+        kind: EntryKind::Component,
         order: 402,
         variants: SPINNER_SIZE,
         bool_props: &[],
@@ -5011,6 +5059,7 @@ const ENTRIES: &[ComponentEntry] = &[
         slug: "progress",
         description: "Progress bars showing task completion.",
         category: Category::Feedback,
+        kind: EntryKind::Component,
         order: 403,
         variants: PROGRESS_SIZE,
         bool_props: &[],
@@ -5021,6 +5070,7 @@ const ENTRIES: &[ComponentEntry] = &[
         slug: "skeleton",
         description: "Loading placeholder that shows content shape.",
         category: Category::Feedback,
+        kind: EntryKind::Component,
         order: 404,
         variants: SKELETON_VARIANTS,
         bool_props: &[],
@@ -5031,6 +5081,7 @@ const ENTRIES: &[ComponentEntry] = &[
         slug: "empty-state",
         description: "Placeholder for empty content areas.",
         category: Category::Feedback,
+        kind: EntryKind::Component,
         order: 405,
         variants: &[],
         bool_props: &[],
@@ -5041,6 +5092,7 @@ const ENTRIES: &[ComponentEntry] = &[
         slug: "tooltip",
         description: "Contextual information on hover.",
         category: Category::Feedback,
+        kind: EntryKind::Component,
         order: 406,
         variants: TOOLTIP_VARIANTS,
         bool_props: &[],
@@ -5052,6 +5104,7 @@ const ENTRIES: &[ComponentEntry] = &[
         slug: "link",
         description: "Navigation links with internal and external variants.",
         category: Category::Navigation,
+        kind: EntryKind::Component,
         order: 500,
         variants: &[],
         bool_props: &[BoolProp {
@@ -5066,6 +5119,7 @@ const ENTRIES: &[ComponentEntry] = &[
         slug: "nav-menu",
         description: "Navigation menu with active state.",
         category: Category::Navigation,
+        kind: EntryKind::Component,
         order: 501,
         variants: &[],
         bool_props: &[],
@@ -5076,6 +5130,7 @@ const ENTRIES: &[ComponentEntry] = &[
         slug: "breadcrumb",
         description: "Navigation breadcrumb trails.",
         category: Category::Navigation,
+        kind: EntryKind::Component,
         order: 502,
         variants: &[],
         bool_props: &[],
@@ -5086,6 +5141,7 @@ const ENTRIES: &[ComponentEntry] = &[
         slug: "tabs",
         description: "Tab navigation for content sections.",
         category: Category::Navigation,
+        kind: EntryKind::Component,
         order: 503,
         variants: &[],
         bool_props: &[],
@@ -5097,6 +5153,7 @@ const ENTRIES: &[ComponentEntry] = &[
         description:
             "Progressive content delivery: chunks stream in as a sentinel nears the viewport.",
         category: Category::DataDisplay,
+        kind: EntryKind::Component,
         order: 313,
         variants: &[],
         bool_props: &[BoolProp {
@@ -5112,6 +5169,7 @@ const ENTRIES: &[ComponentEntry] = &[
         description:
             "Generic collapsible tree: native details/summary branches, selectable leaves.",
         category: Category::Navigation,
+        kind: EntryKind::Component,
         order: 505,
         variants: &[],
         bool_props: &[BoolProp {
@@ -5127,6 +5185,7 @@ const ENTRIES: &[ComponentEntry] = &[
         description:
             "TreeView specialized for filesystem snapshots: icons, selection, sandboxed source.",
         category: Category::Navigation,
+        kind: EntryKind::Component,
         order: 506,
         variants: &[],
         bool_props: &[BoolProp {
@@ -5141,6 +5200,7 @@ const ENTRIES: &[ComponentEntry] = &[
         slug: "split-pane",
         description: "Two panes with a pointer-drag divider (client-side resize primitive).",
         category: Category::Layout,
+        kind: EntryKind::Component,
         order: 120,
         variants: &[],
         bool_props: &[],
@@ -5151,6 +5211,7 @@ const ENTRIES: &[ComponentEntry] = &[
         slug: "code-editor",
         description: "Textarea editor with line-number gutter, dirty marks, and a gated save bar.",
         category: Category::Forms,
+        kind: EntryKind::Component,
         order: 230,
         variants: &[],
         bool_props: &[BoolProp {
@@ -5165,6 +5226,7 @@ const ENTRIES: &[ComponentEntry] = &[
         slug: "document-view",
         description: "View/edit shell: title + actions header over a scrolling document body.",
         category: Category::DataDisplay,
+        kind: EntryKind::Component,
         order: 317,
         variants: &[],
         bool_props: &[BoolProp {
@@ -5180,6 +5242,7 @@ const ENTRIES: &[ComponentEntry] = &[
         description:
             "One authored transcript entry: rail, header, body, native details disclosure.",
         category: Category::DataDisplay,
+        kind: EntryKind::Component,
         order: 314,
         variants: &[],
         bool_props: &[BoolProp {
@@ -5195,6 +5258,7 @@ const ENTRIES: &[ComponentEntry] = &[
         description:
             "A run of tool calls collapsed into one block, each call's input and output behind a disclosure.",
         category: Category::DataDisplay,
+        kind: EntryKind::Component,
         order: 3145,
         variants: &[],
         bool_props: &[BoolProp {
@@ -5209,6 +5273,7 @@ const ENTRIES: &[ComponentEntry] = &[
         slug: "chat-transcript",
         description: "Windowed chat entries with seamless history and a writing-state row.",
         category: Category::DataDisplay,
+        kind: EntryKind::Component,
         order: 315,
         variants: &[],
         bool_props: &[BoolProp {
@@ -5224,6 +5289,7 @@ const ENTRIES: &[ComponentEntry] = &[
         description:
             "The full chat surface: pinned scroller over a composer that reserves its height.",
         category: Category::DataDisplay,
+        kind: EntryKind::Component,
         order: 316,
         variants: &[],
         bool_props: &[BoolProp {
@@ -5238,6 +5304,7 @@ const ENTRIES: &[ComponentEntry] = &[
         slug: "typing-indicator",
         description: "Pulsing writing cue with an optional label.",
         category: Category::Feedback,
+        kind: EntryKind::Component,
         order: 415,
         variants: &[],
         bool_props: &[BoolProp {
@@ -5252,6 +5319,7 @@ const ENTRIES: &[ComponentEntry] = &[
         slug: "chip",
         description: "Selectable chip for filters, view toggles, and inline pickers.",
         category: Category::Navigation,
+        kind: EntryKind::Component,
         order: 504,
         variants: &[],
         bool_props: &[BoolProp {
@@ -5266,6 +5334,7 @@ const ENTRIES: &[ComponentEntry] = &[
         slug: "pagination",
         description: "Page navigation for lists and tables.",
         category: Category::Navigation,
+        kind: EntryKind::Component,
         order: 504,
         variants: &[],
         bool_props: &[],
@@ -5276,6 +5345,7 @@ const ENTRIES: &[ComponentEntry] = &[
         slug: "footer",
         description: "Page footer with logo, links, and copyright.",
         category: Category::Navigation,
+        kind: EntryKind::Component,
         order: 505,
         variants: &[],
         bool_props: &[],
@@ -5287,6 +5357,7 @@ const ENTRIES: &[ComponentEntry] = &[
         slug: "modal",
         description: "Dialog overlay for confirmations and forms.",
         category: Category::Overlay,
+        kind: EntryKind::Component,
         order: 600,
         variants: MODAL_VARIANTS,
         bool_props: MODAL_BOOLS,
@@ -5297,6 +5368,7 @@ const ENTRIES: &[ComponentEntry] = &[
         slug: "drawer",
         description: "Slide-out panel from left or right edge.",
         category: Category::Overlay,
+        kind: EntryKind::Component,
         order: 601,
         variants: DRAWER_VARIANTS,
         bool_props: BOOL_OPEN,
@@ -5307,6 +5379,7 @@ const ENTRIES: &[ComponentEntry] = &[
         slug: "dropdown",
         description: "Dropdown menu with actions.",
         category: Category::Overlay,
+        kind: EntryKind::Component,
         order: 602,
         variants: &[],
         bool_props: BOOL_OPEN,
@@ -5317,6 +5390,7 @@ const ENTRIES: &[ComponentEntry] = &[
         slug: "accordion",
         description: "Collapsible content sections.",
         category: Category::Overlay,
+        kind: EntryKind::Component,
         order: 603,
         variants: &[],
         bool_props: &[],
@@ -5327,6 +5401,7 @@ const ENTRIES: &[ComponentEntry] = &[
         slug: "copy-button",
         description: "One-click text copy to clipboard.",
         category: Category::Overlay,
+        kind: EntryKind::Component,
         order: 604,
         variants: &[],
         bool_props: &[],
@@ -5337,6 +5412,7 @@ const ENTRIES: &[ComponentEntry] = &[
         slug: "theme-toggle",
         description: "Toggle between light and dark modes.",
         category: Category::Overlay,
+        kind: EntryKind::Component,
         order: 605,
         variants: THEME_TOGGLE_VARIANTS,
         bool_props: THEME_TOGGLE_BOOLS,
@@ -5347,6 +5423,7 @@ const ENTRIES: &[ComponentEntry] = &[
         slug: "stepper",
         description: "Multi-step progress indicator.",
         category: Category::Overlay,
+        kind: EntryKind::Component,
         order: 606,
         variants: &[],
         bool_props: &[],
@@ -5360,17 +5437,14 @@ const ENTRIES: &[ComponentEntry] = &[
 
 #[cfg(test)]
 mod codegen_tests {
+    use super::*;
 
     #[test]
-    fn every_guide_is_a_catalogue_entry_and_the_rest_are_components() {
-        for slug in GUIDES {
-            assert!(find(slug).is_some(), "guide {slug} is not in the catalogue");
-        }
+    fn the_catalogue_holds_65_components_and_5_guides() {
         let guides = catalog().iter().filter(|e| e.is_guide()).count();
-        assert_eq!(guides, GUIDES.len());
+        assert_eq!(guides, 5);
         assert_eq!(catalog().len() - guides, 65);
     }
-    use super::*;
 
     /// Parentheses + string literals are balanced (catches truncated/garbled snippets).
     fn balanced(s: &str) -> bool {
