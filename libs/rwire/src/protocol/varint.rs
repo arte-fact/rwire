@@ -3,7 +3,7 @@
 //! Allows support for >255 elements per message using a compact encoding:
 //! - 0x00-0x7F: Single byte (0-127)
 //! - 0x80-0xBF: Two bytes (128-16,511)
-//! - 0xC0-0xFF: Three bytes (16,512-4,210,687, [`VARINT_MAX`])
+//! - 0xC0-0xFF: Three bytes (16,512-4,210,815, [`VARINT_MAX`])
 //!
 //! This provides backward compatibility for simple UIs while supporting
 //! complex UIs with thousands of elements.
@@ -28,7 +28,7 @@ pub fn write_varint<B: BufMut>(buf: &mut B, value: u32) -> usize {
         2
     } else {
         // Three bytes: 0xC0-0xFF prefix + 16 bits
-        // Value range: 16,512 to 4,210,687
+        // Value range: 16,512 to 4,210,815
         let adjusted = value - 0x4080;
         buf.put_u8(0xC0 | ((adjusted >> 16) as u8 & 0x3F));
         buf.put_u8((adjusted >> 8) as u8);
@@ -71,7 +71,7 @@ pub fn read_varint(data: &[u8]) -> Option<(u32, usize)> {
 }
 
 /// Maximum value that can be encoded in a varint.
-pub const VARINT_MAX: u32 = 0x4080 + 0x3FFFFF; // 4,210,687
+pub const VARINT_MAX: u32 = 0x4080 + 0x3FFFFF; // 4,210,815
 
 /// Check if a value can be encoded as a single byte.
 pub fn is_single_byte(value: u32) -> bool {
@@ -171,5 +171,13 @@ mod tests {
         assert_eq!(encode(0x80).len(), 2); // 128 - min two bytes
         assert_eq!(encode(0x407F).len(), 2); // 16,511 - max two bytes
         assert_eq!(encode(0x4080).len(), 3); // 16,512 - min three bytes
+    }
+
+    #[test]
+    fn the_three_byte_maximum_round_trips() {
+        // The figure the module doc and `VARINT_MAX`'s comment state.
+        assert_eq!(VARINT_MAX, 4_210_815);
+        assert_eq!(encode(VARINT_MAX).len(), 3);
+        assert_eq!(roundtrip(VARINT_MAX), VARINT_MAX);
     }
 }

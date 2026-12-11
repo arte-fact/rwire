@@ -18,7 +18,7 @@ pub struct FlagRow;
 /// alongside the node index.
 ///
 /// Bounds: row indices stay below 4096 (the stride), and the packed value must
-/// fit rwire's 3-byte varint, at most `VARINT_MAX` = 4,210,687
+/// fit rwire's 3-byte varint, at most `VARINT_MAX` = 4,210,815
 /// (`libs/rwire/src/protocol/varint.rs`): node indices below 1028.
 pub const FLAG_STRIDE: usize = 4096;
 
