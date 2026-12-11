@@ -1450,9 +1450,10 @@ fn muted_text(css: &mut String, is_dark: bool) {
 const DARK_ACCENT_GROUNDS: [f64; 5] = [0.06, 0.1, 0.15, 0.22, 0.3];
 
 /// The accent text steps, `--n11` (`St::TextAccent`: rwire-markdown's links and
-/// code keywords, a primary tag) and `--n12` (the active entry of a sidebar or a
-/// table of contents), readable at [`MIN_TEXT_CONTRAST`] on the plain grounds as
-/// the style left them. Called after the style.
+/// code keywords, a primary tag) and `--n12` (the active entry of a sidebar, a
+/// tree or a table of contents), readable at [`MIN_TEXT_CONTRAST`] on the plain
+/// grounds as the style left them, `--n12` also on the selected-row ground `--n0`.
+/// Called after the style.
 ///
 /// Light mode: the palette's steps 11 and 12, kept as written where they read,
 /// else the nearest darker color that does. Dark mode: the palette's darkest
@@ -1469,10 +1470,14 @@ fn accent_text(css: &mut String, rp: &ResolvedPalette, is_dark: bool) {
             .collect()
     };
     if !is_dark {
-        let plain = grounds(css, &["a", "b", "r", "t"]);
-        for (name, step) in [("n11", &rp.accent[10]), ("n12", &rp.accent[11])] {
+        let n11_grounds = grounds(css, &["a", "b", "r", "t"]);
+        let n12_grounds = grounds(css, &["a", "b", "r", "t", "n0"]);
+        for (name, step, on) in [
+            ("n11", &rp.accent[10], &n11_grounds),
+            ("n12", &rp.accent[11], &n12_grounds),
+        ] {
             let given = hex(step);
-            let readable = nearest_readable(&given, "#000000", &plain);
+            let readable = nearest_readable(&given, "#000000", on);
             css_var(css, name, if readable == given { step } else { &readable });
         }
         return;
@@ -1485,7 +1490,7 @@ fn accent_text(css: &mut String, rp: &ResolvedPalette, is_dark: bool) {
     let n12 = nearest_readable(
         &hex(&rp.accent[3]),
         "#ffffff",
-        &grounds(css, &["a", "b", "r", "t"]),
+        &grounds(css, &["a", "b", "r", "t", "n0"]),
     );
     css_var(css, "n11", &n11);
     css_var(css, "n12", &n12);
