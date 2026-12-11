@@ -23,7 +23,10 @@ pub const fn unpack_flag(packed: usize) -> (usize, usize) {
     (packed / FLAG_STRIDE, packed % FLAG_STRIDE)
 }
 
-/// Decode `(node_index, row_index)` from a composite handler param.
+/// Decode `(node_index, row_index)` from a composite handler param. This one
+/// reads the raw index (`item_index`), not `item_ref`: a flag row's param packs
+/// two positions into one number (`flag_ref`), so it is not a position in a
+/// single list.
 pub fn flag_loc(ctx: &EventContext) -> Option<(usize, usize)> {
     Some(unpack_flag(ctx.item_index()?))
 }
@@ -31,8 +34,8 @@ pub fn flag_loc(ctx: &EventContext) -> Option<(usize, usize)> {
 /// Append a blank flag row to a node.
 #[handler]
 pub fn add_flag(app: &mut App, ctx: &EventContext) {
-    if let Some(idx) = ctx.item_index()
-        && let Some(node) = app.nodes.get_mut(idx)
+    if let Some(node_ref) = ctx.item_ref::<LlmNode>()
+        && let Some(node) = node_ref.get_mut(&mut app.nodes)
     {
         node.flags.push(FlagEntry::default());
     }
