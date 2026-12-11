@@ -31,7 +31,7 @@ Tooltip::new("Right").position(TooltipPosition::Right).child(trigger).build()
 
 ## Accessibility
 
-- CSS-only implementation (no JavaScript needed)
+- Shown and hidden by CSS; on hover the runtime re-positions the popup (`position: fixed`) so a scrolling or overflow-hidden container does not clip it
 - Appears on both hover and focus for keyboard users
-- Uses `data-tip` attribute for content
+- The tip is a child `<span>` marked `data-tip` (its text is in the DOM); the placement is in `data-tt`. It is not linked with `aria-describedby`
 - Default position is Top

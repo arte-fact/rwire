@@ -18,8 +18,7 @@ use rwire_components::Checkbox;
 Checkbox::new()
     .label("Subscribe to newsletter")
     .checked(true)
-    .on_change(toggle_subscribe_spec())
-    .build()
+    .on_change(toggle_subscribe_spec())  // builds: returns the ElementBuilder
 
 // Without label
 Checkbox::new()
@@ -40,4 +39,4 @@ Checkbox::new().label("Agree").invalid(true).build()
 
 - Renders a native `<input type="checkbox">` element
 - Label is automatically associated via `for`/`id` attributes
-- Disabled and invalid states set appropriate ARIA attributes
+- Disabled sets the native `disabled` attribute; invalid sets `aria-invalid="true"`

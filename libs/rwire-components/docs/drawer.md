@@ -37,6 +37,7 @@ fn render_drawer(state: &AppState) -> ElementBuilder {
 ```rust
 Drawer::new().position(DrawerPosition::Left).build()  // slide from left (default)
 Drawer::new().position(DrawerPosition::Right).build()  // slide from right
+Drawer::new().position(DrawerPosition::Bottom).build() // bottom sheet: full width, up to 85% of the viewport height
 ```
 
 ## Parts
@@ -47,11 +48,14 @@ Drawer::new()
     .open(true)                   // visibility (server-controlled)
     .on_close(close_handler_spec())    // close button and backdrop click
     .content(panel_content)       // main content
+    .footer(panel_actions)        // optional footer
     .build()
 ```
 
 ## Accessibility
 
 - Renders with backdrop overlay
-- Close button in header triggers `on_close`
-- Drawer visibility is server-controlled via the `open` flag
+- The close button (`aria-label="Close drawer"`) renders only when `on_close` is set, and triggers it
+- Drawer visibility is server-controlled via the `open` flag; a closed drawer stays in the DOM, moved off-screen
+- The panel carries `role="dialog"` and `aria-modal="true"`, even when closed
+- There is no Escape handling and no focus trap yet ([#86](https://github.com/arte-fact/rwire/issues/86))

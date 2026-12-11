@@ -17,8 +17,7 @@ use rwire_components::Switch;
 Switch::new()
     .label("Enable notifications")
     .checked(true)
-    .on_change(toggle_notifications_spec())
-    .build()
+    .on_change(toggle_notifications_spec())  // builds: comes last, returns the ElementBuilder
 
 // Without label
 Switch::new()

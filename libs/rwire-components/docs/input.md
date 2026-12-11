@@ -15,11 +15,13 @@ use rwire_components::{Input, InputType, InputSize};
 
 ```rust
 Input::text()
+    .id("username")
     .placeholder("Enter your name")
     .name("username")
     .build()
 
 Input::password()
+    .id("password")
     .placeholder("Password")
     .required(true)
     .build()
@@ -39,9 +41,11 @@ Input::search().build()   // search input
 
 ```rust
 Input::text().size(InputSize::Sm).build() // 28px height
-Input::text().size(InputSize::Md).build() // 36px height (default)
+Input::text().size(InputSize::Md).build() // 36px height (default; follows the theme's density)
 Input::text().size(InputSize::Lg).build() // 44px height
 ```
+
+`Input::search()` is the exception: its `Sm` has no fixed height (about 36px).
 
 ## States
 
@@ -55,5 +59,6 @@ Input::text().invalid(true).build()
 ## Accessibility
 
 - Renders a native `<input>` element with correct `type` attribute
+- Give text and number inputs a stable `.id(..)`: after a re-render the runtime restores the focused element's value by its id, so a server update does not clobber what the user is typing
 - Pair with `Label` or `FormField` for accessible labelling
 - Invalid state adds `aria-invalid="true"`

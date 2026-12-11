@@ -39,14 +39,14 @@ Tabs::new()
 ```rust
 // Build tabs from a list
 let mut tabs = Tabs::new();
-for (i, section) in sections.iter().enumerate() {
-    tabs = tabs.tab(Tab::new(&section.title, render_section(section).build()));
+for section in &sections {
+    tabs = tabs.tab(Tab::new(section.title.clone(), render_section(section).build()));
 }
 tabs.active(current_tab).build()
 ```
 
 ## Accessibility
 
-- Tab headers are rendered as clickable elements
-- Active tab content is visible; inactive panels are hidden
+- Tab headers are `<button role="tab">` elements, but nothing is bound on them yet: clicking a tab or pressing an arrow key does nothing ([#85](https://github.com/arte-fact/rwire/issues/85)). Switch tabs with controls of your own (links, buttons) that set the active index
+- All panels render; inactive ones are hidden
 - Use server state to track the active tab index

@@ -19,8 +19,7 @@ Radio::new()
     .name("plan")
     .value("free")
     .label("Free Plan")
-    .on_change(select_plan_spec())
-    .build()
+    .on_change(select_plan_spec())  // builds: returns the ElementBuilder
 
 Radio::new()
     .name("plan")
@@ -28,7 +27,6 @@ Radio::new()
     .label("Pro Plan")
     .checked(true)
     .on_change(select_plan_spec())
-    .build()
 ```
 
 ## States
@@ -42,4 +40,4 @@ Radio::new().name("opt").value("b").label("Option B").disabled(true).build()
 
 - Renders a native `<input type="radio">` element
 - `name` attribute is required for grouping radio buttons
-- Label is automatically associated via `for`/`id` attributes
+- Label is automatically associated via `for`/`id` attributes; the generated id changes on every render, so give each radio a stable `.id(..)`

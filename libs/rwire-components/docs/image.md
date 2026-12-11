@@ -17,7 +17,7 @@ use rwire_components::{Image, ImageFit};
 Image::new("/photos/hero.jpg")
     .alt("Hero banner")
     .fit(ImageFit::Cover)
-    .full_width(true)
+    .full_width()
     .build()
 ```
 
@@ -35,9 +35,16 @@ Image::new("/img.jpg").fit(ImageFit::None).build()     // no resizing
 ```rust
 Image::new("/photo.jpg")
     .alt("Description")   // alt text
-    .rounded(true)         // border-radius
-    .full_width(true)      // 100% width
+    .rounded()             // border-radius
+    .full_width()          // 100% width
     .build()
+```
+
+## Aspect Ratio
+
+```rust
+Image::new("/img.jpg").aspect_square().build()  // 1:1
+Image::new("/img.jpg").aspect_video().build()   // 16:9
 ```
 
 ## Accessibility

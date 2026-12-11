@@ -37,6 +37,6 @@ Avatar::new().fallback("AB").size(AvatarSize::Lg).build() // 48px
 
 ## Accessibility
 
-- Image avatars use the `alt` attribute for screen readers
+- An image avatar is a `<div>` with a background image, not an `<img>`: `.alt(..)` becomes its `aria-label` (it has no `role="img"`, so some screen readers skip it)
 - Fallback text is displayed when no image is provided
 - Renders as a circular element

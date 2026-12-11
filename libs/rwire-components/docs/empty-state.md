@@ -17,7 +17,7 @@ use rwire_components::EmptyState;
 EmptyState::new()
     .title("No results found")
     .description("Try adjusting your search terms.")
-    .action(Button::primary("Clear filters").on_click(clear_spec()).build())
+    .action(Button::primary("Clear filters").on_click(clear_spec()))
     .build()
 ```
 
@@ -28,7 +28,7 @@ EmptyState::new()
     .icon(icon_element)
     .title("No projects yet")
     .description("Create your first project to get started.")
-    .action(Button::primary("New Project").on_click(create_spec()).build())
+    .action(Button::primary("New Project").on_click(create_spec()))
     .build()
 ```
 
