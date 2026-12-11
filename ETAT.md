@@ -68,7 +68,7 @@ From §5 of the rwire trial notes (MR !20):
 | Gap | Subject | Status |
 |---|---|---|
 | 1 | optional SQLite persistence (`persist` feature) | fixed in #12 |
-| 2 | multi-state renderers | fixed in #34; study `docs/multi-state-renderers.md` kept as the design record |
+| 2 | multi-state renderers | fixed in #34; study `docs/archive/multi-state-renderers.md` kept as the design record |
 | 3 | connection hook with the identity (`on_connect`) | waiting branch `feat/on-connect` |
 | 4, 5, 8 | short 404, favicon, capsule `<title>`/gzip | fixed in #16 |
 | 6, 7, 11, 12, 13 | textarea field, style order, disabled reasons, button tooltip, Nord dark contrast | merged in #21 |

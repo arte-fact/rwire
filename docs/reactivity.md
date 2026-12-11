@@ -106,4 +106,4 @@ empty set and re-receives every rule in the initial batch — they cannot drift.
 
 Composites (`.c{id}`) are detected by a one-time startup analysis; their id set is
 fixed there, so their CSS stays static and is never missing. The full design and
-history is in `docs/tree-shaking-redesign.md`.
+history is in `docs/archive/tree-shaking-redesign.md`.

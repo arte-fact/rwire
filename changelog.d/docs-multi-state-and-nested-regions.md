@@ -15,5 +15,5 @@
   the workarounds to remove after bumping), the empty mask of an unread parameter, and trigger
   renderers. The verification page lists the CI checks, including the `persist` feature gate
   for tests that use `#[storage(persisted)]`.
-- `docs/multi-state-renderers.md` is marked as shipped. `README.md` and `CLAUDE.md` no longer
+- `docs/archive/multi-state-renderers.md` is marked as shipped. `README.md` and `CLAUDE.md` no longer
   say a renderer takes exactly one state.

@@ -1,6 +1,6 @@
 //! Multi-state renderers: a synced region that reads several states (and chosen
 //! fields of each), so a view can combine e.g. the per-connection route with a
-//! shared fleet without nesting regions. See `docs/multi-state-renderers.md`.
+//! shared fleet without nesting regions. See `docs/archive/multi-state-renderers.md`.
 //!
 //! Covered here (the study's test plan 4.1/4.2):
 //! - a two-state region re-renders when EITHER state changes, and an unrelated

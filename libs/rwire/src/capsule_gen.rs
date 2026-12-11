@@ -502,7 +502,7 @@ impl CapsuleConfig {
 /// that must exist before any class is applied. Class-referenced utility, pseudo
 /// and breakpoint rules (`.u`/`.h`/`.b`) are NOT here — they are delivered lazily
 /// over the wire via `STYLE_DEF` the first time a connection uses them. See
-/// `docs/tree-shaking-redesign.md` (Phase 2).
+/// `docs/archive/tree-shaking-redesign.md` (Phase 2).
 ///
 /// Includes:
 /// - Base reset CSS
