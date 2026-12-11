@@ -126,8 +126,10 @@ Router::new()
 ```
 
 `Router::page(pattern, view)` / `Router::not_found` (`libs/rwire/src/router.rs`), with
-`RouteParams::get` and `::wildcard` read from the context. One routing model per page tree —
-`on_route`, or `routes` + `outlet()`; a `Router` without an `outlet()` anywhere in the page tree
+`RouteParams::get` and `::wildcard` read from the context. One routing model per page tree:
+`routes` + `outlet()` by default; `on_route` + a root re-render only when one renderer owns the
+whole page and the route is a field of its state (the docs and design-system sites,
+`apps/rwire-docs/docs/05-advanced/router.md`). A `Router` without an `outlet()` anywhere in the page tree
 makes `run()` refuse to start (`ROUTER_WITHOUT_OUTLET`) rather than serve a page whose navigation
 silently freezes.
 
