@@ -14,7 +14,7 @@ point in the design space, chosen deliberately:
 |---|---|---|---|---|
 | Server language | Rust | Elixir | C# | any |
 | Wire format | binary opcodes | JSON diffs | SignalR (JSON/MessagePack) | HTML fragments |
-| Client runtime | ~13KB (4.7KB gz) | ~100KB+ | ~300KB+ | ~14KB |
+| Client runtime | ~22KB (~8KB gz) | ~30KB (~10KB gz) | ~200KB (~60KB gz) | ~14KB (~5KB gz) |
 | Templates | none — typed Rust builders | HEEx strings | Razor | your server's |
 | Client build step | none | none | none | none |
 | UI type safety | full (state → element tree) | partial | full | none |
@@ -26,11 +26,11 @@ with varint arguments and per-message string interning. A counter increment is
 a handful of bytes each way. Numbers travel as zigzag varints, repeated words
 via a word table, styles as u16 tokens.
 
-**Runtime tree-shaking, per connection, with no build step.** The capsule
+**Lazy delivery, per connection, with no build step.** The capsule
 ships empty name maps and only global CSS; element/event/attribute names
 (`MAP_DEF`) and utility CSS rules (`STYLE_DEF`) stream over the wire the first
 time each connection references them, deduped per connection. A minimal app's
-first paint is a ~17KB page, and it stays that size as the app grows.
+first paint is a ~30KB page (~11KB gzipped), and it stays that size as the app grows.
 
 **Compile-time reactivity.** `#[handler]` and `#[renderer]` statically analyze
 field access into u64 bitmasks; deciding whether a region re-renders is one

@@ -109,8 +109,7 @@ one bit per field; the derive macro rejects more (`MAX_STATE_FIELDS` in
 fighting it.
 
 Reconnection: the server keeps disconnected-session states for a day (`session_eviction_task`
-spawned with `Duration::from_secs(86_400)` in `server.rs`; the comment above it still says
-"5-minute", ignore it) and retains at most `MAX_CACHED_SESSIONS` (10 000) of them;
+spawned with `Duration::from_secs(86_400)` in `server.rs`) and retains at most `MAX_CACHED_SESSIONS` (10 000) of them;
 `evict_expired_sessions` drops the expired ones. So a phone that switches apps comes back to the
 same state, and memory stays bounded.
 

@@ -472,7 +472,7 @@ impl SharedServerState {
     /// The cache is bounded to [`MAX_CACHED_SESSIONS`]: if inserting would exceed
     /// it, the oldest entry is evicted first. Without this bound, an attacker
     /// looping connect → disconnect with a fresh cookie each time would accumulate
-    /// per-session state for the full 5-minute TTL with no ceiling (memory DoS).
+    /// per-session state for the full 24-hour TTL with no ceiling (memory DoS).
     pub fn cache_session(
         &self,
         session_id: &str,
@@ -1367,7 +1367,7 @@ where
             config.max_connections, config.max_connections_per_ip
         );
 
-        // Spawn session eviction task (5-minute TTL)
+        // Spawn session eviction task (24-hour TTL)
         let eviction = {
             let shared = Arc::clone(&shared);
             // Disconnected sessions keep their state for a day, so a phone that
