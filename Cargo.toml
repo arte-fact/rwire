@@ -10,7 +10,6 @@ members = [
     "libs/rwire-push",
     "libs/rwire-audio",
     "apps/rwire-website",
-    "apps/llama-modnitor",
     "apps/rwire-docs",
     "apps/rwire-design-system",
     "apps/rwire-examples",

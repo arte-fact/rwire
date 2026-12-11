@@ -1,7 +1,7 @@
 //! TypingIndicator component.
 //!
 //! The "someone is writing" cue: three pulsing dots (the global `rw-pulse`
-//! keyframes) with an optional muted label ("claw is typing…"). Rendered by
+//! keyframes) with an optional muted label ("assistant is typing…"). Rendered by
 //! `ChatTranscript` as the writing-state row; usable standalone anywhere a
 //! quiet in-progress cue fits.
 
@@ -21,7 +21,7 @@ impl TypingIndicator {
         Self::default()
     }
 
-    /// Muted label after the dots (e.g. `"claw is typing…"`).
+    /// Muted label after the dots (e.g. `"assistant is typing…"`).
     pub fn label(mut self, label: impl Into<Cow<'static, str>>) -> Self {
         self.label = Some(label.into());
         self
@@ -61,7 +61,7 @@ mod tests {
     fn renders_three_dots_and_optional_label() {
         let plain = TypingIndicator::new().build();
         assert_eq!(plain.children().len(), 3);
-        let labeled = TypingIndicator::new().label("claw is typing…").build();
+        let labeled = TypingIndicator::new().label("assistant is typing…").build();
         assert_eq!(labeled.children().len(), 4);
     }
 }
