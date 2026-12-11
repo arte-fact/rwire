@@ -1,0 +1,428 @@
+[
+ {
+  "name": "text default",
+  "fg": "k",
+  "bg": "a",
+  "fgHex": "#484848",
+  "bgHex": "#fafafa",
+  "ratio": 8.76,
+  "min": 4.5,
+  "pass": true
+ },
+ {
+  "name": "text default",
+  "fg": "k",
+  "bg": "b",
+  "fgHex": "#484848",
+  "bgHex": "#f5f5f5",
+  "ratio": 8.39,
+  "min": 4.5,
+  "pass": true
+ },
+ {
+  "name": "text default",
+  "fg": "k",
+  "bg": "c",
+  "fgHex": "#484848",
+  "bgHex": "#ebebeb",
+  "ratio": 7.67,
+  "min": 4.5,
+  "pass": true
+ },
+ {
+  "name": "text default",
+  "fg": "k",
+  "bg": "r",
+  "fgHex": "#484848",
+  "bgHex": "#fafafa",
+  "ratio": 8.76,
+  "min": 4.5,
+  "pass": true
+ },
+ {
+  "name": "text default",
+  "fg": "k",
+  "bg": "t",
+  "fgHex": "#484848",
+  "bgHex": "#fafafa",
+  "ratio": 8.76,
+  "min": 4.5,
+  "pass": true
+ },
+ {
+  "name": "text default",
+  "fg": "k",
+  "bg": "Qc",
+  "missing": "Qc"
+ },
+ {
+  "name": "text default",
+  "fg": "k",
+  "bg": "Qs",
+  "missing": "Qs"
+ },
+ {
+  "name": "text high",
+  "fg": "l",
+  "bg": "a",
+  "fgHex": "#222222",
+  "bgHex": "#fafafa",
+  "ratio": 15.24,
+  "min": 4.5,
+  "pass": true
+ },
+ {
+  "name": "text high",
+  "fg": "l",
+  "bg": "b",
+  "fgHex": "#222222",
+  "bgHex": "#f5f5f5",
+  "ratio": 14.59,
+  "min": 4.5,
+  "pass": true
+ },
+ {
+  "name": "text muted",
+  "fg": "j",
+  "bg": "a",
+  "fgHex": "#717171",
+  "bgHex": "#fafafa",
+  "ratio": 4.68,
+  "min": 4.5,
+  "pass": true
+ },
+ {
+  "name": "text muted",
+  "fg": "j",
+  "bg": "b",
+  "fgHex": "#717171",
+  "bgHex": "#f5f5f5",
+  "ratio": 4.48,
+  "min": 4.5,
+  "pass": false
+ },
+ {
+  "name": "text muted",
+  "fg": "j",
+  "bg": "c",
+  "fgHex": "#717171",
+  "bgHex": "#ebebeb",
+  "ratio": 4.09,
+  "min": 4.5,
+  "pass": false
+ },
+ {
+  "name": "text muted",
+  "fg": "j",
+  "bg": "r",
+  "fgHex": "#717171",
+  "bgHex": "#fafafa",
+  "ratio": 4.68,
+  "min": 4.5,
+  "pass": true
+ },
+ {
+  "name": "text muted",
+  "fg": "j",
+  "bg": "t",
+  "fgHex": "#717171",
+  "bgHex": "#fafafa",
+  "ratio": 4.68,
+  "min": 4.5,
+  "pass": true
+ },
+ {
+  "name": "text muted",
+  "fg": "j",
+  "bg": "Qc",
+  "missing": "Qc"
+ },
+ {
+  "name": "text muted",
+  "fg": "j",
+  "bg": "Qs",
+  "missing": "Qs"
+ },
+ {
+  "name": "link",
+  "fg": "lk",
+  "bg": "a",
+  "fgHex": "#466488",
+  "bgHex": "#fafafa",
+  "ratio": 5.85,
+  "min": 4.5,
+  "pass": true
+ },
+ {
+  "name": "link",
+  "fg": "lk",
+  "bg": "b",
+  "fgHex": "#466488",
+  "bgHex": "#f5f5f5",
+  "ratio": 5.6,
+  "min": 4.5,
+  "pass": true
+ },
+ {
+  "name": "link",
+  "fg": "lk",
+  "bg": "r",
+  "fgHex": "#466488",
+  "bgHex": "#fafafa",
+  "ratio": 5.85,
+  "min": 4.5,
+  "pass": true
+ },
+ {
+  "name": "link",
+  "fg": "lk",
+  "bg": "Qc",
+  "missing": "Qc"
+ },
+ {
+  "name": "accent text (n11)",
+  "fg": "n11",
+  "bg": "a",
+  "fgHex": "#466488",
+  "bgHex": "#fafafa",
+  "ratio": 5.85,
+  "min": 4.5,
+  "pass": true
+ },
+ {
+  "name": "accent text (n11)",
+  "fg": "n11",
+  "bg": "b",
+  "fgHex": "#466488",
+  "bgHex": "#f5f5f5",
+  "ratio": 5.6,
+  "min": 4.5,
+  "pass": true
+ },
+ {
+  "name": "accent text (n11)",
+  "fg": "n11",
+  "bg": "r",
+  "fgHex": "#466488",
+  "bgHex": "#fafafa",
+  "ratio": 5.85,
+  "min": 4.5,
+  "pass": true
+ },
+ {
+  "name": "on primary (w/v)",
+  "fg": "w",
+  "bg": "v",
+  "fgHex": "#436083",
+  "bgHex": "#e0e9f3",
+  "ratio": 5.28,
+  "min": 4.5,
+  "pass": true
+ },
+ {
+  "name": "on primary (w/v)",
+  "fg": "w",
+  "bg": "x",
+  "fgHex": "#436083",
+  "bgHex": "#cad9eb",
+  "ratio": 4.52,
+  "min": 4.5,
+  "pass": true
+ },
+ {
+  "name": "on primary-subtle (z/y)",
+  "fg": "z",
+  "bg": "y",
+  "fgHex": "#466488",
+  "bgHex": "#e0e9f3",
+  "ratio": 4.98,
+  "min": 4.5,
+  "pass": true
+ },
+ {
+  "name": "on accent (m/n9)",
+  "fg": "m",
+  "bg": "n9",
+  "fgHex": "#ffffff",
+  "bgHex": "#5e81ac",
+  "ratio": 4.03,
+  "min": 4.5,
+  "pass": false
+ },
+ {
+  "name": "on accent (m/n9)",
+  "fg": "m",
+  "bg": "n10",
+  "fgHex": "#ffffff",
+  "bgHex": "#4e729f",
+  "ratio": 4.96,
+  "min": 4.5,
+  "pass": true
+ },
+ {
+  "name": "on destructive (G/F)",
+  "fg": "G",
+  "bg": "F",
+  "fgHex": "#a20519",
+  "bgHex": "#ffdcd7",
+  "ratio": 6.4,
+  "min": 4.5,
+  "pass": true
+ },
+ {
+  "name": "on destructive (G/F)",
+  "fg": "G",
+  "bg": "H",
+  "fgHex": "#a20519",
+  "bgHex": "#ffc1ba",
+  "ratio": 5.28,
+  "min": 4.5,
+  "pass": true
+ },
+ {
+  "name": "on emphasis (Qe/d)",
+  "fg": "Qe",
+  "bg": "d",
+  "missing": "Qe"
+ },
+ {
+  "name": "success text",
+  "fg": "o3",
+  "bg": "a",
+  "fgHex": "#007b01",
+  "bgHex": "#fafafa",
+  "ratio": 5.25,
+  "min": 4.5,
+  "pass": true
+ },
+ {
+  "name": "success text",
+  "fg": "o3",
+  "bg": "b",
+  "fgHex": "#007b01",
+  "bgHex": "#f5f5f5",
+  "ratio": 5.02,
+  "min": 4.5,
+  "pass": true
+ },
+ {
+  "name": "warning text",
+  "fg": "p3",
+  "bg": "a",
+  "fgHex": "#875a00",
+  "bgHex": "#fafafa",
+  "ratio": 5.76,
+  "min": 4.5,
+  "pass": true
+ },
+ {
+  "name": "warning text",
+  "fg": "p3",
+  "bg": "b",
+  "fgHex": "#875a00",
+  "bgHex": "#f5f5f5",
+  "ratio": 5.52,
+  "min": 4.5,
+  "pass": true
+ },
+ {
+  "name": "error text",
+  "fg": "q3",
+  "bg": "a",
+  "fgHex": "#cc272e",
+  "bgHex": "#fafafa",
+  "ratio": 5.16,
+  "min": 4.5,
+  "pass": true
+ },
+ {
+  "name": "error text",
+  "fg": "q3",
+  "bg": "b",
+  "fgHex": "#cc272e",
+  "bgHex": "#f5f5f5",
+  "ratio": 4.94,
+  "min": 4.5,
+  "pass": true
+ },
+ {
+  "name": "focus ring (K)",
+  "fg": "K",
+  "bg": "a",
+  "fgHex": "#6483a9",
+  "bgHex": "#fafafa",
+  "ratio": 3.75,
+  "min": 3,
+  "pass": true
+ },
+ {
+  "name": "focus ring (K)",
+  "fg": "K",
+  "bg": "b",
+  "fgHex": "#6483a9",
+  "bgHex": "#f5f5f5",
+  "ratio": 3.59,
+  "min": 3,
+  "pass": true
+ },
+ {
+  "name": "theme outline (Qf)",
+  "fg": "Qf",
+  "bg": "a",
+  "fgHex": "#6483a9",
+  "bgHex": "#fafafa",
+  "ratio": 3.75,
+  "min": 3,
+  "pass": true
+ },
+ {
+  "name": "theme outline (Qf)",
+  "fg": "Qf",
+  "bg": "b",
+  "fgHex": "#6483a9",
+  "bgHex": "#f5f5f5",
+  "ratio": 3.59,
+  "min": 3,
+  "pass": true
+ },
+ {
+  "name": "accent outline (n8)",
+  "fg": "n8",
+  "bg": "a",
+  "fgHex": "#6483a9",
+  "bgHex": "#fafafa",
+  "ratio": 3.75,
+  "min": 3,
+  "pass": true
+ },
+ {
+  "name": "accent outline (n8)",
+  "fg": "n8",
+  "bg": "b",
+  "fgHex": "#6483a9",
+  "bgHex": "#f5f5f5",
+  "ratio": 3.59,
+  "min": 3,
+  "pass": true
+ },
+ {
+  "name": "border default (h)",
+  "fg": "h",
+  "bg": "a",
+  "fgHex": "#e1e1e1",
+  "bgHex": "#fafafa",
+  "ratio": 1.25,
+  "min": 3,
+  "pass": false
+ },
+ {
+  "name": "border default (h)",
+  "fg": "h",
+  "bg": "r",
+  "fgHex": "#e1e1e1",
+  "bgHex": "#fafafa",
+  "ratio": 1.25,
+  "min": 3,
+  "pass": false
+ }
+]

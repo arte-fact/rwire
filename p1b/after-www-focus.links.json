@@ -1,0 +1,58 @@
+[
+ [
+  "Skip to content",
+  "#main"
+ ],
+ [
+  "Docs",
+  "http://127.0.0.1:9101"
+ ],
+ [
+  "Components",
+  "http://127.0.0.1:9102"
+ ],
+ [
+  "Examples",
+  "http://127.0.0.1:9103"
+ ],
+ [
+  "Get Started →",
+  "http://127.0.0.1:9101/docs/01-getting-started/install"
+ ],
+ [
+  "Read the docs →",
+  "http://127.0.0.1:9101/docs/01-getting-started/install"
+ ],
+ [
+  "Browse examples →",
+  "http://127.0.0.1:9101/docs/01-getting-started/quick-start"
+ ],
+ [
+  "Getting Started",
+  "http://127.0.0.1:9101/docs/01-getting-started/install"
+ ],
+ [
+  "Core Concepts",
+  "http://127.0.0.1:9101/docs/02-core-concepts/state"
+ ],
+ [
+  "Components",
+  "http://127.0.0.1:9101/docs/03-components/overview"
+ ],
+ [
+  "Docs",
+  "http://127.0.0.1:9101"
+ ],
+ [
+  "Components",
+  "http://127.0.0.1:9102"
+ ],
+ [
+  "Examples",
+  "http://127.0.0.1:9103"
+ ],
+ [
+  "GitHub",
+  "https://github.com/arte-fact/rwire"
+ ]
+]

@@ -1,0 +1,38 @@
+[
+ [
+  "Skip to content",
+  "#main"
+ ],
+ [
+  "rwire",
+  "http://127.0.0.1:9100"
+ ],
+ [
+  "Docs",
+  "http://127.0.0.1:9101"
+ ],
+ [
+  "Components",
+  "http://127.0.0.1:9102"
+ ],
+ [
+  "View live →",
+  "http://127.0.0.1:9102"
+ ],
+ [
+  "Website",
+  "http://127.0.0.1:9100"
+ ],
+ [
+  "Docs",
+  "http://127.0.0.1:9101"
+ ],
+ [
+  "Components",
+  "http://127.0.0.1:9102"
+ ],
+ [
+  "GitHub",
+  "https://github.com/arte-fact/rwire"
+ ]
+]
