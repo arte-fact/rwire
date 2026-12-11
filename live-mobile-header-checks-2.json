@@ -1,0 +1,3198 @@
+[
+ {
+  "site": "rwire.dev",
+  "steps": [
+   {
+    "what": "closed",
+    "expanded": "false",
+    "pill": {
+     "w": 73,
+     "h": 44,
+     "x": 68,
+     "y": 6
+    },
+    "menu": {
+     "inert": true,
+     "ariaHidden": "true",
+     "display": "none",
+     "visibility": "visible",
+     "opacity": "1",
+     "x": 0,
+     "y": 0,
+     "w": 0,
+     "h": 0,
+     "focusFirst": false
+    },
+    "items": [
+     {
+      "t": "Home",
+      "h": 0,
+      "w": 0,
+      "current": "page"
+     },
+     {
+      "t": "Docs",
+      "h": 0,
+      "w": 0,
+      "current": null
+     },
+     {
+      "t": "Design System",
+      "h": 0,
+      "w": 0,
+      "current": null
+     },
+     {
+      "t": "Examples",
+      "h": 0,
+      "w": 0,
+      "current": null
+     },
+     {
+      "t": "GitHub",
+      "h": 0,
+      "w": 0,
+      "current": null
+     }
+    ],
+    "backdrop": {
+     "present": false
+    },
+    "active": "body:\"const RWV='820e176c'\"",
+    "scrollW": 375,
+    "innerW": 375
+   },
+   {
+    "what": "after Enter on the pill",
+    "expanded": "true",
+    "pill": {
+     "w": 73,
+     "h": 44,
+     "x": 68,
+     "y": 6
+    },
+    "menu": {
+     "inert": false,
+     "ariaHidden": null,
+     "display": "flex",
+     "visibility": "visible",
+     "opacity": "1",
+     "x": 8,
+     "y": 56,
+     "w": 220,
+     "h": 195,
+     "focusFirst": true
+    },
+    "items": [
+     {
+      "t": "Home",
+      "h": 37,
+      "w": 218,
+      "current": "page"
+     },
+     {
+      "t": "Docs",
+      "h": 37,
+      "w": 218,
+      "current": null
+     },
+     {
+      "t": "Design System",
+      "h": 37,
+      "w": 218,
+      "current": null
+     },
+     {
+      "t": "Examples",
+      "h": 37,
+      "w": 218,
+      "current": null
+     },
+     {
+      "t": "GitHub",
+      "h": 37,
+      "w": 218,
+      "current": null
+     }
+    ],
+    "backdrop": {
+     "present": true,
+     "z": "40",
+     "inset": "0px"
+    },
+    "active": "a:\"Home\"",
+    "scrollW": 375,
+    "innerW": 375
+   },
+   {
+    "what": "after ArrowDown in the menu",
+    "expanded": "true",
+    "pill": {
+     "w": 73,
+     "h": 44,
+     "x": 68,
+     "y": 6
+    },
+    "menu": {
+     "inert": false,
+     "ariaHidden": null,
+     "display": "flex",
+     "visibility": "visible",
+     "opacity": "1",
+     "x": 8,
+     "y": 56,
+     "w": 220,
+     "h": 195,
+     "focusFirst": true
+    },
+    "items": [
+     {
+      "t": "Home",
+      "h": 37,
+      "w": 218,
+      "current": "page"
+     },
+     {
+      "t": "Docs",
+      "h": 37,
+      "w": 218,
+      "current": null
+     },
+     {
+      "t": "Design System",
+      "h": 37,
+      "w": 218,
+      "current": null
+     },
+     {
+      "t": "Examples",
+      "h": 37,
+      "w": 218,
+      "current": null
+     },
+     {
+      "t": "GitHub",
+      "h": 37,
+      "w": 218,
+      "current": null
+     }
+    ],
+    "backdrop": {
+     "present": true,
+     "z": "40",
+     "inset": "0px"
+    },
+    "active": "a:\"Docs\"",
+    "scrollW": 375,
+    "innerW": 375
+   },
+   {
+    "what": "after Escape",
+    "expanded": "false",
+    "pill": {
+     "w": 73,
+     "h": 44,
+     "x": 68,
+     "y": 6
+    },
+    "menu": {
+     "inert": true,
+     "ariaHidden": "true",
+     "display": "none",
+     "visibility": "visible",
+     "opacity": "1",
+     "x": 0,
+     "y": 0,
+     "w": 0,
+     "h": 0,
+     "focusFirst": false
+    },
+    "items": [
+     {
+      "t": "Home",
+      "h": 0,
+      "w": 0,
+      "current": "page"
+     },
+     {
+      "t": "Docs",
+      "h": 0,
+      "w": 0,
+      "current": null
+     },
+     {
+      "t": "Design System",
+      "h": 0,
+      "w": 0,
+      "current": null
+     },
+     {
+      "t": "Examples",
+      "h": 0,
+      "w": 0,
+      "current": null
+     },
+     {
+      "t": "GitHub",
+      "h": 0,
+      "w": 0,
+      "current": null
+     }
+    ],
+    "backdrop": {
+     "present": false
+    },
+    "active": "button[Home, switch site]:\"Home\"",
+    "scrollW": 375,
+    "innerW": 375
+   },
+   {
+    "what": "after a click on the pill",
+    "expanded": "true",
+    "pill": {
+     "w": 73,
+     "h": 44,
+     "x": 68,
+     "y": 6
+    },
+    "menu": {
+     "inert": false,
+     "ariaHidden": null,
+     "display": "flex",
+     "visibility": "visible",
+     "opacity": "1",
+     "x": 8,
+     "y": 56,
+     "w": 220,
+     "h": 195,
+     "focusFirst": true
+    },
+    "items": [
+     {
+      "t": "Home",
+      "h": 37,
+      "w": 218,
+      "current": "page"
+     },
+     {
+      "t": "Docs",
+      "h": 37,
+      "w": 218,
+      "current": null
+     },
+     {
+      "t": "Design System",
+      "h": 37,
+      "w": 218,
+      "current": null
+     },
+     {
+      "t": "Examples",
+      "h": 37,
+      "w": 218,
+      "current": null
+     },
+     {
+      "t": "GitHub",
+      "h": 37,
+      "w": 218,
+      "current": null
+     }
+    ],
+    "backdrop": {
+     "present": true,
+     "z": "40",
+     "inset": "0px"
+    },
+    "active": "a:\"Home\"",
+    "scrollW": 375,
+    "innerW": 375
+   },
+   {
+    "what": "after a click at 30,600",
+    "expanded": "false",
+    "pill": {
+     "w": 73,
+     "h": 44,
+     "x": 68,
+     "y": 6
+    },
+    "menu": {
+     "inert": true,
+     "ariaHidden": "true",
+     "display": "none",
+     "visibility": "visible",
+     "opacity": "1",
+     "x": 0,
+     "y": 0,
+     "w": 0,
+     "h": 0,
+     "focusFirst": false
+    },
+    "items": [
+     {
+      "t": "Home",
+      "h": 0,
+      "w": 0,
+      "current": "page"
+     },
+     {
+      "t": "Docs",
+      "h": 0,
+      "w": 0,
+      "current": null
+     },
+     {
+      "t": "Design System",
+      "h": 0,
+      "w": 0,
+      "current": null
+     },
+     {
+      "t": "Examples",
+      "h": 0,
+      "w": 0,
+      "current": null
+     },
+     {
+      "t": "GitHub",
+      "h": 0,
+      "w": 0,
+      "current": null
+     }
+    ],
+    "backdrop": {
+     "present": false
+    },
+    "active": "button[Home, switch site]:\"Home\"",
+    "scrollW": 375,
+    "innerW": 375
+   },
+   {
+    "what": "after a second click on the pill",
+    "expanded": "false",
+    "pill": {
+     "w": 73,
+     "h": 44,
+     "x": 68,
+     "y": 6
+    },
+    "menu": {
+     "inert": true,
+     "ariaHidden": "true",
+     "display": "none",
+     "visibility": "visible",
+     "opacity": "1",
+     "x": 0,
+     "y": 0,
+     "w": 0,
+     "h": 0,
+     "focusFirst": false
+    },
+    "items": [
+     {
+      "t": "Home",
+      "h": 0,
+      "w": 0,
+      "current": "page"
+     },
+     {
+      "t": "Docs",
+      "h": 0,
+      "w": 0,
+      "current": null
+     },
+     {
+      "t": "Design System",
+      "h": 0,
+      "w": 0,
+      "current": null
+     },
+     {
+      "t": "Examples",
+      "h": 0,
+      "w": 0,
+      "current": null
+     },
+     {
+      "t": "GitHub",
+      "h": 0,
+      "w": 0,
+      "current": null
+     }
+    ],
+    "backdrop": {
+     "present": false
+    },
+    "active": "button[Home, switch site]:\"Home\"",
+    "scrollW": 375,
+    "innerW": 375
+   }
+  ],
+  "closed": {
+   "expanded": "false",
+   "pill": {
+    "w": 73,
+    "h": 44,
+    "x": 68,
+    "y": 6
+   },
+   "menu": {
+    "inert": true,
+    "ariaHidden": "true",
+    "display": "none",
+    "visibility": "visible",
+    "opacity": "1",
+    "x": 0,
+    "y": 0,
+    "w": 0,
+    "h": 0,
+    "focusFirst": false
+   },
+   "items": [
+    {
+     "t": "Home",
+     "h": 0,
+     "w": 0,
+     "current": "page"
+    },
+    {
+     "t": "Docs",
+     "h": 0,
+     "w": 0,
+     "current": null
+    },
+    {
+     "t": "Design System",
+     "h": 0,
+     "w": 0,
+     "current": null
+    },
+    {
+     "t": "Examples",
+     "h": 0,
+     "w": 0,
+     "current": null
+    },
+    {
+     "t": "GitHub",
+     "h": 0,
+     "w": 0,
+     "current": null
+    }
+   ],
+   "backdrop": {
+    "present": false
+   },
+   "active": "body:\"const RWV='820e176c'\"",
+   "scrollW": 375,
+   "innerW": 375
+  },
+  "afterEnter": {
+   "expanded": "true",
+   "pill": {
+    "w": 73,
+    "h": 44,
+    "x": 68,
+    "y": 6
+   },
+   "menu": {
+    "inert": false,
+    "ariaHidden": null,
+    "display": "flex",
+    "visibility": "visible",
+    "opacity": "1",
+    "x": 8,
+    "y": 56,
+    "w": 220,
+    "h": 195,
+    "focusFirst": true
+   },
+   "items": [
+    {
+     "t": "Home",
+     "h": 37,
+     "w": 218,
+     "current": "page"
+    },
+    {
+     "t": "Docs",
+     "h": 37,
+     "w": 218,
+     "current": null
+    },
+    {
+     "t": "Design System",
+     "h": 37,
+     "w": 218,
+     "current": null
+    },
+    {
+     "t": "Examples",
+     "h": 37,
+     "w": 218,
+     "current": null
+    },
+    {
+     "t": "GitHub",
+     "h": 37,
+     "w": 218,
+     "current": null
+    }
+   ],
+   "backdrop": {
+    "present": true,
+    "z": "40",
+    "inset": "0px"
+   },
+   "active": "a:\"Home\"",
+   "scrollW": 375,
+   "innerW": 375
+  },
+  "focusBackOnEscape": true,
+  "pointerOpen": {
+   "expanded": "true",
+   "pill": {
+    "w": 73,
+    "h": 44,
+    "x": 68,
+    "y": 6
+   },
+   "menu": {
+    "inert": false,
+    "ariaHidden": null,
+    "display": "flex",
+    "visibility": "visible",
+    "opacity": "1",
+    "x": 8,
+    "y": 56,
+    "w": 220,
+    "h": 195,
+    "focusFirst": true
+   },
+   "items": [
+    {
+     "t": "Home",
+     "h": 37,
+     "w": 218,
+     "current": "page"
+    },
+    {
+     "t": "Docs",
+     "h": 37,
+     "w": 218,
+     "current": null
+    },
+    {
+     "t": "Design System",
+     "h": 37,
+     "w": 218,
+     "current": null
+    },
+    {
+     "t": "Examples",
+     "h": 37,
+     "w": 218,
+     "current": null
+    },
+    {
+     "t": "GitHub",
+     "h": 37,
+     "w": 218,
+     "current": null
+    }
+   ],
+   "backdrop": {
+    "present": true,
+    "z": "40",
+    "inset": "0px"
+   },
+   "active": "a:\"Home\"",
+   "scrollW": 375,
+   "innerW": 375
+  },
+  "hitOutside": {
+   "tag": "DIV",
+   "id": "",
+   "cls": "u50 u56 u164",
+   "z": "40",
+   "pos": "fixed"
+  },
+  "pointerOutsideClose": {
+   "expanded": "false",
+   "pill": {
+    "w": 73,
+    "h": 44,
+    "x": 68,
+    "y": 6
+   },
+   "menu": {
+    "inert": true,
+    "ariaHidden": "true",
+    "display": "none",
+    "visibility": "visible",
+    "opacity": "1",
+    "x": 0,
+    "y": 0,
+    "w": 0,
+    "h": 0,
+    "focusFirst": false
+   },
+   "items": [
+    {
+     "t": "Home",
+     "h": 0,
+     "w": 0,
+     "current": "page"
+    },
+    {
+     "t": "Docs",
+     "h": 0,
+     "w": 0,
+     "current": null
+    },
+    {
+     "t": "Design System",
+     "h": 0,
+     "w": 0,
+     "current": null
+    },
+    {
+     "t": "Examples",
+     "h": 0,
+     "w": 0,
+     "current": null
+    },
+    {
+     "t": "GitHub",
+     "h": 0,
+     "w": 0,
+     "current": null
+    }
+   ],
+   "backdrop": {
+    "present": false
+   },
+   "active": "button[Home, switch site]:\"Home\"",
+   "scrollW": 375,
+   "innerW": 375
+  },
+  "reopened": {
+   "expanded": "true",
+   "pill": {
+    "w": 73,
+    "h": 44,
+    "x": 68,
+    "y": 6
+   },
+   "menu": {
+    "inert": false,
+    "ariaHidden": null,
+    "display": "flex",
+    "visibility": "visible",
+    "opacity": "1",
+    "x": 8,
+    "y": 56,
+    "w": 220,
+    "h": 195,
+    "focusFirst": true
+   },
+   "items": [
+    {
+     "t": "Home",
+     "h": 37,
+     "w": 218,
+     "current": "page"
+    },
+    {
+     "t": "Docs",
+     "h": 37,
+     "w": 218,
+     "current": null
+    },
+    {
+     "t": "Design System",
+     "h": 37,
+     "w": 218,
+     "current": null
+    },
+    {
+     "t": "Examples",
+     "h": 37,
+     "w": 218,
+     "current": null
+    },
+    {
+     "t": "GitHub",
+     "h": 37,
+     "w": 218,
+     "current": null
+    }
+   ],
+   "backdrop": {
+    "present": true,
+    "z": "40",
+    "inset": "0px"
+   },
+   "active": "a:\"Home\"",
+   "scrollW": 375,
+   "innerW": 375
+  },
+  "pillToggleClose": {
+   "expanded": "false",
+   "pill": {
+    "w": 73,
+    "h": 44,
+    "x": 68,
+    "y": 6
+   },
+   "menu": {
+    "inert": true,
+    "ariaHidden": "true",
+    "display": "none",
+    "visibility": "visible",
+    "opacity": "1",
+    "x": 0,
+    "y": 0,
+    "w": 0,
+    "h": 0,
+    "focusFirst": false
+   },
+   "items": [
+    {
+     "t": "Home",
+     "h": 0,
+     "w": 0,
+     "current": "page"
+    },
+    {
+     "t": "Docs",
+     "h": 0,
+     "w": 0,
+     "current": null
+    },
+    {
+     "t": "Design System",
+     "h": 0,
+     "w": 0,
+     "current": null
+    },
+    {
+     "t": "Examples",
+     "h": 0,
+     "w": 0,
+     "current": null
+    },
+    {
+     "t": "GitHub",
+     "h": 0,
+     "w": 0,
+     "current": null
+    }
+   ],
+   "backdrop": {
+    "present": false
+   },
+   "active": "button[Home, switch site]:\"Home\"",
+   "scrollW": 375,
+   "innerW": 375
+  }
+ },
+ {
+  "site": "docs",
+  "steps": [
+   {
+    "what": "closed",
+    "expanded": "false",
+    "pill": {
+     "w": 68,
+     "h": 44,
+     "x": 120,
+     "y": 6
+    },
+    "menu": {
+     "inert": true,
+     "ariaHidden": "true",
+     "display": "none",
+     "visibility": "visible",
+     "opacity": "1",
+     "x": 0,
+     "y": 0,
+     "w": 0,
+     "h": 0,
+     "focusFirst": false
+    },
+    "items": [
+     {
+      "t": "Home",
+      "h": 0,
+      "w": 0,
+      "current": null
+     },
+     {
+      "t": "Docs",
+      "h": 0,
+      "w": 0,
+      "current": "page"
+     },
+     {
+      "t": "Design System",
+      "h": 0,
+      "w": 0,
+      "current": null
+     },
+     {
+      "t": "Examples",
+      "h": 0,
+      "w": 0,
+      "current": null
+     },
+     {
+      "t": "GitHub",
+      "h": 0,
+      "w": 0,
+      "current": null
+     }
+    ],
+    "backdrop": {
+     "present": false
+    },
+    "active": "body:\"const RWV='820e176c'\"",
+    "scrollW": 375,
+    "innerW": 375
+   },
+   {
+    "what": "after Enter on the pill",
+    "expanded": "true",
+    "pill": {
+     "w": 68,
+     "h": 44,
+     "x": 120,
+     "y": 6
+    },
+    "menu": {
+     "inert": false,
+     "ariaHidden": null,
+     "display": "flex",
+     "visibility": "visible",
+     "opacity": "1",
+     "x": 8,
+     "y": 56,
+     "w": 220,
+     "h": 195,
+     "focusFirst": true
+    },
+    "items": [
+     {
+      "t": "Home",
+      "h": 37,
+      "w": 218,
+      "current": null
+     },
+     {
+      "t": "Docs",
+      "h": 37,
+      "w": 218,
+      "current": "page"
+     },
+     {
+      "t": "Design System",
+      "h": 37,
+      "w": 218,
+      "current": null
+     },
+     {
+      "t": "Examples",
+      "h": 37,
+      "w": 218,
+      "current": null
+     },
+     {
+      "t": "GitHub",
+      "h": 37,
+      "w": 218,
+      "current": null
+     }
+    ],
+    "backdrop": {
+     "present": true,
+     "z": "40",
+     "inset": "0px"
+    },
+    "active": "a:\"Home\"",
+    "scrollW": 375,
+    "innerW": 375
+   },
+   {
+    "what": "after ArrowDown in the menu",
+    "expanded": "true",
+    "pill": {
+     "w": 68,
+     "h": 44,
+     "x": 120,
+     "y": 6
+    },
+    "menu": {
+     "inert": false,
+     "ariaHidden": null,
+     "display": "flex",
+     "visibility": "visible",
+     "opacity": "1",
+     "x": 8,
+     "y": 56,
+     "w": 220,
+     "h": 195,
+     "focusFirst": true
+    },
+    "items": [
+     {
+      "t": "Home",
+      "h": 37,
+      "w": 218,
+      "current": null
+     },
+     {
+      "t": "Docs",
+      "h": 37,
+      "w": 218,
+      "current": "page"
+     },
+     {
+      "t": "Design System",
+      "h": 37,
+      "w": 218,
+      "current": null
+     },
+     {
+      "t": "Examples",
+      "h": 37,
+      "w": 218,
+      "current": null
+     },
+     {
+      "t": "GitHub",
+      "h": 37,
+      "w": 218,
+      "current": null
+     }
+    ],
+    "backdrop": {
+     "present": true,
+     "z": "40",
+     "inset": "0px"
+    },
+    "active": "a:\"Docs\"",
+    "scrollW": 375,
+    "innerW": 375
+   },
+   {
+    "what": "after Escape",
+    "expanded": "false",
+    "pill": {
+     "w": 68,
+     "h": 44,
+     "x": 120,
+     "y": 6
+    },
+    "menu": {
+     "inert": true,
+     "ariaHidden": "true",
+     "display": "none",
+     "visibility": "visible",
+     "opacity": "1",
+     "x": 0,
+     "y": 0,
+     "w": 0,
+     "h": 0,
+     "focusFirst": false
+    },
+    "items": [
+     {
+      "t": "Home",
+      "h": 0,
+      "w": 0,
+      "current": null
+     },
+     {
+      "t": "Docs",
+      "h": 0,
+      "w": 0,
+      "current": "page"
+     },
+     {
+      "t": "Design System",
+      "h": 0,
+      "w": 0,
+      "current": null
+     },
+     {
+      "t": "Examples",
+      "h": 0,
+      "w": 0,
+      "current": null
+     },
+     {
+      "t": "GitHub",
+      "h": 0,
+      "w": 0,
+      "current": null
+     }
+    ],
+    "backdrop": {
+     "present": false
+    },
+    "active": "button[Docs, switch site]:\"Docs\"",
+    "scrollW": 375,
+    "innerW": 375
+   },
+   {
+    "what": "after a click on the pill",
+    "expanded": "true",
+    "pill": {
+     "w": 68,
+     "h": 44,
+     "x": 120,
+     "y": 6
+    },
+    "menu": {
+     "inert": false,
+     "ariaHidden": null,
+     "display": "flex",
+     "visibility": "visible",
+     "opacity": "1",
+     "x": 8,
+     "y": 56,
+     "w": 220,
+     "h": 195,
+     "focusFirst": true
+    },
+    "items": [
+     {
+      "t": "Home",
+      "h": 37,
+      "w": 218,
+      "current": null
+     },
+     {
+      "t": "Docs",
+      "h": 37,
+      "w": 218,
+      "current": "page"
+     },
+     {
+      "t": "Design System",
+      "h": 37,
+      "w": 218,
+      "current": null
+     },
+     {
+      "t": "Examples",
+      "h": 37,
+      "w": 218,
+      "current": null
+     },
+     {
+      "t": "GitHub",
+      "h": 37,
+      "w": 218,
+      "current": null
+     }
+    ],
+    "backdrop": {
+     "present": true,
+     "z": "40",
+     "inset": "0px"
+    },
+    "active": "a:\"Home\"",
+    "scrollW": 375,
+    "innerW": 375
+   },
+   {
+    "what": "after a click at 30,600",
+    "expanded": "false",
+    "pill": {
+     "w": 68,
+     "h": 44,
+     "x": 120,
+     "y": 6
+    },
+    "menu": {
+     "inert": true,
+     "ariaHidden": "true",
+     "display": "none",
+     "visibility": "visible",
+     "opacity": "1",
+     "x": 0,
+     "y": 0,
+     "w": 0,
+     "h": 0,
+     "focusFirst": false
+    },
+    "items": [
+     {
+      "t": "Home",
+      "h": 0,
+      "w": 0,
+      "current": null
+     },
+     {
+      "t": "Docs",
+      "h": 0,
+      "w": 0,
+      "current": "page"
+     },
+     {
+      "t": "Design System",
+      "h": 0,
+      "w": 0,
+      "current": null
+     },
+     {
+      "t": "Examples",
+      "h": 0,
+      "w": 0,
+      "current": null
+     },
+     {
+      "t": "GitHub",
+      "h": 0,
+      "w": 0,
+      "current": null
+     }
+    ],
+    "backdrop": {
+     "present": false
+    },
+    "active": "button[Docs, switch site]:\"Docs\"",
+    "scrollW": 375,
+    "innerW": 375
+   },
+   {
+    "what": "after a second click on the pill",
+    "expanded": "false",
+    "pill": {
+     "w": 68,
+     "h": 44,
+     "x": 120,
+     "y": 6
+    },
+    "menu": {
+     "inert": true,
+     "ariaHidden": "true",
+     "display": "none",
+     "visibility": "visible",
+     "opacity": "1",
+     "x": 0,
+     "y": 0,
+     "w": 0,
+     "h": 0,
+     "focusFirst": false
+    },
+    "items": [
+     {
+      "t": "Home",
+      "h": 0,
+      "w": 0,
+      "current": null
+     },
+     {
+      "t": "Docs",
+      "h": 0,
+      "w": 0,
+      "current": "page"
+     },
+     {
+      "t": "Design System",
+      "h": 0,
+      "w": 0,
+      "current": null
+     },
+     {
+      "t": "Examples",
+      "h": 0,
+      "w": 0,
+      "current": null
+     },
+     {
+      "t": "GitHub",
+      "h": 0,
+      "w": 0,
+      "current": null
+     }
+    ],
+    "backdrop": {
+     "present": false
+    },
+    "active": "button[Docs, switch site]:\"Docs\"",
+    "scrollW": 375,
+    "innerW": 375
+   }
+  ],
+  "closed": {
+   "expanded": "false",
+   "pill": {
+    "w": 68,
+    "h": 44,
+    "x": 120,
+    "y": 6
+   },
+   "menu": {
+    "inert": true,
+    "ariaHidden": "true",
+    "display": "none",
+    "visibility": "visible",
+    "opacity": "1",
+    "x": 0,
+    "y": 0,
+    "w": 0,
+    "h": 0,
+    "focusFirst": false
+   },
+   "items": [
+    {
+     "t": "Home",
+     "h": 0,
+     "w": 0,
+     "current": null
+    },
+    {
+     "t": "Docs",
+     "h": 0,
+     "w": 0,
+     "current": "page"
+    },
+    {
+     "t": "Design System",
+     "h": 0,
+     "w": 0,
+     "current": null
+    },
+    {
+     "t": "Examples",
+     "h": 0,
+     "w": 0,
+     "current": null
+    },
+    {
+     "t": "GitHub",
+     "h": 0,
+     "w": 0,
+     "current": null
+    }
+   ],
+   "backdrop": {
+    "present": false
+   },
+   "active": "body:\"const RWV='820e176c'\"",
+   "scrollW": 375,
+   "innerW": 375
+  },
+  "afterEnter": {
+   "expanded": "true",
+   "pill": {
+    "w": 68,
+    "h": 44,
+    "x": 120,
+    "y": 6
+   },
+   "menu": {
+    "inert": false,
+    "ariaHidden": null,
+    "display": "flex",
+    "visibility": "visible",
+    "opacity": "1",
+    "x": 8,
+    "y": 56,
+    "w": 220,
+    "h": 195,
+    "focusFirst": true
+   },
+   "items": [
+    {
+     "t": "Home",
+     "h": 37,
+     "w": 218,
+     "current": null
+    },
+    {
+     "t": "Docs",
+     "h": 37,
+     "w": 218,
+     "current": "page"
+    },
+    {
+     "t": "Design System",
+     "h": 37,
+     "w": 218,
+     "current": null
+    },
+    {
+     "t": "Examples",
+     "h": 37,
+     "w": 218,
+     "current": null
+    },
+    {
+     "t": "GitHub",
+     "h": 37,
+     "w": 218,
+     "current": null
+    }
+   ],
+   "backdrop": {
+    "present": true,
+    "z": "40",
+    "inset": "0px"
+   },
+   "active": "a:\"Home\"",
+   "scrollW": 375,
+   "innerW": 375
+  },
+  "focusBackOnEscape": true,
+  "pointerOpen": {
+   "expanded": "true",
+   "pill": {
+    "w": 68,
+    "h": 44,
+    "x": 120,
+    "y": 6
+   },
+   "menu": {
+    "inert": false,
+    "ariaHidden": null,
+    "display": "flex",
+    "visibility": "visible",
+    "opacity": "1",
+    "x": 8,
+    "y": 56,
+    "w": 220,
+    "h": 195,
+    "focusFirst": true
+   },
+   "items": [
+    {
+     "t": "Home",
+     "h": 37,
+     "w": 218,
+     "current": null
+    },
+    {
+     "t": "Docs",
+     "h": 37,
+     "w": 218,
+     "current": "page"
+    },
+    {
+     "t": "Design System",
+     "h": 37,
+     "w": 218,
+     "current": null
+    },
+    {
+     "t": "Examples",
+     "h": 37,
+     "w": 218,
+     "current": null
+    },
+    {
+     "t": "GitHub",
+     "h": 37,
+     "w": 218,
+     "current": null
+    }
+   ],
+   "backdrop": {
+    "present": true,
+    "z": "40",
+    "inset": "0px"
+   },
+   "active": "a:\"Home\"",
+   "scrollW": 375,
+   "innerW": 375
+  },
+  "hitOutside": {
+   "tag": "DIV",
+   "id": "",
+   "cls": "u50 u56 u164",
+   "z": "40",
+   "pos": "fixed"
+  },
+  "pointerOutsideClose": {
+   "expanded": "false",
+   "pill": {
+    "w": 68,
+    "h": 44,
+    "x": 120,
+    "y": 6
+   },
+   "menu": {
+    "inert": true,
+    "ariaHidden": "true",
+    "display": "none",
+    "visibility": "visible",
+    "opacity": "1",
+    "x": 0,
+    "y": 0,
+    "w": 0,
+    "h": 0,
+    "focusFirst": false
+   },
+   "items": [
+    {
+     "t": "Home",
+     "h": 0,
+     "w": 0,
+     "current": null
+    },
+    {
+     "t": "Docs",
+     "h": 0,
+     "w": 0,
+     "current": "page"
+    },
+    {
+     "t": "Design System",
+     "h": 0,
+     "w": 0,
+     "current": null
+    },
+    {
+     "t": "Examples",
+     "h": 0,
+     "w": 0,
+     "current": null
+    },
+    {
+     "t": "GitHub",
+     "h": 0,
+     "w": 0,
+     "current": null
+    }
+   ],
+   "backdrop": {
+    "present": false
+   },
+   "active": "button[Docs, switch site]:\"Docs\"",
+   "scrollW": 375,
+   "innerW": 375
+  },
+  "reopened": {
+   "expanded": "true",
+   "pill": {
+    "w": 68,
+    "h": 44,
+    "x": 120,
+    "y": 6
+   },
+   "menu": {
+    "inert": false,
+    "ariaHidden": null,
+    "display": "flex",
+    "visibility": "visible",
+    "opacity": "1",
+    "x": 8,
+    "y": 56,
+    "w": 220,
+    "h": 195,
+    "focusFirst": true
+   },
+   "items": [
+    {
+     "t": "Home",
+     "h": 37,
+     "w": 218,
+     "current": null
+    },
+    {
+     "t": "Docs",
+     "h": 37,
+     "w": 218,
+     "current": "page"
+    },
+    {
+     "t": "Design System",
+     "h": 37,
+     "w": 218,
+     "current": null
+    },
+    {
+     "t": "Examples",
+     "h": 37,
+     "w": 218,
+     "current": null
+    },
+    {
+     "t": "GitHub",
+     "h": 37,
+     "w": 218,
+     "current": null
+    }
+   ],
+   "backdrop": {
+    "present": true,
+    "z": "40",
+    "inset": "0px"
+   },
+   "active": "a:\"Home\"",
+   "scrollW": 375,
+   "innerW": 375
+  },
+  "pillToggleClose": {
+   "expanded": "false",
+   "pill": {
+    "w": 68,
+    "h": 44,
+    "x": 120,
+    "y": 6
+   },
+   "menu": {
+    "inert": true,
+    "ariaHidden": "true",
+    "display": "none",
+    "visibility": "visible",
+    "opacity": "1",
+    "x": 0,
+    "y": 0,
+    "w": 0,
+    "h": 0,
+    "focusFirst": false
+   },
+   "items": [
+    {
+     "t": "Home",
+     "h": 0,
+     "w": 0,
+     "current": null
+    },
+    {
+     "t": "Docs",
+     "h": 0,
+     "w": 0,
+     "current": "page"
+    },
+    {
+     "t": "Design System",
+     "h": 0,
+     "w": 0,
+     "current": null
+    },
+    {
+     "t": "Examples",
+     "h": 0,
+     "w": 0,
+     "current": null
+    },
+    {
+     "t": "GitHub",
+     "h": 0,
+     "w": 0,
+     "current": null
+    }
+   ],
+   "backdrop": {
+    "present": false
+   },
+   "active": "button[Docs, switch site]:\"Docs\"",
+   "scrollW": 375,
+   "innerW": 375
+  }
+ },
+ {
+  "site": "design",
+  "steps": [
+   {
+    "what": "closed",
+    "expanded": "false",
+    "pill": {
+     "w": 130,
+     "h": 44,
+     "x": 120,
+     "y": 6
+    },
+    "menu": {
+     "inert": true,
+     "ariaHidden": "true",
+     "display": "none",
+     "visibility": "visible",
+     "opacity": "1",
+     "x": 0,
+     "y": 0,
+     "w": 0,
+     "h": 0,
+     "focusFirst": false
+    },
+    "items": [
+     {
+      "t": "Home",
+      "h": 0,
+      "w": 0,
+      "current": null
+     },
+     {
+      "t": "Docs",
+      "h": 0,
+      "w": 0,
+      "current": null
+     },
+     {
+      "t": "Design System",
+      "h": 0,
+      "w": 0,
+      "current": "page"
+     },
+     {
+      "t": "Examples",
+      "h": 0,
+      "w": 0,
+      "current": null
+     },
+     {
+      "t": "GitHub",
+      "h": 0,
+      "w": 0,
+      "current": null
+     }
+    ],
+    "backdrop": {
+     "present": false
+    },
+    "active": "body:\"const RWV='820e176c'\"",
+    "scrollW": 375,
+    "innerW": 375
+   },
+   {
+    "what": "after Enter on the pill",
+    "expanded": "true",
+    "pill": {
+     "w": 130,
+     "h": 44,
+     "x": 120,
+     "y": 6
+    },
+    "menu": {
+     "inert": false,
+     "ariaHidden": null,
+     "display": "flex",
+     "visibility": "visible",
+     "opacity": "1",
+     "x": 8,
+     "y": 56,
+     "w": 220,
+     "h": 195,
+     "focusFirst": true
+    },
+    "items": [
+     {
+      "t": "Home",
+      "h": 37,
+      "w": 218,
+      "current": null
+     },
+     {
+      "t": "Docs",
+      "h": 37,
+      "w": 218,
+      "current": null
+     },
+     {
+      "t": "Design System",
+      "h": 37,
+      "w": 218,
+      "current": "page"
+     },
+     {
+      "t": "Examples",
+      "h": 37,
+      "w": 218,
+      "current": null
+     },
+     {
+      "t": "GitHub",
+      "h": 37,
+      "w": 218,
+      "current": null
+     }
+    ],
+    "backdrop": {
+     "present": true,
+     "z": "40",
+     "inset": "0px"
+    },
+    "active": "a:\"Home\"",
+    "scrollW": 375,
+    "innerW": 375
+   },
+   {
+    "what": "after ArrowDown in the menu",
+    "expanded": "true",
+    "pill": {
+     "w": 130,
+     "h": 44,
+     "x": 120,
+     "y": 6
+    },
+    "menu": {
+     "inert": false,
+     "ariaHidden": null,
+     "display": "flex",
+     "visibility": "visible",
+     "opacity": "1",
+     "x": 8,
+     "y": 56,
+     "w": 220,
+     "h": 195,
+     "focusFirst": true
+    },
+    "items": [
+     {
+      "t": "Home",
+      "h": 37,
+      "w": 218,
+      "current": null
+     },
+     {
+      "t": "Docs",
+      "h": 37,
+      "w": 218,
+      "current": null
+     },
+     {
+      "t": "Design System",
+      "h": 37,
+      "w": 218,
+      "current": "page"
+     },
+     {
+      "t": "Examples",
+      "h": 37,
+      "w": 218,
+      "current": null
+     },
+     {
+      "t": "GitHub",
+      "h": 37,
+      "w": 218,
+      "current": null
+     }
+    ],
+    "backdrop": {
+     "present": true,
+     "z": "40",
+     "inset": "0px"
+    },
+    "active": "a:\"Docs\"",
+    "scrollW": 375,
+    "innerW": 375
+   },
+   {
+    "what": "after Escape",
+    "expanded": "false",
+    "pill": {
+     "w": 130,
+     "h": 44,
+     "x": 120,
+     "y": 6
+    },
+    "menu": {
+     "inert": true,
+     "ariaHidden": "true",
+     "display": "none",
+     "visibility": "visible",
+     "opacity": "1",
+     "x": 0,
+     "y": 0,
+     "w": 0,
+     "h": 0,
+     "focusFirst": false
+    },
+    "items": [
+     {
+      "t": "Home",
+      "h": 0,
+      "w": 0,
+      "current": null
+     },
+     {
+      "t": "Docs",
+      "h": 0,
+      "w": 0,
+      "current": null
+     },
+     {
+      "t": "Design System",
+      "h": 0,
+      "w": 0,
+      "current": "page"
+     },
+     {
+      "t": "Examples",
+      "h": 0,
+      "w": 0,
+      "current": null
+     },
+     {
+      "t": "GitHub",
+      "h": 0,
+      "w": 0,
+      "current": null
+     }
+    ],
+    "backdrop": {
+     "present": false
+    },
+    "active": "button[Design System, switch site]:\"Design System\"",
+    "scrollW": 375,
+    "innerW": 375
+   },
+   {
+    "what": "after a click on the pill",
+    "expanded": "true",
+    "pill": {
+     "w": 130,
+     "h": 44,
+     "x": 120,
+     "y": 6
+    },
+    "menu": {
+     "inert": false,
+     "ariaHidden": null,
+     "display": "flex",
+     "visibility": "visible",
+     "opacity": "1",
+     "x": 8,
+     "y": 56,
+     "w": 220,
+     "h": 195,
+     "focusFirst": true
+    },
+    "items": [
+     {
+      "t": "Home",
+      "h": 37,
+      "w": 218,
+      "current": null
+     },
+     {
+      "t": "Docs",
+      "h": 37,
+      "w": 218,
+      "current": null
+     },
+     {
+      "t": "Design System",
+      "h": 37,
+      "w": 218,
+      "current": "page"
+     },
+     {
+      "t": "Examples",
+      "h": 37,
+      "w": 218,
+      "current": null
+     },
+     {
+      "t": "GitHub",
+      "h": 37,
+      "w": 218,
+      "current": null
+     }
+    ],
+    "backdrop": {
+     "present": true,
+     "z": "40",
+     "inset": "0px"
+    },
+    "active": "a:\"Home\"",
+    "scrollW": 375,
+    "innerW": 375
+   },
+   {
+    "what": "after a click at 30,600",
+    "expanded": "false",
+    "pill": {
+     "w": 130,
+     "h": 44,
+     "x": 120,
+     "y": 6
+    },
+    "menu": {
+     "inert": true,
+     "ariaHidden": "true",
+     "display": "none",
+     "visibility": "visible",
+     "opacity": "1",
+     "x": 0,
+     "y": 0,
+     "w": 0,
+     "h": 0,
+     "focusFirst": false
+    },
+    "items": [
+     {
+      "t": "Home",
+      "h": 0,
+      "w": 0,
+      "current": null
+     },
+     {
+      "t": "Docs",
+      "h": 0,
+      "w": 0,
+      "current": null
+     },
+     {
+      "t": "Design System",
+      "h": 0,
+      "w": 0,
+      "current": "page"
+     },
+     {
+      "t": "Examples",
+      "h": 0,
+      "w": 0,
+      "current": null
+     },
+     {
+      "t": "GitHub",
+      "h": 0,
+      "w": 0,
+      "current": null
+     }
+    ],
+    "backdrop": {
+     "present": false
+    },
+    "active": "button[Design System, switch site]:\"Design System\"",
+    "scrollW": 375,
+    "innerW": 375
+   },
+   {
+    "what": "after a second click on the pill",
+    "expanded": "false",
+    "pill": {
+     "w": 130,
+     "h": 44,
+     "x": 120,
+     "y": 6
+    },
+    "menu": {
+     "inert": true,
+     "ariaHidden": "true",
+     "display": "none",
+     "visibility": "visible",
+     "opacity": "1",
+     "x": 0,
+     "y": 0,
+     "w": 0,
+     "h": 0,
+     "focusFirst": false
+    },
+    "items": [
+     {
+      "t": "Home",
+      "h": 0,
+      "w": 0,
+      "current": null
+     },
+     {
+      "t": "Docs",
+      "h": 0,
+      "w": 0,
+      "current": null
+     },
+     {
+      "t": "Design System",
+      "h": 0,
+      "w": 0,
+      "current": "page"
+     },
+     {
+      "t": "Examples",
+      "h": 0,
+      "w": 0,
+      "current": null
+     },
+     {
+      "t": "GitHub",
+      "h": 0,
+      "w": 0,
+      "current": null
+     }
+    ],
+    "backdrop": {
+     "present": false
+    },
+    "active": "button[Design System, switch site]:\"Design System\"",
+    "scrollW": 375,
+    "innerW": 375
+   }
+  ],
+  "closed": {
+   "expanded": "false",
+   "pill": {
+    "w": 130,
+    "h": 44,
+    "x": 120,
+    "y": 6
+   },
+   "menu": {
+    "inert": true,
+    "ariaHidden": "true",
+    "display": "none",
+    "visibility": "visible",
+    "opacity": "1",
+    "x": 0,
+    "y": 0,
+    "w": 0,
+    "h": 0,
+    "focusFirst": false
+   },
+   "items": [
+    {
+     "t": "Home",
+     "h": 0,
+     "w": 0,
+     "current": null
+    },
+    {
+     "t": "Docs",
+     "h": 0,
+     "w": 0,
+     "current": null
+    },
+    {
+     "t": "Design System",
+     "h": 0,
+     "w": 0,
+     "current": "page"
+    },
+    {
+     "t": "Examples",
+     "h": 0,
+     "w": 0,
+     "current": null
+    },
+    {
+     "t": "GitHub",
+     "h": 0,
+     "w": 0,
+     "current": null
+    }
+   ],
+   "backdrop": {
+    "present": false
+   },
+   "active": "body:\"const RWV='820e176c'\"",
+   "scrollW": 375,
+   "innerW": 375
+  },
+  "afterEnter": {
+   "expanded": "true",
+   "pill": {
+    "w": 130,
+    "h": 44,
+    "x": 120,
+    "y": 6
+   },
+   "menu": {
+    "inert": false,
+    "ariaHidden": null,
+    "display": "flex",
+    "visibility": "visible",
+    "opacity": "1",
+    "x": 8,
+    "y": 56,
+    "w": 220,
+    "h": 195,
+    "focusFirst": true
+   },
+   "items": [
+    {
+     "t": "Home",
+     "h": 37,
+     "w": 218,
+     "current": null
+    },
+    {
+     "t": "Docs",
+     "h": 37,
+     "w": 218,
+     "current": null
+    },
+    {
+     "t": "Design System",
+     "h": 37,
+     "w": 218,
+     "current": "page"
+    },
+    {
+     "t": "Examples",
+     "h": 37,
+     "w": 218,
+     "current": null
+    },
+    {
+     "t": "GitHub",
+     "h": 37,
+     "w": 218,
+     "current": null
+    }
+   ],
+   "backdrop": {
+    "present": true,
+    "z": "40",
+    "inset": "0px"
+   },
+   "active": "a:\"Home\"",
+   "scrollW": 375,
+   "innerW": 375
+  },
+  "focusBackOnEscape": true,
+  "pointerOpen": {
+   "expanded": "true",
+   "pill": {
+    "w": 130,
+    "h": 44,
+    "x": 120,
+    "y": 6
+   },
+   "menu": {
+    "inert": false,
+    "ariaHidden": null,
+    "display": "flex",
+    "visibility": "visible",
+    "opacity": "1",
+    "x": 8,
+    "y": 56,
+    "w": 220,
+    "h": 195,
+    "focusFirst": true
+   },
+   "items": [
+    {
+     "t": "Home",
+     "h": 37,
+     "w": 218,
+     "current": null
+    },
+    {
+     "t": "Docs",
+     "h": 37,
+     "w": 218,
+     "current": null
+    },
+    {
+     "t": "Design System",
+     "h": 37,
+     "w": 218,
+     "current": "page"
+    },
+    {
+     "t": "Examples",
+     "h": 37,
+     "w": 218,
+     "current": null
+    },
+    {
+     "t": "GitHub",
+     "h": 37,
+     "w": 218,
+     "current": null
+    }
+   ],
+   "backdrop": {
+    "present": true,
+    "z": "40",
+    "inset": "0px"
+   },
+   "active": "a:\"Home\"",
+   "scrollW": 375,
+   "innerW": 375
+  },
+  "hitOutside": {
+   "tag": "DIV",
+   "id": "",
+   "cls": "u50 u56 u164",
+   "z": "40",
+   "pos": "fixed"
+  },
+  "pointerOutsideClose": {
+   "expanded": "false",
+   "pill": {
+    "w": 130,
+    "h": 44,
+    "x": 120,
+    "y": 6
+   },
+   "menu": {
+    "inert": true,
+    "ariaHidden": "true",
+    "display": "none",
+    "visibility": "visible",
+    "opacity": "1",
+    "x": 0,
+    "y": 0,
+    "w": 0,
+    "h": 0,
+    "focusFirst": false
+   },
+   "items": [
+    {
+     "t": "Home",
+     "h": 0,
+     "w": 0,
+     "current": null
+    },
+    {
+     "t": "Docs",
+     "h": 0,
+     "w": 0,
+     "current": null
+    },
+    {
+     "t": "Design System",
+     "h": 0,
+     "w": 0,
+     "current": "page"
+    },
+    {
+     "t": "Examples",
+     "h": 0,
+     "w": 0,
+     "current": null
+    },
+    {
+     "t": "GitHub",
+     "h": 0,
+     "w": 0,
+     "current": null
+    }
+   ],
+   "backdrop": {
+    "present": false
+   },
+   "active": "button[Design System, switch site]:\"Design System\"",
+   "scrollW": 375,
+   "innerW": 375
+  },
+  "reopened": {
+   "expanded": "true",
+   "pill": {
+    "w": 130,
+    "h": 44,
+    "x": 120,
+    "y": 6
+   },
+   "menu": {
+    "inert": false,
+    "ariaHidden": null,
+    "display": "flex",
+    "visibility": "visible",
+    "opacity": "1",
+    "x": 8,
+    "y": 56,
+    "w": 220,
+    "h": 195,
+    "focusFirst": true
+   },
+   "items": [
+    {
+     "t": "Home",
+     "h": 37,
+     "w": 218,
+     "current": null
+    },
+    {
+     "t": "Docs",
+     "h": 37,
+     "w": 218,
+     "current": null
+    },
+    {
+     "t": "Design System",
+     "h": 37,
+     "w": 218,
+     "current": "page"
+    },
+    {
+     "t": "Examples",
+     "h": 37,
+     "w": 218,
+     "current": null
+    },
+    {
+     "t": "GitHub",
+     "h": 37,
+     "w": 218,
+     "current": null
+    }
+   ],
+   "backdrop": {
+    "present": true,
+    "z": "40",
+    "inset": "0px"
+   },
+   "active": "a:\"Home\"",
+   "scrollW": 375,
+   "innerW": 375
+  },
+  "pillToggleClose": {
+   "expanded": "false",
+   "pill": {
+    "w": 130,
+    "h": 44,
+    "x": 120,
+    "y": 6
+   },
+   "menu": {
+    "inert": true,
+    "ariaHidden": "true",
+    "display": "none",
+    "visibility": "visible",
+    "opacity": "1",
+    "x": 0,
+    "y": 0,
+    "w": 0,
+    "h": 0,
+    "focusFirst": false
+   },
+   "items": [
+    {
+     "t": "Home",
+     "h": 0,
+     "w": 0,
+     "current": null
+    },
+    {
+     "t": "Docs",
+     "h": 0,
+     "w": 0,
+     "current": null
+    },
+    {
+     "t": "Design System",
+     "h": 0,
+     "w": 0,
+     "current": "page"
+    },
+    {
+     "t": "Examples",
+     "h": 0,
+     "w": 0,
+     "current": null
+    },
+    {
+     "t": "GitHub",
+     "h": 0,
+     "w": 0,
+     "current": null
+    }
+   ],
+   "backdrop": {
+    "present": false
+   },
+   "active": "button[Design System, switch site]:\"Design System\"",
+   "scrollW": 375,
+   "innerW": 375
+  }
+ },
+ {
+  "site": "examples",
+  "steps": [
+   {
+    "what": "closed",
+    "expanded": "false",
+    "pill": {
+     "w": 97,
+     "h": 44,
+     "x": 68,
+     "y": 6
+    },
+    "menu": {
+     "inert": true,
+     "ariaHidden": "true",
+     "display": "none",
+     "visibility": "visible",
+     "opacity": "1",
+     "x": 0,
+     "y": 0,
+     "w": 0,
+     "h": 0,
+     "focusFirst": false
+    },
+    "items": [
+     {
+      "t": "Home",
+      "h": 0,
+      "w": 0,
+      "current": null
+     },
+     {
+      "t": "Docs",
+      "h": 0,
+      "w": 0,
+      "current": null
+     },
+     {
+      "t": "Design System",
+      "h": 0,
+      "w": 0,
+      "current": null
+     },
+     {
+      "t": "Examples",
+      "h": 0,
+      "w": 0,
+      "current": "page"
+     },
+     {
+      "t": "GitHub",
+      "h": 0,
+      "w": 0,
+      "current": null
+     }
+    ],
+    "backdrop": {
+     "present": false
+    },
+    "active": "body:\"const RWV='820e176c'\"",
+    "scrollW": 375,
+    "innerW": 375
+   },
+   {
+    "what": "after Enter on the pill",
+    "expanded": "true",
+    "pill": {
+     "w": 97,
+     "h": 44,
+     "x": 68,
+     "y": 6
+    },
+    "menu": {
+     "inert": false,
+     "ariaHidden": null,
+     "display": "flex",
+     "visibility": "visible",
+     "opacity": "1",
+     "x": 8,
+     "y": 56,
+     "w": 220,
+     "h": 195,
+     "focusFirst": true
+    },
+    "items": [
+     {
+      "t": "Home",
+      "h": 37,
+      "w": 218,
+      "current": null
+     },
+     {
+      "t": "Docs",
+      "h": 37,
+      "w": 218,
+      "current": null
+     },
+     {
+      "t": "Design System",
+      "h": 37,
+      "w": 218,
+      "current": null
+     },
+     {
+      "t": "Examples",
+      "h": 37,
+      "w": 218,
+      "current": "page"
+     },
+     {
+      "t": "GitHub",
+      "h": 37,
+      "w": 218,
+      "current": null
+     }
+    ],
+    "backdrop": {
+     "present": true,
+     "z": "40",
+     "inset": "0px"
+    },
+    "active": "a:\"Home\"",
+    "scrollW": 375,
+    "innerW": 375
+   },
+   {
+    "what": "after ArrowDown in the menu",
+    "expanded": "true",
+    "pill": {
+     "w": 97,
+     "h": 44,
+     "x": 68,
+     "y": 6
+    },
+    "menu": {
+     "inert": false,
+     "ariaHidden": null,
+     "display": "flex",
+     "visibility": "visible",
+     "opacity": "1",
+     "x": 8,
+     "y": 56,
+     "w": 220,
+     "h": 195,
+     "focusFirst": true
+    },
+    "items": [
+     {
+      "t": "Home",
+      "h": 37,
+      "w": 218,
+      "current": null
+     },
+     {
+      "t": "Docs",
+      "h": 37,
+      "w": 218,
+      "current": null
+     },
+     {
+      "t": "Design System",
+      "h": 37,
+      "w": 218,
+      "current": null
+     },
+     {
+      "t": "Examples",
+      "h": 37,
+      "w": 218,
+      "current": "page"
+     },
+     {
+      "t": "GitHub",
+      "h": 37,
+      "w": 218,
+      "current": null
+     }
+    ],
+    "backdrop": {
+     "present": true,
+     "z": "40",
+     "inset": "0px"
+    },
+    "active": "a:\"Docs\"",
+    "scrollW": 375,
+    "innerW": 375
+   },
+   {
+    "what": "after Escape",
+    "expanded": "false",
+    "pill": {
+     "w": 97,
+     "h": 44,
+     "x": 68,
+     "y": 6
+    },
+    "menu": {
+     "inert": true,
+     "ariaHidden": "true",
+     "display": "none",
+     "visibility": "visible",
+     "opacity": "1",
+     "x": 0,
+     "y": 0,
+     "w": 0,
+     "h": 0,
+     "focusFirst": false
+    },
+    "items": [
+     {
+      "t": "Home",
+      "h": 0,
+      "w": 0,
+      "current": null
+     },
+     {
+      "t": "Docs",
+      "h": 0,
+      "w": 0,
+      "current": null
+     },
+     {
+      "t": "Design System",
+      "h": 0,
+      "w": 0,
+      "current": null
+     },
+     {
+      "t": "Examples",
+      "h": 0,
+      "w": 0,
+      "current": "page"
+     },
+     {
+      "t": "GitHub",
+      "h": 0,
+      "w": 0,
+      "current": null
+     }
+    ],
+    "backdrop": {
+     "present": false
+    },
+    "active": "button[Examples, switch site]:\"Examples\"",
+    "scrollW": 375,
+    "innerW": 375
+   },
+   {
+    "what": "after a click on the pill",
+    "expanded": "true",
+    "pill": {
+     "w": 97,
+     "h": 44,
+     "x": 68,
+     "y": 6
+    },
+    "menu": {
+     "inert": false,
+     "ariaHidden": null,
+     "display": "flex",
+     "visibility": "visible",
+     "opacity": "1",
+     "x": 8,
+     "y": 56,
+     "w": 220,
+     "h": 195,
+     "focusFirst": true
+    },
+    "items": [
+     {
+      "t": "Home",
+      "h": 37,
+      "w": 218,
+      "current": null
+     },
+     {
+      "t": "Docs",
+      "h": 37,
+      "w": 218,
+      "current": null
+     },
+     {
+      "t": "Design System",
+      "h": 37,
+      "w": 218,
+      "current": null
+     },
+     {
+      "t": "Examples",
+      "h": 37,
+      "w": 218,
+      "current": "page"
+     },
+     {
+      "t": "GitHub",
+      "h": 37,
+      "w": 218,
+      "current": null
+     }
+    ],
+    "backdrop": {
+     "present": true,
+     "z": "40",
+     "inset": "0px"
+    },
+    "active": "a:\"Home\"",
+    "scrollW": 375,
+    "innerW": 375
+   },
+   {
+    "what": "after a click at 30,600",
+    "expanded": "false",
+    "pill": {
+     "w": 97,
+     "h": 44,
+     "x": 68,
+     "y": 6
+    },
+    "menu": {
+     "inert": true,
+     "ariaHidden": "true",
+     "display": "none",
+     "visibility": "visible",
+     "opacity": "1",
+     "x": 0,
+     "y": 0,
+     "w": 0,
+     "h": 0,
+     "focusFirst": false
+    },
+    "items": [
+     {
+      "t": "Home",
+      "h": 0,
+      "w": 0,
+      "current": null
+     },
+     {
+      "t": "Docs",
+      "h": 0,
+      "w": 0,
+      "current": null
+     },
+     {
+      "t": "Design System",
+      "h": 0,
+      "w": 0,
+      "current": null
+     },
+     {
+      "t": "Examples",
+      "h": 0,
+      "w": 0,
+      "current": "page"
+     },
+     {
+      "t": "GitHub",
+      "h": 0,
+      "w": 0,
+      "current": null
+     }
+    ],
+    "backdrop": {
+     "present": false
+    },
+    "active": "button[Examples, switch site]:\"Examples\"",
+    "scrollW": 375,
+    "innerW": 375
+   },
+   {
+    "what": "after a second click on the pill",
+    "expanded": "false",
+    "pill": {
+     "w": 97,
+     "h": 44,
+     "x": 68,
+     "y": 6
+    },
+    "menu": {
+     "inert": true,
+     "ariaHidden": "true",
+     "display": "none",
+     "visibility": "visible",
+     "opacity": "1",
+     "x": 0,
+     "y": 0,
+     "w": 0,
+     "h": 0,
+     "focusFirst": false
+    },
+    "items": [
+     {
+      "t": "Home",
+      "h": 0,
+      "w": 0,
+      "current": null
+     },
+     {
+      "t": "Docs",
+      "h": 0,
+      "w": 0,
+      "current": null
+     },
+     {
+      "t": "Design System",
+      "h": 0,
+      "w": 0,
+      "current": null
+     },
+     {
+      "t": "Examples",
+      "h": 0,
+      "w": 0,
+      "current": "page"
+     },
+     {
+      "t": "GitHub",
+      "h": 0,
+      "w": 0,
+      "current": null
+     }
+    ],
+    "backdrop": {
+     "present": false
+    },
+    "active": "button[Examples, switch site]:\"Examples\"",
+    "scrollW": 375,
+    "innerW": 375
+   }
+  ],
+  "closed": {
+   "expanded": "false",
+   "pill": {
+    "w": 97,
+    "h": 44,
+    "x": 68,
+    "y": 6
+   },
+   "menu": {
+    "inert": true,
+    "ariaHidden": "true",
+    "display": "none",
+    "visibility": "visible",
+    "opacity": "1",
+    "x": 0,
+    "y": 0,
+    "w": 0,
+    "h": 0,
+    "focusFirst": false
+   },
+   "items": [
+    {
+     "t": "Home",
+     "h": 0,
+     "w": 0,
+     "current": null
+    },
+    {
+     "t": "Docs",
+     "h": 0,
+     "w": 0,
+     "current": null
+    },
+    {
+     "t": "Design System",
+     "h": 0,
+     "w": 0,
+     "current": null
+    },
+    {
+     "t": "Examples",
+     "h": 0,
+     "w": 0,
+     "current": "page"
+    },
+    {
+     "t": "GitHub",
+     "h": 0,
+     "w": 0,
+     "current": null
+    }
+   ],
+   "backdrop": {
+    "present": false
+   },
+   "active": "body:\"const RWV='820e176c'\"",
+   "scrollW": 375,
+   "innerW": 375
+  },
+  "afterEnter": {
+   "expanded": "true",
+   "pill": {
+    "w": 97,
+    "h": 44,
+    "x": 68,
+    "y": 6
+   },
+   "menu": {
+    "inert": false,
+    "ariaHidden": null,
+    "display": "flex",
+    "visibility": "visible",
+    "opacity": "1",
+    "x": 8,
+    "y": 56,
+    "w": 220,
+    "h": 195,
+    "focusFirst": true
+   },
+   "items": [
+    {
+     "t": "Home",
+     "h": 37,
+     "w": 218,
+     "current": null
+    },
+    {
+     "t": "Docs",
+     "h": 37,
+     "w": 218,
+     "current": null
+    },
+    {
+     "t": "Design System",
+     "h": 37,
+     "w": 218,
+     "current": null
+    },
+    {
+     "t": "Examples",
+     "h": 37,
+     "w": 218,
+     "current": "page"
+    },
+    {
+     "t": "GitHub",
+     "h": 37,
+     "w": 218,
+     "current": null
+    }
+   ],
+   "backdrop": {
+    "present": true,
+    "z": "40",
+    "inset": "0px"
+   },
+   "active": "a:\"Home\"",
+   "scrollW": 375,
+   "innerW": 375
+  },
+  "focusBackOnEscape": true,
+  "pointerOpen": {
+   "expanded": "true",
+   "pill": {
+    "w": 97,
+    "h": 44,
+    "x": 68,
+    "y": 6
+   },
+   "menu": {
+    "inert": false,
+    "ariaHidden": null,
+    "display": "flex",
+    "visibility": "visible",
+    "opacity": "1",
+    "x": 8,
+    "y": 56,
+    "w": 220,
+    "h": 195,
+    "focusFirst": true
+   },
+   "items": [
+    {
+     "t": "Home",
+     "h": 37,
+     "w": 218,
+     "current": null
+    },
+    {
+     "t": "Docs",
+     "h": 37,
+     "w": 218,
+     "current": null
+    },
+    {
+     "t": "Design System",
+     "h": 37,
+     "w": 218,
+     "current": null
+    },
+    {
+     "t": "Examples",
+     "h": 37,
+     "w": 218,
+     "current": "page"
+    },
+    {
+     "t": "GitHub",
+     "h": 37,
+     "w": 218,
+     "current": null
+    }
+   ],
+   "backdrop": {
+    "present": true,
+    "z": "40",
+    "inset": "0px"
+   },
+   "active": "a:\"Home\"",
+   "scrollW": 375,
+   "innerW": 375
+  },
+  "hitOutside": {
+   "tag": "DIV",
+   "id": "",
+   "cls": "u50 u56 u164",
+   "z": "40",
+   "pos": "fixed"
+  },
+  "pointerOutsideClose": {
+   "expanded": "false",
+   "pill": {
+    "w": 97,
+    "h": 44,
+    "x": 68,
+    "y": 6
+   },
+   "menu": {
+    "inert": true,
+    "ariaHidden": "true",
+    "display": "none",
+    "visibility": "visible",
+    "opacity": "1",
+    "x": 0,
+    "y": 0,
+    "w": 0,
+    "h": 0,
+    "focusFirst": false
+   },
+   "items": [
+    {
+     "t": "Home",
+     "h": 0,
+     "w": 0,
+     "current": null
+    },
+    {
+     "t": "Docs",
+     "h": 0,
+     "w": 0,
+     "current": null
+    },
+    {
+     "t": "Design System",
+     "h": 0,
+     "w": 0,
+     "current": null
+    },
+    {
+     "t": "Examples",
+     "h": 0,
+     "w": 0,
+     "current": "page"
+    },
+    {
+     "t": "GitHub",
+     "h": 0,
+     "w": 0,
+     "current": null
+    }
+   ],
+   "backdrop": {
+    "present": false
+   },
+   "active": "button[Examples, switch site]:\"Examples\"",
+   "scrollW": 375,
+   "innerW": 375
+  },
+  "reopened": {
+   "expanded": "true",
+   "pill": {
+    "w": 97,
+    "h": 44,
+    "x": 68,
+    "y": 6
+   },
+   "menu": {
+    "inert": false,
+    "ariaHidden": null,
+    "display": "flex",
+    "visibility": "visible",
+    "opacity": "1",
+    "x": 8,
+    "y": 56,
+    "w": 220,
+    "h": 195,
+    "focusFirst": true
+   },
+   "items": [
+    {
+     "t": "Home",
+     "h": 37,
+     "w": 218,
+     "current": null
+    },
+    {
+     "t": "Docs",
+     "h": 37,
+     "w": 218,
+     "current": null
+    },
+    {
+     "t": "Design System",
+     "h": 37,
+     "w": 218,
+     "current": null
+    },
+    {
+     "t": "Examples",
+     "h": 37,
+     "w": 218,
+     "current": "page"
+    },
+    {
+     "t": "GitHub",
+     "h": 37,
+     "w": 218,
+     "current": null
+    }
+   ],
+   "backdrop": {
+    "present": true,
+    "z": "40",
+    "inset": "0px"
+   },
+   "active": "a:\"Home\"",
+   "scrollW": 375,
+   "innerW": 375
+  },
+  "pillToggleClose": {
+   "expanded": "false",
+   "pill": {
+    "w": 97,
+    "h": 44,
+    "x": 68,
+    "y": 6
+   },
+   "menu": {
+    "inert": true,
+    "ariaHidden": "true",
+    "display": "none",
+    "visibility": "visible",
+    "opacity": "1",
+    "x": 0,
+    "y": 0,
+    "w": 0,
+    "h": 0,
+    "focusFirst": false
+   },
+   "items": [
+    {
+     "t": "Home",
+     "h": 0,
+     "w": 0,
+     "current": null
+    },
+    {
+     "t": "Docs",
+     "h": 0,
+     "w": 0,
+     "current": null
+    },
+    {
+     "t": "Design System",
+     "h": 0,
+     "w": 0,
+     "current": null
+    },
+    {
+     "t": "Examples",
+     "h": 0,
+     "w": 0,
+     "current": "page"
+    },
+    {
+     "t": "GitHub",
+     "h": 0,
+     "w": 0,
+     "current": null
+    }
+   ],
+   "backdrop": {
+    "present": false
+   },
+   "active": "button[Examples, switch site]:\"Examples\"",
+   "scrollW": 375,
+   "innerW": 375
+  }
+ }
+]

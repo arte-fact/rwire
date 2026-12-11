@@ -1,0 +1,2042 @@
+[
+ {
+  "site": "rwire.dev",
+  "url": "https://rwire.dev/",
+  "checks": [
+   {
+    "ok": true,
+    "what": "header, switch button and menu present",
+    "detail": "ok"
+   },
+   {
+    "ok": true,
+    "what": "menu is inert when closed",
+    "detail": "inert=true"
+   },
+   {
+    "ok": true,
+    "what": "menu has aria-hidden=true when closed",
+    "detail": "true"
+   },
+   {
+    "ok": true,
+    "what": "switch says aria-expanded=false when closed",
+    "detail": "false"
+   },
+   {
+    "ok": true,
+    "what": "switch says aria-haspopup=menu",
+    "detail": "menu"
+   },
+   {
+    "ok": true,
+    "what": "menu is not painted when closed",
+    "detail": "display=none visibility=visible opacity=1 w=0"
+   },
+   {
+    "ok": true,
+    "what": "no horizontal overflow at 375",
+    "detail": "scrollWidth 375 / viewport 375"
+   },
+   {
+    "ok": true,
+    "what": "switch target is at least 44x44",
+    "detail": "73x44"
+   },
+   {
+    "ok": true,
+    "what": "no tab stop inside the closed menu",
+    "detail": "entries: a:\"Skip to content\" | a:\"rwire\" | button[Home, switch site]:\"Home\" | button[Toggle theme] | button[Copy] | a:\"Get Started →\""
+   },
+   {
+    "ok": false,
+    "what": "Enter opens the menu",
+    "detail": "aria-expanded=false"
+   },
+   {
+    "ok": false,
+    "what": "the open menu is not inert",
+    "detail": "inert=true"
+   },
+   {
+    "ok": true,
+    "what": "Escape closes it",
+    "detail": "aria-expanded=false"
+   },
+   {
+    "ok": true,
+    "what": "closing puts inert back",
+    "detail": "inert=true"
+   },
+   {
+    "ok": true,
+    "what": "Escape returns focus to the switch",
+    "detail": "button[Home, switch site]:\"Home\""
+   },
+   {
+    "ok": true,
+    "what": "click opens the menu",
+    "detail": "aria-expanded=true"
+   },
+   {
+    "ok": true,
+    "what": "open menu drops inert and aria-hidden",
+    "detail": "inert=false aria-hidden=null"
+   },
+   {
+    "ok": true,
+    "what": "menu is painted when open",
+    "detail": "display=flex visibility=visible opacity=1 w=220"
+   },
+   {
+    "ok": false,
+    "what": "every menu item is at least 44 px tall",
+    "detail": "Home:37 Docs:37 Design System:37 Examples:37 GitHub:37"
+   },
+   {
+    "ok": true,
+    "what": "menu stays inside the viewport",
+    "detail": "x=8 w=220 / 375"
+   },
+   {
+    "ok": true,
+    "what": "exactly one item is aria-current=page",
+    "detail": "Home"
+   },
+   {
+    "ok": false,
+    "what": "a click outside closes it",
+    "detail": "aria-expanded=true inert=false"
+   }
+  ],
+  "closed": {
+   "btn": {
+    "expanded": "false",
+    "haspopup": "menu",
+    "controls": "site-switch-menu",
+    "label": "Home, switch site",
+    "w": 73,
+    "h": 44,
+    "x": 68,
+    "y": 6
+   },
+   "menu": {
+    "inert": true,
+    "ariaHidden": "true",
+    "role": "menu",
+    "label": "rwire sites",
+    "visibility": "visible",
+    "opacity": "1",
+    "pointerEvents": "auto",
+    "display": "none",
+    "x": 0,
+    "y": 0,
+    "w": 0,
+    "h": 0
+   },
+   "items": [
+    {
+     "t": "Home",
+     "href": "/",
+     "current": "page",
+     "w": 0,
+     "h": 0,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "t": "Docs",
+     "href": "https://docs.rwire.dev",
+     "current": null,
+     "w": 0,
+     "h": 0,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "t": "Design System",
+     "href": "https://design.rwire.dev",
+     "current": null,
+     "w": 0,
+     "h": 0,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "t": "Examples",
+     "href": "https://examples.rwire.dev",
+     "current": null,
+     "w": 0,
+     "h": 0,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "t": "GitHub",
+     "href": "https://github.com/arte-fact/rwire",
+     "current": null,
+     "w": 0,
+     "h": 0,
+     "x": 0,
+     "y": 0
+    }
+   ],
+   "headerH": 56,
+   "scrollW": 375,
+   "innerW": 375,
+   "active": "body:\"const RWV='820e176c'\""
+  },
+  "tabWalkClosed": [
+   "a:\"Skip to content\"",
+   "a:\"rwire\"",
+   "button[Home, switch site]:\"Home\"",
+   "button[Toggle theme]",
+   "button[Copy]",
+   "a:\"Get Started →\"",
+   "button:\"Get Started →\"",
+   "button[Copy code]",
+   "pre[Code (rust)]:\"use rwire::{el, El, \"",
+   "textarea#www-editor:\"fn main() {\\n    let \""
+  ],
+  "focusedByTab": "textarea#www-editor:\"fn main() {\\n    let \"",
+  "openedByKey": {
+   "btn": {
+    "expanded": "false",
+    "haspopup": "menu",
+    "controls": "site-switch-menu",
+    "label": "Home, switch site",
+    "w": 73,
+    "h": 44,
+    "x": 68,
+    "y": 6
+   },
+   "menu": {
+    "inert": true,
+    "ariaHidden": "true",
+    "role": "menu",
+    "label": "rwire sites",
+    "visibility": "visible",
+    "opacity": "1",
+    "pointerEvents": "auto",
+    "display": "none",
+    "x": 0,
+    "y": 0,
+    "w": 0,
+    "h": 0
+   },
+   "items": [
+    {
+     "t": "Home",
+     "href": "/",
+     "current": "page",
+     "w": 0,
+     "h": 0,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "t": "Docs",
+     "href": "https://docs.rwire.dev",
+     "current": null,
+     "w": 0,
+     "h": 0,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "t": "Design System",
+     "href": "https://design.rwire.dev",
+     "current": null,
+     "w": 0,
+     "h": 0,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "t": "Examples",
+     "href": "https://examples.rwire.dev",
+     "current": null,
+     "w": 0,
+     "h": 0,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "t": "GitHub",
+     "href": "https://github.com/arte-fact/rwire",
+     "current": null,
+     "w": 0,
+     "h": 0,
+     "x": 0,
+     "y": 0
+    }
+   ],
+   "headerH": 56,
+   "scrollW": 375,
+   "innerW": 375,
+   "active": "button[Home, switch site]:\"Home\""
+  },
+  "afterArrowDown": "button[Home, switch site]:\"Home\"",
+  "afterEscape": {
+   "btn": {
+    "expanded": "false",
+    "haspopup": "menu",
+    "controls": "site-switch-menu",
+    "label": "Home, switch site",
+    "w": 73,
+    "h": 44,
+    "x": 68,
+    "y": 6
+   },
+   "menu": {
+    "inert": true,
+    "ariaHidden": "true",
+    "role": "menu",
+    "label": "rwire sites",
+    "visibility": "visible",
+    "opacity": "1",
+    "pointerEvents": "auto",
+    "display": "none",
+    "x": 0,
+    "y": 0,
+    "w": 0,
+    "h": 0
+   },
+   "items": [
+    {
+     "t": "Home",
+     "href": "/",
+     "current": "page",
+     "w": 0,
+     "h": 0,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "t": "Docs",
+     "href": "https://docs.rwire.dev",
+     "current": null,
+     "w": 0,
+     "h": 0,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "t": "Design System",
+     "href": "https://design.rwire.dev",
+     "current": null,
+     "w": 0,
+     "h": 0,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "t": "Examples",
+     "href": "https://examples.rwire.dev",
+     "current": null,
+     "w": 0,
+     "h": 0,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "t": "GitHub",
+     "href": "https://github.com/arte-fact/rwire",
+     "current": null,
+     "w": 0,
+     "h": 0,
+     "x": 0,
+     "y": 0
+    }
+   ],
+   "headerH": 56,
+   "scrollW": 375,
+   "innerW": 375,
+   "active": "button[Home, switch site]:\"Home\""
+  },
+  "opened": {
+   "btn": {
+    "expanded": "true",
+    "haspopup": "menu",
+    "controls": "site-switch-menu",
+    "label": "Home, switch site",
+    "w": 73,
+    "h": 44,
+    "x": 68,
+    "y": 6
+   },
+   "menu": {
+    "inert": false,
+    "ariaHidden": null,
+    "role": "menu",
+    "label": "rwire sites",
+    "visibility": "visible",
+    "opacity": "1",
+    "pointerEvents": "auto",
+    "display": "flex",
+    "x": 8,
+    "y": 56,
+    "w": 220,
+    "h": 195
+   },
+   "items": [
+    {
+     "t": "Home",
+     "href": "/",
+     "current": "page",
+     "w": 218,
+     "h": 37,
+     "x": 9,
+     "y": 61
+    },
+    {
+     "t": "Docs",
+     "href": "https://docs.rwire.dev",
+     "current": null,
+     "w": 218,
+     "h": 37,
+     "x": 9,
+     "y": 98
+    },
+    {
+     "t": "Design System",
+     "href": "https://design.rwire.dev",
+     "current": null,
+     "w": 218,
+     "h": 37,
+     "x": 9,
+     "y": 135
+    },
+    {
+     "t": "Examples",
+     "href": "https://examples.rwire.dev",
+     "current": null,
+     "w": 218,
+     "h": 37,
+     "x": 9,
+     "y": 172
+    },
+    {
+     "t": "GitHub",
+     "href": "https://github.com/arte-fact/rwire",
+     "current": null,
+     "w": 218,
+     "h": 37,
+     "x": 9,
+     "y": 209
+    }
+   ],
+   "headerH": 56,
+   "scrollW": 375,
+   "innerW": 375,
+   "active": "a:\"Home\""
+  },
+  "afterOutsideClick": {
+   "btn": {
+    "expanded": "true",
+    "haspopup": "menu",
+    "controls": "site-switch-menu",
+    "label": "Home, switch site",
+    "w": 73,
+    "h": 44,
+    "x": 68,
+    "y": 6
+   },
+   "menu": {
+    "inert": false,
+    "ariaHidden": null,
+    "role": "menu",
+    "label": "rwire sites",
+    "visibility": "visible",
+    "opacity": "1",
+    "pointerEvents": "auto",
+    "display": "flex",
+    "x": 8,
+    "y": 56,
+    "w": 220,
+    "h": 195
+   },
+   "items": [
+    {
+     "t": "Home",
+     "href": "/",
+     "current": "page",
+     "w": 218,
+     "h": 37,
+     "x": 9,
+     "y": 61
+    },
+    {
+     "t": "Docs",
+     "href": "https://docs.rwire.dev",
+     "current": null,
+     "w": 218,
+     "h": 37,
+     "x": 9,
+     "y": 98
+    },
+    {
+     "t": "Design System",
+     "href": "https://design.rwire.dev",
+     "current": null,
+     "w": 218,
+     "h": 37,
+     "x": 9,
+     "y": 135
+    },
+    {
+     "t": "Examples",
+     "href": "https://examples.rwire.dev",
+     "current": null,
+     "w": 218,
+     "h": 37,
+     "x": 9,
+     "y": 172
+    },
+    {
+     "t": "GitHub",
+     "href": "https://github.com/arte-fact/rwire",
+     "current": null,
+     "w": 218,
+     "h": 37,
+     "x": 9,
+     "y": 209
+    }
+   ],
+   "headerH": 56,
+   "scrollW": 375,
+   "innerW": 375,
+   "active": "a:\"Home\""
+  }
+ },
+ {
+  "site": "docs",
+  "url": "https://docs.rwire.dev/",
+  "checks": [
+   {
+    "ok": true,
+    "what": "header, switch button and menu present",
+    "detail": "ok"
+   },
+   {
+    "ok": true,
+    "what": "menu is inert when closed",
+    "detail": "inert=true"
+   },
+   {
+    "ok": true,
+    "what": "menu has aria-hidden=true when closed",
+    "detail": "true"
+   },
+   {
+    "ok": true,
+    "what": "switch says aria-expanded=false when closed",
+    "detail": "false"
+   },
+   {
+    "ok": true,
+    "what": "switch says aria-haspopup=menu",
+    "detail": "menu"
+   },
+   {
+    "ok": true,
+    "what": "menu is not painted when closed",
+    "detail": "display=none visibility=visible opacity=1 w=0"
+   },
+   {
+    "ok": true,
+    "what": "no horizontal overflow at 375",
+    "detail": "scrollWidth 375 / viewport 375"
+   },
+   {
+    "ok": true,
+    "what": "switch target is at least 44x44",
+    "detail": "68x44"
+   },
+   {
+    "ok": true,
+    "what": "no tab stop inside the closed menu",
+    "detail": "entries: a:\"Skip to content\" | button | a:\"rwire\" | button[Docs, switch site]:\"Docs\" | button[Toggle theme] | a:\"rustup.rs\""
+   },
+   {
+    "ok": false,
+    "what": "Enter opens the menu",
+    "detail": "aria-expanded=false"
+   },
+   {
+    "ok": false,
+    "what": "the open menu is not inert",
+    "detail": "inert=true"
+   },
+   {
+    "ok": true,
+    "what": "Escape closes it",
+    "detail": "aria-expanded=false"
+   },
+   {
+    "ok": true,
+    "what": "closing puts inert back",
+    "detail": "inert=true"
+   },
+   {
+    "ok": true,
+    "what": "Escape returns focus to the switch",
+    "detail": "button[Docs, switch site]:\"Docs\""
+   },
+   {
+    "ok": true,
+    "what": "click opens the menu",
+    "detail": "aria-expanded=true"
+   },
+   {
+    "ok": true,
+    "what": "open menu drops inert and aria-hidden",
+    "detail": "inert=false aria-hidden=null"
+   },
+   {
+    "ok": true,
+    "what": "menu is painted when open",
+    "detail": "display=flex visibility=visible opacity=1 w=220"
+   },
+   {
+    "ok": false,
+    "what": "every menu item is at least 44 px tall",
+    "detail": "Home:37 Docs:37 Design System:37 Examples:37 GitHub:37"
+   },
+   {
+    "ok": true,
+    "what": "menu stays inside the viewport",
+    "detail": "x=8 w=220 / 375"
+   },
+   {
+    "ok": true,
+    "what": "exactly one item is aria-current=page",
+    "detail": "Docs"
+   },
+   {
+    "ok": false,
+    "what": "a click outside closes it",
+    "detail": "aria-expanded=true inert=false"
+   }
+  ],
+  "closed": {
+   "btn": {
+    "expanded": "false",
+    "haspopup": "menu",
+    "controls": "site-switch-menu",
+    "label": "Docs, switch site",
+    "w": 68,
+    "h": 44,
+    "x": 120,
+    "y": 6
+   },
+   "menu": {
+    "inert": true,
+    "ariaHidden": "true",
+    "role": "menu",
+    "label": "rwire sites",
+    "visibility": "visible",
+    "opacity": "1",
+    "pointerEvents": "auto",
+    "display": "none",
+    "x": 0,
+    "y": 0,
+    "w": 0,
+    "h": 0
+   },
+   "items": [
+    {
+     "t": "Home",
+     "href": "https://rwire.dev",
+     "current": null,
+     "w": 0,
+     "h": 0,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "t": "Docs",
+     "href": "/",
+     "current": "page",
+     "w": 0,
+     "h": 0,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "t": "Design System",
+     "href": "https://design.rwire.dev",
+     "current": null,
+     "w": 0,
+     "h": 0,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "t": "Examples",
+     "href": "https://examples.rwire.dev",
+     "current": null,
+     "w": 0,
+     "h": 0,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "t": "GitHub",
+     "href": "https://github.com/arte-fact/rwire",
+     "current": null,
+     "w": 0,
+     "h": 0,
+     "x": 0,
+     "y": 0
+    }
+   ],
+   "headerH": 56,
+   "scrollW": 375,
+   "innerW": 375,
+   "active": "body:\"const RWV='820e176c'\""
+  },
+  "tabWalkClosed": [
+   "a:\"Skip to content\"",
+   "button",
+   "a:\"rwire\"",
+   "button[Docs, switch site]:\"Docs\"",
+   "button[Toggle theme]",
+   "a:\"rustup.rs\"",
+   "button[Copy code]",
+   "pre[Code (bash)]:\"cargo new my-app\\ncd \"",
+   "button[Copy code]",
+   "pre[Code (toml)]:\"[dependencies]\\nrwire\""
+  ],
+  "focusedByTab": "pre[Code (toml)]:\"[dependencies]\\nrwire\"",
+  "openedByKey": {
+   "btn": {
+    "expanded": "false",
+    "haspopup": "menu",
+    "controls": "site-switch-menu",
+    "label": "Docs, switch site",
+    "w": 68,
+    "h": 44,
+    "x": 120,
+    "y": 6
+   },
+   "menu": {
+    "inert": true,
+    "ariaHidden": "true",
+    "role": "menu",
+    "label": "rwire sites",
+    "visibility": "visible",
+    "opacity": "1",
+    "pointerEvents": "auto",
+    "display": "none",
+    "x": 0,
+    "y": 0,
+    "w": 0,
+    "h": 0
+   },
+   "items": [
+    {
+     "t": "Home",
+     "href": "https://rwire.dev",
+     "current": null,
+     "w": 0,
+     "h": 0,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "t": "Docs",
+     "href": "/",
+     "current": "page",
+     "w": 0,
+     "h": 0,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "t": "Design System",
+     "href": "https://design.rwire.dev",
+     "current": null,
+     "w": 0,
+     "h": 0,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "t": "Examples",
+     "href": "https://examples.rwire.dev",
+     "current": null,
+     "w": 0,
+     "h": 0,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "t": "GitHub",
+     "href": "https://github.com/arte-fact/rwire",
+     "current": null,
+     "w": 0,
+     "h": 0,
+     "x": 0,
+     "y": 0
+    }
+   ],
+   "headerH": 56,
+   "scrollW": 375,
+   "innerW": 375,
+   "active": "button[Docs, switch site]:\"Docs\""
+  },
+  "afterArrowDown": "button[Docs, switch site]:\"Docs\"",
+  "afterEscape": {
+   "btn": {
+    "expanded": "false",
+    "haspopup": "menu",
+    "controls": "site-switch-menu",
+    "label": "Docs, switch site",
+    "w": 68,
+    "h": 44,
+    "x": 120,
+    "y": 6
+   },
+   "menu": {
+    "inert": true,
+    "ariaHidden": "true",
+    "role": "menu",
+    "label": "rwire sites",
+    "visibility": "visible",
+    "opacity": "1",
+    "pointerEvents": "auto",
+    "display": "none",
+    "x": 0,
+    "y": 0,
+    "w": 0,
+    "h": 0
+   },
+   "items": [
+    {
+     "t": "Home",
+     "href": "https://rwire.dev",
+     "current": null,
+     "w": 0,
+     "h": 0,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "t": "Docs",
+     "href": "/",
+     "current": "page",
+     "w": 0,
+     "h": 0,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "t": "Design System",
+     "href": "https://design.rwire.dev",
+     "current": null,
+     "w": 0,
+     "h": 0,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "t": "Examples",
+     "href": "https://examples.rwire.dev",
+     "current": null,
+     "w": 0,
+     "h": 0,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "t": "GitHub",
+     "href": "https://github.com/arte-fact/rwire",
+     "current": null,
+     "w": 0,
+     "h": 0,
+     "x": 0,
+     "y": 0
+    }
+   ],
+   "headerH": 56,
+   "scrollW": 375,
+   "innerW": 375,
+   "active": "button[Docs, switch site]:\"Docs\""
+  },
+  "opened": {
+   "btn": {
+    "expanded": "true",
+    "haspopup": "menu",
+    "controls": "site-switch-menu",
+    "label": "Docs, switch site",
+    "w": 68,
+    "h": 44,
+    "x": 120,
+    "y": 6
+   },
+   "menu": {
+    "inert": false,
+    "ariaHidden": null,
+    "role": "menu",
+    "label": "rwire sites",
+    "visibility": "visible",
+    "opacity": "1",
+    "pointerEvents": "auto",
+    "display": "flex",
+    "x": 8,
+    "y": 56,
+    "w": 220,
+    "h": 195
+   },
+   "items": [
+    {
+     "t": "Home",
+     "href": "https://rwire.dev",
+     "current": null,
+     "w": 218,
+     "h": 37,
+     "x": 9,
+     "y": 61
+    },
+    {
+     "t": "Docs",
+     "href": "/",
+     "current": "page",
+     "w": 218,
+     "h": 37,
+     "x": 9,
+     "y": 98
+    },
+    {
+     "t": "Design System",
+     "href": "https://design.rwire.dev",
+     "current": null,
+     "w": 218,
+     "h": 37,
+     "x": 9,
+     "y": 135
+    },
+    {
+     "t": "Examples",
+     "href": "https://examples.rwire.dev",
+     "current": null,
+     "w": 218,
+     "h": 37,
+     "x": 9,
+     "y": 172
+    },
+    {
+     "t": "GitHub",
+     "href": "https://github.com/arte-fact/rwire",
+     "current": null,
+     "w": 218,
+     "h": 37,
+     "x": 9,
+     "y": 209
+    }
+   ],
+   "headerH": 56,
+   "scrollW": 375,
+   "innerW": 375,
+   "active": "a:\"Home\""
+  },
+  "afterOutsideClick": {
+   "btn": {
+    "expanded": "true",
+    "haspopup": "menu",
+    "controls": "site-switch-menu",
+    "label": "Docs, switch site",
+    "w": 68,
+    "h": 44,
+    "x": 120,
+    "y": 6
+   },
+   "menu": {
+    "inert": false,
+    "ariaHidden": null,
+    "role": "menu",
+    "label": "rwire sites",
+    "visibility": "visible",
+    "opacity": "1",
+    "pointerEvents": "auto",
+    "display": "flex",
+    "x": 8,
+    "y": 56,
+    "w": 220,
+    "h": 195
+   },
+   "items": [
+    {
+     "t": "Home",
+     "href": "https://rwire.dev",
+     "current": null,
+     "w": 218,
+     "h": 37,
+     "x": 9,
+     "y": 61
+    },
+    {
+     "t": "Docs",
+     "href": "/",
+     "current": "page",
+     "w": 218,
+     "h": 37,
+     "x": 9,
+     "y": 98
+    },
+    {
+     "t": "Design System",
+     "href": "https://design.rwire.dev",
+     "current": null,
+     "w": 218,
+     "h": 37,
+     "x": 9,
+     "y": 135
+    },
+    {
+     "t": "Examples",
+     "href": "https://examples.rwire.dev",
+     "current": null,
+     "w": 218,
+     "h": 37,
+     "x": 9,
+     "y": 172
+    },
+    {
+     "t": "GitHub",
+     "href": "https://github.com/arte-fact/rwire",
+     "current": null,
+     "w": 218,
+     "h": 37,
+     "x": 9,
+     "y": 209
+    }
+   ],
+   "headerH": 56,
+   "scrollW": 375,
+   "innerW": 375,
+   "active": "a:\"Home\""
+  }
+ },
+ {
+  "site": "design",
+  "url": "https://design.rwire.dev/",
+  "checks": [
+   {
+    "ok": true,
+    "what": "header, switch button and menu present",
+    "detail": "ok"
+   },
+   {
+    "ok": true,
+    "what": "menu is inert when closed",
+    "detail": "inert=true"
+   },
+   {
+    "ok": true,
+    "what": "menu has aria-hidden=true when closed",
+    "detail": "true"
+   },
+   {
+    "ok": true,
+    "what": "switch says aria-expanded=false when closed",
+    "detail": "false"
+   },
+   {
+    "ok": true,
+    "what": "switch says aria-haspopup=menu",
+    "detail": "menu"
+   },
+   {
+    "ok": true,
+    "what": "menu is not painted when closed",
+    "detail": "display=none visibility=visible opacity=1 w=0"
+   },
+   {
+    "ok": true,
+    "what": "no horizontal overflow at 375",
+    "detail": "scrollWidth 375 / viewport 375"
+   },
+   {
+    "ok": true,
+    "what": "switch target is at least 44x44",
+    "detail": "130x44"
+   },
+   {
+    "ok": true,
+    "what": "no tab stop inside the closed menu",
+    "detail": "entries: a:\"Skip to content\" | button[Open menu] | a:\"rwire\" | button[Design System, switch site]:\"Design System\" | button[Toggle theme] | button:\"Style: Soft\""
+   },
+   {
+    "ok": false,
+    "what": "Enter opens the menu",
+    "detail": "aria-expanded=false"
+   },
+   {
+    "ok": false,
+    "what": "the open menu is not inert",
+    "detail": "inert=true"
+   },
+   {
+    "ok": true,
+    "what": "Escape closes it",
+    "detail": "aria-expanded=false"
+   },
+   {
+    "ok": true,
+    "what": "closing puts inert back",
+    "detail": "inert=true"
+   },
+   {
+    "ok": true,
+    "what": "Escape returns focus to the switch",
+    "detail": "button[Design System, switch site]:\"Design System\""
+   },
+   {
+    "ok": true,
+    "what": "click opens the menu",
+    "detail": "aria-expanded=true"
+   },
+   {
+    "ok": true,
+    "what": "open menu drops inert and aria-hidden",
+    "detail": "inert=false aria-hidden=null"
+   },
+   {
+    "ok": true,
+    "what": "menu is painted when open",
+    "detail": "display=flex visibility=visible opacity=1 w=220"
+   },
+   {
+    "ok": false,
+    "what": "every menu item is at least 44 px tall",
+    "detail": "Home:37 Docs:37 Design System:37 Examples:37 GitHub:37"
+   },
+   {
+    "ok": true,
+    "what": "menu stays inside the viewport",
+    "detail": "x=8 w=220 / 375"
+   },
+   {
+    "ok": true,
+    "what": "exactly one item is aria-current=page",
+    "detail": "Design System"
+   },
+   {
+    "ok": false,
+    "what": "a click outside closes it",
+    "detail": "aria-expanded=true inert=false"
+   }
+  ],
+  "closed": {
+   "btn": {
+    "expanded": "false",
+    "haspopup": "menu",
+    "controls": "site-switch-menu",
+    "label": "Design System, switch site",
+    "w": 130,
+    "h": 44,
+    "x": 120,
+    "y": 6
+   },
+   "menu": {
+    "inert": true,
+    "ariaHidden": "true",
+    "role": "menu",
+    "label": "rwire sites",
+    "visibility": "visible",
+    "opacity": "1",
+    "pointerEvents": "auto",
+    "display": "none",
+    "x": 0,
+    "y": 0,
+    "w": 0,
+    "h": 0
+   },
+   "items": [
+    {
+     "t": "Home",
+     "href": "https://rwire.dev",
+     "current": null,
+     "w": 0,
+     "h": 0,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "t": "Docs",
+     "href": "https://docs.rwire.dev",
+     "current": null,
+     "w": 0,
+     "h": 0,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "t": "Design System",
+     "href": "/",
+     "current": "page",
+     "w": 0,
+     "h": 0,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "t": "Examples",
+     "href": "https://examples.rwire.dev",
+     "current": null,
+     "w": 0,
+     "h": 0,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "t": "GitHub",
+     "href": "https://github.com/arte-fact/rwire",
+     "current": null,
+     "w": 0,
+     "h": 0,
+     "x": 0,
+     "y": 0
+    }
+   ],
+   "headerH": 56,
+   "scrollW": 375,
+   "innerW": 375,
+   "active": "body:\"const RWV='820e176c'\""
+  },
+  "tabWalkClosed": [
+   "a:\"Skip to content\"",
+   "button[Open menu]",
+   "a:\"rwire\"",
+   "button[Design System, switch site]:\"Design System\"",
+   "button[Toggle theme]",
+   "button:\"Style: Soft\"",
+   "button:\"Palette: Nord\"",
+   "button:\"Density: Comfortable\"",
+   "a:\"Layout9 componentsCh\"",
+   "a:\"Forms12 componentsBu\""
+  ],
+  "focusedByTab": "a:\"Forms12 componentsBu\"",
+  "openedByKey": {
+   "btn": {
+    "expanded": "false",
+    "haspopup": "menu",
+    "controls": "site-switch-menu",
+    "label": "Design System, switch site",
+    "w": 130,
+    "h": 44,
+    "x": 120,
+    "y": 6
+   },
+   "menu": {
+    "inert": true,
+    "ariaHidden": "true",
+    "role": "menu",
+    "label": "rwire sites",
+    "visibility": "visible",
+    "opacity": "1",
+    "pointerEvents": "auto",
+    "display": "none",
+    "x": 0,
+    "y": 0,
+    "w": 0,
+    "h": 0
+   },
+   "items": [
+    {
+     "t": "Home",
+     "href": "https://rwire.dev",
+     "current": null,
+     "w": 0,
+     "h": 0,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "t": "Docs",
+     "href": "https://docs.rwire.dev",
+     "current": null,
+     "w": 0,
+     "h": 0,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "t": "Design System",
+     "href": "/",
+     "current": "page",
+     "w": 0,
+     "h": 0,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "t": "Examples",
+     "href": "https://examples.rwire.dev",
+     "current": null,
+     "w": 0,
+     "h": 0,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "t": "GitHub",
+     "href": "https://github.com/arte-fact/rwire",
+     "current": null,
+     "w": 0,
+     "h": 0,
+     "x": 0,
+     "y": 0
+    }
+   ],
+   "headerH": 56,
+   "scrollW": 375,
+   "innerW": 375,
+   "active": "button[Design System, switch site]:\"Design System\""
+  },
+  "afterArrowDown": "button[Design System, switch site]:\"Design System\"",
+  "afterEscape": {
+   "btn": {
+    "expanded": "false",
+    "haspopup": "menu",
+    "controls": "site-switch-menu",
+    "label": "Design System, switch site",
+    "w": 130,
+    "h": 44,
+    "x": 120,
+    "y": 6
+   },
+   "menu": {
+    "inert": true,
+    "ariaHidden": "true",
+    "role": "menu",
+    "label": "rwire sites",
+    "visibility": "visible",
+    "opacity": "1",
+    "pointerEvents": "auto",
+    "display": "none",
+    "x": 0,
+    "y": 0,
+    "w": 0,
+    "h": 0
+   },
+   "items": [
+    {
+     "t": "Home",
+     "href": "https://rwire.dev",
+     "current": null,
+     "w": 0,
+     "h": 0,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "t": "Docs",
+     "href": "https://docs.rwire.dev",
+     "current": null,
+     "w": 0,
+     "h": 0,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "t": "Design System",
+     "href": "/",
+     "current": "page",
+     "w": 0,
+     "h": 0,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "t": "Examples",
+     "href": "https://examples.rwire.dev",
+     "current": null,
+     "w": 0,
+     "h": 0,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "t": "GitHub",
+     "href": "https://github.com/arte-fact/rwire",
+     "current": null,
+     "w": 0,
+     "h": 0,
+     "x": 0,
+     "y": 0
+    }
+   ],
+   "headerH": 56,
+   "scrollW": 375,
+   "innerW": 375,
+   "active": "button[Design System, switch site]:\"Design System\""
+  },
+  "opened": {
+   "btn": {
+    "expanded": "true",
+    "haspopup": "menu",
+    "controls": "site-switch-menu",
+    "label": "Design System, switch site",
+    "w": 130,
+    "h": 44,
+    "x": 120,
+    "y": 6
+   },
+   "menu": {
+    "inert": false,
+    "ariaHidden": null,
+    "role": "menu",
+    "label": "rwire sites",
+    "visibility": "visible",
+    "opacity": "1",
+    "pointerEvents": "auto",
+    "display": "flex",
+    "x": 8,
+    "y": 56,
+    "w": 220,
+    "h": 195
+   },
+   "items": [
+    {
+     "t": "Home",
+     "href": "https://rwire.dev",
+     "current": null,
+     "w": 218,
+     "h": 37,
+     "x": 9,
+     "y": 61
+    },
+    {
+     "t": "Docs",
+     "href": "https://docs.rwire.dev",
+     "current": null,
+     "w": 218,
+     "h": 37,
+     "x": 9,
+     "y": 98
+    },
+    {
+     "t": "Design System",
+     "href": "/",
+     "current": "page",
+     "w": 218,
+     "h": 37,
+     "x": 9,
+     "y": 135
+    },
+    {
+     "t": "Examples",
+     "href": "https://examples.rwire.dev",
+     "current": null,
+     "w": 218,
+     "h": 37,
+     "x": 9,
+     "y": 172
+    },
+    {
+     "t": "GitHub",
+     "href": "https://github.com/arte-fact/rwire",
+     "current": null,
+     "w": 218,
+     "h": 37,
+     "x": 9,
+     "y": 209
+    }
+   ],
+   "headerH": 56,
+   "scrollW": 375,
+   "innerW": 375,
+   "active": "a:\"Home\""
+  },
+  "afterOutsideClick": {
+   "btn": {
+    "expanded": "true",
+    "haspopup": "menu",
+    "controls": "site-switch-menu",
+    "label": "Design System, switch site",
+    "w": 130,
+    "h": 44,
+    "x": 120,
+    "y": 6
+   },
+   "menu": {
+    "inert": false,
+    "ariaHidden": null,
+    "role": "menu",
+    "label": "rwire sites",
+    "visibility": "visible",
+    "opacity": "1",
+    "pointerEvents": "auto",
+    "display": "flex",
+    "x": 8,
+    "y": 56,
+    "w": 220,
+    "h": 195
+   },
+   "items": [
+    {
+     "t": "Home",
+     "href": "https://rwire.dev",
+     "current": null,
+     "w": 218,
+     "h": 37,
+     "x": 9,
+     "y": 61
+    },
+    {
+     "t": "Docs",
+     "href": "https://docs.rwire.dev",
+     "current": null,
+     "w": 218,
+     "h": 37,
+     "x": 9,
+     "y": 98
+    },
+    {
+     "t": "Design System",
+     "href": "/",
+     "current": "page",
+     "w": 218,
+     "h": 37,
+     "x": 9,
+     "y": 135
+    },
+    {
+     "t": "Examples",
+     "href": "https://examples.rwire.dev",
+     "current": null,
+     "w": 218,
+     "h": 37,
+     "x": 9,
+     "y": 172
+    },
+    {
+     "t": "GitHub",
+     "href": "https://github.com/arte-fact/rwire",
+     "current": null,
+     "w": 218,
+     "h": 37,
+     "x": 9,
+     "y": 209
+    }
+   ],
+   "headerH": 56,
+   "scrollW": 375,
+   "innerW": 375,
+   "active": "a:\"Home\""
+  }
+ },
+ {
+  "site": "examples",
+  "url": "https://examples.rwire.dev/",
+  "checks": [
+   {
+    "ok": true,
+    "what": "header, switch button and menu present",
+    "detail": "ok"
+   },
+   {
+    "ok": true,
+    "what": "menu is inert when closed",
+    "detail": "inert=true"
+   },
+   {
+    "ok": true,
+    "what": "menu has aria-hidden=true when closed",
+    "detail": "true"
+   },
+   {
+    "ok": true,
+    "what": "switch says aria-expanded=false when closed",
+    "detail": "false"
+   },
+   {
+    "ok": true,
+    "what": "switch says aria-haspopup=menu",
+    "detail": "menu"
+   },
+   {
+    "ok": true,
+    "what": "menu is not painted when closed",
+    "detail": "display=none visibility=visible opacity=1 w=0"
+   },
+   {
+    "ok": true,
+    "what": "no horizontal overflow at 375",
+    "detail": "scrollWidth 375 / viewport 375"
+   },
+   {
+    "ok": true,
+    "what": "switch target is at least 44x44",
+    "detail": "97x44"
+   },
+   {
+    "ok": true,
+    "what": "no tab stop inside the closed menu",
+    "detail": "entries: a:\"Skip to content\" | a:\"rwire\" | button[Examples, switch site]:\"Examples\" | button[Toggle theme] | button:\"All\" | button:\"Beginner\""
+   },
+   {
+    "ok": false,
+    "what": "Enter opens the menu",
+    "detail": "aria-expanded=false"
+   },
+   {
+    "ok": false,
+    "what": "the open menu is not inert",
+    "detail": "inert=true"
+   },
+   {
+    "ok": true,
+    "what": "Escape closes it",
+    "detail": "aria-expanded=false"
+   },
+   {
+    "ok": true,
+    "what": "closing puts inert back",
+    "detail": "inert=true"
+   },
+   {
+    "ok": true,
+    "what": "Escape returns focus to the switch",
+    "detail": "button[Examples, switch site]:\"Examples\""
+   },
+   {
+    "ok": true,
+    "what": "click opens the menu",
+    "detail": "aria-expanded=true"
+   },
+   {
+    "ok": true,
+    "what": "open menu drops inert and aria-hidden",
+    "detail": "inert=false aria-hidden=null"
+   },
+   {
+    "ok": true,
+    "what": "menu is painted when open",
+    "detail": "display=flex visibility=visible opacity=1 w=220"
+   },
+   {
+    "ok": false,
+    "what": "every menu item is at least 44 px tall",
+    "detail": "Home:37 Docs:37 Design System:37 Examples:37 GitHub:37"
+   },
+   {
+    "ok": true,
+    "what": "menu stays inside the viewport",
+    "detail": "x=8 w=220 / 375"
+   },
+   {
+    "ok": true,
+    "what": "exactly one item is aria-current=page",
+    "detail": "Examples"
+   },
+   {
+    "ok": false,
+    "what": "a click outside closes it",
+    "detail": "aria-expanded=true inert=false"
+   }
+  ],
+  "closed": {
+   "btn": {
+    "expanded": "false",
+    "haspopup": "menu",
+    "controls": "site-switch-menu",
+    "label": "Examples, switch site",
+    "w": 97,
+    "h": 44,
+    "x": 68,
+    "y": 6
+   },
+   "menu": {
+    "inert": true,
+    "ariaHidden": "true",
+    "role": "menu",
+    "label": "rwire sites",
+    "visibility": "visible",
+    "opacity": "1",
+    "pointerEvents": "auto",
+    "display": "none",
+    "x": 0,
+    "y": 0,
+    "w": 0,
+    "h": 0
+   },
+   "items": [
+    {
+     "t": "Home",
+     "href": "https://rwire.dev",
+     "current": null,
+     "w": 0,
+     "h": 0,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "t": "Docs",
+     "href": "https://docs.rwire.dev",
+     "current": null,
+     "w": 0,
+     "h": 0,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "t": "Design System",
+     "href": "https://design.rwire.dev",
+     "current": null,
+     "w": 0,
+     "h": 0,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "t": "Examples",
+     "href": "/",
+     "current": "page",
+     "w": 0,
+     "h": 0,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "t": "GitHub",
+     "href": "https://github.com/arte-fact/rwire",
+     "current": null,
+     "w": 0,
+     "h": 0,
+     "x": 0,
+     "y": 0
+    }
+   ],
+   "headerH": 56,
+   "scrollW": 375,
+   "innerW": 375,
+   "active": "body:\"const RWV='820e176c'\""
+  },
+  "tabWalkClosed": [
+   "a:\"Skip to content\"",
+   "a:\"rwire\"",
+   "button[Examples, switch site]:\"Examples\"",
+   "button[Toggle theme]",
+   "button:\"All\"",
+   "button:\"Beginner\"",
+   "button:\"Intermediate\"",
+   "button:\"Advanced\"",
+   "button[Copy code]",
+   "pre[Code (rust)]:\"#[derive(State, Defa\""
+  ],
+  "focusedByTab": "pre[Code (rust)]:\"#[derive(State, Defa\"",
+  "openedByKey": {
+   "btn": {
+    "expanded": "false",
+    "haspopup": "menu",
+    "controls": "site-switch-menu",
+    "label": "Examples, switch site",
+    "w": 97,
+    "h": 44,
+    "x": 68,
+    "y": 6
+   },
+   "menu": {
+    "inert": true,
+    "ariaHidden": "true",
+    "role": "menu",
+    "label": "rwire sites",
+    "visibility": "visible",
+    "opacity": "1",
+    "pointerEvents": "auto",
+    "display": "none",
+    "x": 0,
+    "y": 0,
+    "w": 0,
+    "h": 0
+   },
+   "items": [
+    {
+     "t": "Home",
+     "href": "https://rwire.dev",
+     "current": null,
+     "w": 0,
+     "h": 0,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "t": "Docs",
+     "href": "https://docs.rwire.dev",
+     "current": null,
+     "w": 0,
+     "h": 0,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "t": "Design System",
+     "href": "https://design.rwire.dev",
+     "current": null,
+     "w": 0,
+     "h": 0,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "t": "Examples",
+     "href": "/",
+     "current": "page",
+     "w": 0,
+     "h": 0,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "t": "GitHub",
+     "href": "https://github.com/arte-fact/rwire",
+     "current": null,
+     "w": 0,
+     "h": 0,
+     "x": 0,
+     "y": 0
+    }
+   ],
+   "headerH": 56,
+   "scrollW": 375,
+   "innerW": 375,
+   "active": "button[Examples, switch site]:\"Examples\""
+  },
+  "afterArrowDown": "button[Examples, switch site]:\"Examples\"",
+  "afterEscape": {
+   "btn": {
+    "expanded": "false",
+    "haspopup": "menu",
+    "controls": "site-switch-menu",
+    "label": "Examples, switch site",
+    "w": 97,
+    "h": 44,
+    "x": 68,
+    "y": 6
+   },
+   "menu": {
+    "inert": true,
+    "ariaHidden": "true",
+    "role": "menu",
+    "label": "rwire sites",
+    "visibility": "visible",
+    "opacity": "1",
+    "pointerEvents": "auto",
+    "display": "none",
+    "x": 0,
+    "y": 0,
+    "w": 0,
+    "h": 0
+   },
+   "items": [
+    {
+     "t": "Home",
+     "href": "https://rwire.dev",
+     "current": null,
+     "w": 0,
+     "h": 0,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "t": "Docs",
+     "href": "https://docs.rwire.dev",
+     "current": null,
+     "w": 0,
+     "h": 0,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "t": "Design System",
+     "href": "https://design.rwire.dev",
+     "current": null,
+     "w": 0,
+     "h": 0,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "t": "Examples",
+     "href": "/",
+     "current": "page",
+     "w": 0,
+     "h": 0,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "t": "GitHub",
+     "href": "https://github.com/arte-fact/rwire",
+     "current": null,
+     "w": 0,
+     "h": 0,
+     "x": 0,
+     "y": 0
+    }
+   ],
+   "headerH": 56,
+   "scrollW": 375,
+   "innerW": 375,
+   "active": "button[Examples, switch site]:\"Examples\""
+  },
+  "opened": {
+   "btn": {
+    "expanded": "true",
+    "haspopup": "menu",
+    "controls": "site-switch-menu",
+    "label": "Examples, switch site",
+    "w": 97,
+    "h": 44,
+    "x": 68,
+    "y": 6
+   },
+   "menu": {
+    "inert": false,
+    "ariaHidden": null,
+    "role": "menu",
+    "label": "rwire sites",
+    "visibility": "visible",
+    "opacity": "1",
+    "pointerEvents": "auto",
+    "display": "flex",
+    "x": 8,
+    "y": 56,
+    "w": 220,
+    "h": 195
+   },
+   "items": [
+    {
+     "t": "Home",
+     "href": "https://rwire.dev",
+     "current": null,
+     "w": 218,
+     "h": 37,
+     "x": 9,
+     "y": 61
+    },
+    {
+     "t": "Docs",
+     "href": "https://docs.rwire.dev",
+     "current": null,
+     "w": 218,
+     "h": 37,
+     "x": 9,
+     "y": 98
+    },
+    {
+     "t": "Design System",
+     "href": "https://design.rwire.dev",
+     "current": null,
+     "w": 218,
+     "h": 37,
+     "x": 9,
+     "y": 135
+    },
+    {
+     "t": "Examples",
+     "href": "/",
+     "current": "page",
+     "w": 218,
+     "h": 37,
+     "x": 9,
+     "y": 172
+    },
+    {
+     "t": "GitHub",
+     "href": "https://github.com/arte-fact/rwire",
+     "current": null,
+     "w": 218,
+     "h": 37,
+     "x": 9,
+     "y": 209
+    }
+   ],
+   "headerH": 56,
+   "scrollW": 375,
+   "innerW": 375,
+   "active": "a:\"Home\""
+  },
+  "afterOutsideClick": {
+   "btn": {
+    "expanded": "true",
+    "haspopup": "menu",
+    "controls": "site-switch-menu",
+    "label": "Examples, switch site",
+    "w": 97,
+    "h": 44,
+    "x": 68,
+    "y": 6
+   },
+   "menu": {
+    "inert": false,
+    "ariaHidden": null,
+    "role": "menu",
+    "label": "rwire sites",
+    "visibility": "visible",
+    "opacity": "1",
+    "pointerEvents": "auto",
+    "display": "flex",
+    "x": 8,
+    "y": 56,
+    "w": 220,
+    "h": 195
+   },
+   "items": [
+    {
+     "t": "Home",
+     "href": "https://rwire.dev",
+     "current": null,
+     "w": 218,
+     "h": 37,
+     "x": 9,
+     "y": 61
+    },
+    {
+     "t": "Docs",
+     "href": "https://docs.rwire.dev",
+     "current": null,
+     "w": 218,
+     "h": 37,
+     "x": 9,
+     "y": 98
+    },
+    {
+     "t": "Design System",
+     "href": "https://design.rwire.dev",
+     "current": null,
+     "w": 218,
+     "h": 37,
+     "x": 9,
+     "y": 135
+    },
+    {
+     "t": "Examples",
+     "href": "/",
+     "current": "page",
+     "w": 218,
+     "h": 37,
+     "x": 9,
+     "y": 172
+    },
+    {
+     "t": "GitHub",
+     "href": "https://github.com/arte-fact/rwire",
+     "current": null,
+     "w": 218,
+     "h": 37,
+     "x": 9,
+     "y": 209
+    }
+   ],
+   "headerH": 56,
+   "scrollW": 375,
+   "innerW": 375,
+   "active": "a:\"Home\""
+  }
+ }
+]
