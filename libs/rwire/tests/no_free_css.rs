@@ -4,9 +4,9 @@
 //! styled by the theme and by `St` / `At` / `Av` tokens; `.class(…)`,
 //! `El::Style`, `.style(…)`, `Style::new`, `At::Style`, `.attr("style", …)`,
 //! a `*_CSS` constant, a literal colour, `fn filter_css(` and `.grid_cols(`
-//! are bypasses. The counters follow the consuming app's guard (mcp-agents
-//! `crates/web-rwire/src/garde.rs`), plus `.attr("style", …)`, which the
-//! audit #66 found it missed.
+//! are bypasses. The counters follow the guard a downstream app runs on its
+//! own pages (the skill's `verification.md`), plus `.attr("style", …)`, which
+//! the audit #66 found it missed.
 //!
 //! [`BUDGET`] lists every bypass still allowed, per file and counter. The test
 //! fails **above** a budget (free CSS added) and **below** it (free CSS removed
