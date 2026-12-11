@@ -281,6 +281,8 @@ pub struct CapsuleConfig {
     pub(crate) title: Option<String>,
     /// `<html lang>`: the page language (also the locale of grouped live values).
     pub(crate) lang: Option<String>,
+    /// `<meta name="description">` (see [`Self::description`]).
+    pub(crate) description: Option<String>,
     /// URL prefix this app is mounted under (e.g. `/preview/<id>`), or empty for the root. When
     /// set, the client runtime prefixes its WebSocket URL and history entries with it while still
     /// speaking root-relative routes to the server — so a reverse proxy can strip the prefix and
@@ -413,6 +415,13 @@ impl CapsuleConfig {
             bytes: bytes.into(),
             content_type: content_type.into(),
         });
+        self
+    }
+
+    /// The page's `<meta name="description">`: the summary search engines and link
+    /// previews show. One for the whole app, like [`Self::title`].
+    pub fn description(mut self, description: impl Into<String>) -> Self {
+        self.description = Some(description.into());
         self
     }
 
@@ -649,6 +658,11 @@ pub fn generate_styled_capsule(config: &CapsuleConfig, css: &str) -> String {
         .as_deref()
         .map(|t| format!("<title>{}</title>", attr_escape(t)))
         .unwrap_or_default();
+    let description = config
+        .description
+        .as_deref()
+        .map(|d| format!("<meta name=\"description\" content=\"{}\">", attr_escape(d)))
+        .unwrap_or_default();
 
     let lang = config
         .lang
@@ -660,7 +674,7 @@ pub fn generate_styled_capsule(config: &CapsuleConfig, css: &str) -> String {
     let rwv = ext_version();
 
     format!(
-        r#"<!DOCTYPE html><html{lang}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">{title}{favicon_link}{pwa_head}
+        r#"<!DOCTYPE html><html{lang}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">{title}{description}{favicon_link}{pwa_head}
 <style>{css}</style></head><body>
 <div id="rw">{ssr_html}</div>
 <script>
@@ -713,6 +727,23 @@ mod tests {
         let html = generate_styled_capsule(&pwa_only, "");
         assert!(html.contains("<title>Office PWA</title>"));
         assert!(!generate_styled_capsule(&CapsuleConfig::new(), "").contains("<title>"));
+    }
+
+    #[test]
+    fn the_description_is_a_meta_tag_escaped_and_optional() {
+        let html = generate_styled_capsule(
+            &CapsuleConfig::new().description("Fast & \"small\" <UI>"),
+            "",
+        );
+        assert!(
+            html.contains(
+                r#"<meta name="description" content="Fast &amp; &quot;small&quot; &lt;UI&gt;">"#
+            ),
+            "{html}"
+        );
+        assert!(
+            !generate_styled_capsule(&CapsuleConfig::new(), "").contains("name=\"description\"")
+        );
     }
 
     #[test]

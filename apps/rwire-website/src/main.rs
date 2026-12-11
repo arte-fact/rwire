@@ -79,7 +79,11 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     println!();
 
     let capsule_config =
-        CapsuleConfig::new().font(FontFace::google("Quicksand", &[300, 400, 600, 700]));
+        CapsuleConfig::new()
+        .font(FontFace::google("Quicksand", &[300, 400, 600, 700]))
+        .title("rwire: server-side UI for Rust over a binary protocol")
+        .lang("en")
+        .description("rwire is a Rust UI framework: the server owns the state and renders the DOM over a compact binary WebSocket protocol, with a small runtime in the browser.");
 
     Server::bind(&config.bind_addr)?
         .root(root)

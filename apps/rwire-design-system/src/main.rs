@@ -124,7 +124,11 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     // freezing the page. Element/event maps ship whole and St-token CSS is delivered
     // lazily over the wire, so component-page demos need no startup tree-shaking.)
     let capsule_config =
-        CapsuleConfig::new().font(FontFace::google("Quicksand", &[300, 400, 600, 700]));
+        CapsuleConfig::new()
+        .font(FontFace::google("Quicksand", &[300, 400, 600, 700]))
+        .title("rwire design system")
+        .lang("en")
+        .description("The rwire component catalogue: live components and guides, with their variants, props and theme support.");
 
     Server::bind(&config.bind_addr)?
         .root(root)
@@ -1058,7 +1062,7 @@ fn build_footer() -> ElementBuilder {
             FooterColumn::new("Community")
                 .external_link("GitHub", "https://github.com/arte-fact/rwire"),
         )
-        .copyright("\u{00a9} 2026 rwire contributors. MIT License.")
+        .copyright("\u{00a9} 2026 rwire contributors. MIT or Apache-2.0.")
         .build()
 }
 
