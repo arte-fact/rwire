@@ -37,7 +37,7 @@ Button::new()
 | `Outline` | Bordered, muted text that lifts on hover (between Secondary and Ghost) |
 | `Destructive` | Dangerous actions (red) |
 
-### Sizes
+### Constructors
 
 Each intent has a constructor (`Button::primary`, `secondary`, `ghost`, `outline`, `destructive`); `Button::icon_only(icon, label)` makes an icon button whose label is its accessible name.
 
