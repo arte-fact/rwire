@@ -7,7 +7,7 @@ focused PRs are welcome; for anything large, open an issue first.
 ## Building and testing
 
 ```bash
-cargo test --workspace            # everything Rust (748+ tests)
+cargo test --workspace            # everything Rust (1300+ tests)
 cargo clippy --workspace --all-targets -- -D warnings
 cargo fmt --all --check
 ```

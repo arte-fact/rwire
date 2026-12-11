@@ -1,6 +1,6 @@
 # rwire
 
-A WebSocket-based UI framework where the server owns all state and renders DOM via a compact binary protocol. The browser runs a small (~13KB) JavaScript runtime that executes DOM opcodes and sends events back to the server.
+A WebSocket-based UI framework where the server owns all state and renders DOM via a compact binary protocol. The browser runs a small JavaScript runtime (~22KB minified, ~8KB gzipped) that executes DOM opcodes and sends events back to the server.
 
 ## Concept
 
@@ -13,14 +13,14 @@ Traditional web frameworks ship large JavaScript bundles to the browser. rwire i
 │  ┌───────────┐  │   Binary Opcodes   │  ┌───────────┐  │
 │  │   State   │  │ =================> │  │  Minimal  │  │
 │  │  + Logic  │  │                    │  │  Runtime  │  │
-│  └───────────┘  │                    │  │  (~13KB)  │  │
+│  └───────────┘  │                    │  │ (~8KB gz) │  │
 │                 │   Event Messages   │  └───────────┘  │
 │                 │ <================= │                 │
 └─────────────────┘                    └─────────────────┘
 ```
 
 **Benefits:**
-- **Tiny client footprint**: a ~13KB runtime; element/event names and CSS stream lazily over the wire
+- **Tiny client footprint**: a ~22KB runtime (~8KB gzipped); element/event names and CSS stream lazily over the wire
 - **No client-side state management**: All state lives on the server
 - **Rust everywhere**: Write UI logic in Rust with full type safety
 - **Binary protocol**: Compact opcodes minimize bandwidth
@@ -127,7 +127,7 @@ const E={},V={},P={},Y={},AT={},AV={},SE={};
 //   E[0]="div", E[1]="span", E[2]="button"; V[1]="click"
 ```
 
-So a minimal app's capsule is ~17KB (~13KB runtime + ~4KB global CSS), and it stays small as the app grows — a connection only ever receives the names and CSS its pages actually render. See `apps/rwire-docs/docs/05-advanced/tree-shaking.md`.
+So a minimal app's capsule is ~32KB (~22KB runtime + ~10KB global CSS; ~12KB gzipped as served), and it stays small as the app grows — a connection only ever receives the names and CSS its pages actually render. See `apps/rwire-docs/docs/05-advanced/tree-shaking.md`.
 
 ### Reactive State
 

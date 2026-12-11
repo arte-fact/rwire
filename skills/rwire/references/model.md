@@ -8,16 +8,17 @@ Facts below are read from the tree at the merge commit this skill ships with; se
 ```
 Rust server                              Browser
 ┌──────────────────────┐   binary opcodes   ┌──────────────────┐
-│ state + handlers     │ ─────────────────> │ ~13 KB runtime   │
+│ state + handlers     │ ─────────────────> │ ~8 KB gz runtime │
 │ ElementBuilder tree  │ <───────────────── │ DOM + events     │
 └──────────────────────┘     events         └──────────────────┘
 ```
 
 The server is authoritative. The browser never holds application state: it holds the DOM and a
 name cache (element/event/attribute maps) that the server fills lazily, per connection. The
-capsule ships the runtime plus global CSS (~17 KB for a minimal app); names and utility CSS
-arrive on first use and are deduped per connection, so a bigger app does not mean a bigger
-initial payload (`README.md`, "Capsule Size"; `apps/rwire-docs/docs/05-advanced/tree-shaking.md`).
+capsule ships the runtime plus global CSS (~32 KB, ~12 KB gzipped, for a minimal app); names
+and utility CSS arrive on first use and are deduped per connection, so a bigger app does not
+mean a bigger initial payload (`README.md`, "Capsule Size";
+`apps/rwire-docs/docs/05-advanced/tree-shaking.md`).
 
 Consequences worth stating out loud before you design anything:
 

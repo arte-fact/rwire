@@ -2,7 +2,7 @@
 
 ## Project Overview
 
-rwire is a WebSocket-based UI framework where the server owns all state and renders DOM via a compact binary protocol. The browser runs a small (~13KB) JavaScript runtime that executes DOM opcodes and sends events back to the server.
+rwire is a WebSocket-based UI framework where the server owns all state and renders DOM via a compact binary protocol. The browser runs a small JavaScript runtime (~22KB minified, ~8KB gzipped) that executes DOM opcodes and sends events back to the server.
 
 ## Quick Start
 
@@ -15,7 +15,7 @@ cargo run -p counter
 ## Architecture
 
 ```
-Server (Rust)                    Browser (JS ~13KB)
+Server (Rust)                    Browser (JS ~8KB gzipped)
 ┌─────────────────┐              ┌─────────────────┐
 │ State + Logic   │  ──binary──> │ Opcode Executor │
 │ ElementBuilder  │  <──events── │ Event Sender    │
@@ -59,7 +59,7 @@ rwire/
 │   │       └── primitives.rs # Raw values (spacing, radius, typography, shadows)
 │   ├── rwire-editor/        # FileEditor kit: stateful explorer+editor (autosave, managed ops, guarded saves)
 │   ├── rwire-macros/        # Proc macros (#[handler], #[renderer], #[derive(State)])
-│   ├── rwire-components/    # UI component library (55 components)
+│   ├── rwire-components/    # UI component library (70 components)
 │   ├── rwire-markdown/      # Markdown rendering for docs
 │   ├── rwire-map/           # A pannable, zoomable SVG map: its runtime extension + builder helpers
 │   ├── rwire-push/          # Web Push: VAPID, subscriptions, aes128gcm send + the `push` runtime extension
@@ -73,11 +73,14 @@ rwire/
 │   ├── rwire-design-system/ # Component showcase
 │   └── rwire-examples/      # Examples gallery
 └── examples/
+    ├── async-action/        # Async action lifecycle: deferred handlers, action-aware buttons and forms
     ├── chat/                # Multi-tab chatroom: shared state + Chat family (E2E: runtime/e2e/chat.mjs)
     ├── editor/              # File explorer + editor: FsSnapshot sandbox, dirty diff, gated save (E2E: runtime/e2e/editor.mjs)
     ├── counter/             # Simple counter app
     ├── push/                # Web Push: subscribe button, test send (rwire-push)
     ├── audio/               # Microphone + playback: speak and hear it back, a tone with marks (E2E: runtime/e2e/audio-chrome.mjs)
+    ├── nested/              # A synced region nested in another one
+    ├── router/              # Persistent shell + outlet: Link navigation, deep links, back/forward
     ├── todolist/            # Todo list with filtering
     ├── todo-combined/       # Todo list with ItemRef dynamic binding
     └── fine-grained/        # Fine-grained reactivity demo
@@ -311,7 +314,7 @@ stream over the wire on first use:
 - `MAP_DEF` (0x88) delivers element/event/attr/style-token names; `STYLE_DEF` (0x87) delivers
   utility/pseudo/breakpoint CSS — both the first time a connection references them, deduped via
   `ConnectionState.sent_maps` / `sent_css` (see `map_def_prefix` / `style_def_prefix` in builder.rs)
-- Result: a minimal app's capsule is ~17KB (~13KB runtime + ~4KB global CSS); per connection, a
+- Result: a minimal app's capsule is ~32KB (~22KB runtime + ~10KB global CSS; ~12KB gzipped as served); per connection, a
   one-time ~0.5KB stream of only the names it uses
 
 ## Theme System
@@ -382,7 +385,7 @@ fn toggle_mode(theme: &mut Theme) {
 
 ### Style Tokens
 
-`St` enum (`#[repr(u16)]`) provides 720+ CSS utility tokens (codes up to `0x39F`). Each maps to a CSS class `.u{code}{declaration}`:
+`St` enum (`#[repr(u16)]`) provides 770+ CSS utility tokens (codes up to `0x405`). Each maps to a CSS class `.u{code}{declaration}`:
 
 ```rust
 // In style_tokens.rs
@@ -396,7 +399,7 @@ el(El::Div).st([St::BgApp, St::Px4, St::Py2])
 
 ### Adding a New Style Token
 
-1. Add variant to `St` enum in `style_tokens.rs` (next code: `0x3A0`+)
+1. Add variant to `St` enum in `style_tokens.rs` (next code: `0x406`+)
 2. Add CSS mapping to `St::css()` method
 3. Add `(u16_code, "css")` to `UTIL_MAPPINGS` const
 

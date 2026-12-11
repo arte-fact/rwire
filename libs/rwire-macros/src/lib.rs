@@ -853,9 +853,9 @@ pub fn derive_selector(input: TokenStream) -> TokenStream {
 /// Attribute macro for component impl blocks.
 ///
 /// Now a pass-through: it used to scan method bodies into a compile-time
-/// `TokenInventory` for tree-shaking, but the framework no longer tree-shakes
-/// element/event/attr maps (shipped whole) or CSS rules (delivered lazily over
-/// the wire). It is kept as a no-op so existing `#[component]` annotations keep
+/// `TokenInventory` for tree-shaking, but the framework no longer tree-shakes:
+/// element/event/attr/style-token names (`MAP_DEF`) and CSS rules (`STYLE_DEF`)
+/// are both delivered lazily over the wire. It is kept as a no-op so existing `#[component]` annotations keep
 /// working and as a hook for future component-level expansion. See
 /// `docs/archive/tree-shaking-redesign.md`.
 ///

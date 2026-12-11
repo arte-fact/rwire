@@ -1,8 +1,11 @@
 # LLM launcher UI — implementation plan
 
-> Status: **planned, not implemented.** Extends the read-only monitor into a
-> hardware-selection + flambeau-node launcher/monitor. Built for a cold start.
-> Invoke **ms-rust** before writing Rust.
+> Status: **milestones 1–4 implemented** (`apps/llama-modnitor/src/launcher/`); milestone 5
+> (polish) is in progress. Still open (Phasing, milestone 5 "Remaining"): the SVG connector
+> overlay, a graceful stop (SIGTERM drain), flambeau `/metrics` and llama.cpp `/slots` KV
+> stats, auth/exposure for the public write actions, error states, port conflicts and
+> multi-node. Extends the read-only monitor into a hardware-selection + flambeau-node
+> launcher/monitor. Invoke **ms-rust** before writing Rust.
 
 ## UX recap (what the user asked for)
 
