@@ -21,6 +21,9 @@ minutes after each push:
    - images other than the current and `previous` are removed.
 
 A push that changes no site path (`.site_paths` in `.gitlab-ci.yml`) runs no job.
+If GitLab cannot compare a push with the previous one (after a history rewrite on
+GitHub, which the mirror then force-pushes), run a web pipeline on `main` instead:
+it ignores the path rules.
 The infra team runs a scheduled BuildKit prune that bounds the build cache.
 
 Jobs that build or deploy carry `tags: [raptors]`: an untagged job may land on
@@ -54,13 +57,24 @@ Set by the infra team, never in this repository:
     Traefik host rule of each site;
   - `WEBSITE_URL`, `DOCS_URL`, `DESIGN_SYSTEM_URL`, `EXAMPLES_URL`: read by the
     other sites for their cross links (see `.env.example`);
-  - `PROXY_NETWORK`: the external network of the host's Traefik;
-  - `CERT_RESOLVER`: its certificate resolver;
-  - `TLS_ENTRYPOINT`: its TLS entrypoint (name to be confirmed by the infra team).
+  - `PROXY_NETWORK`: the external network of the host's Traefik (also its
+    `traefik.docker.network`, so Traefik never picks another network);
+  - `CERT_RESOLVER`: its certificate resolver. Every router names it: with a bare
+    `tls`, Traefik would serve its default certificate.
 - **Protected CI variables** (the mirror's `main` is protected, or they are not
   injected):
-  - `RWIRE_SITES_ENV_FILE`: the env file's path as the job sees it;
-  - `RWIRE_SITES_HOST_ROOT`: the host-side root of the deployment. Not read yet:
-    nothing in this deployment binds a host path.
+  - `RWIRE_SITES_ENV_FILE`: the env file's path as the job sees it.
 - **The Traefik routes**, the resource group `rwire-sites` and the BuildKit prune
   schedule.
+
+## Traefik and certificates
+
+Each site is one router and one service (`rwire-web`, `rwire-docs`,
+`rwire-design-system`, `rwire-examples`) on the `websecure` entrypoint; the
+entrypoint already redirects HTTP to HTTPS, so no redirect middleware. Each
+container listens on 9000.
+
+Certificates come from ACME with the HTTP-01 challenge, one per host name (no
+wildcard). A host name must already resolve to the deploy host when its first
+request arrives, or the certificate is not issued: set the DNS record before
+adding the name to the env file and deploying.

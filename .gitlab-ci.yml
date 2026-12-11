@@ -5,8 +5,6 @@
 # Host-side values come from protected CI variables set by the infra team:
 #   RWIRE_SITES_ENV_FILE   path of the env file as the job sees it (keys: see
 #                          deploy/README.md)
-#   RWIRE_SITES_HOST_ROOT  host-side root of the deployment; not read yet: this
-#                          deployment binds no host path (deploy/README.md)
 #
 # Jobs that build or deploy carry `tags: [raptors]`: an untagged job may land on
 # another runner, which has no env file and no access to the deploy host.

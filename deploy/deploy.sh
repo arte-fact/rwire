@@ -16,16 +16,14 @@ compose() {
 
 # 1. Gate: each binary of the new image must answer /ready on its own, with no
 #    Traefik label and no published port.
-for site in website:9000: docs:9001:/app/docs design-system:9002:/app/components-docs examples:9003:; do
+for site in website: docs:/app/docs design-system:/app/components-docs examples:; do
     name=${site%%:*}
-    rest=${site#*:}
-    port=${rest%%:*}
-    docs_dir=${rest#*:}
-    cid=$(docker run -d --rm -e "BIND_ADDR=0.0.0.0:$port" -e "DOCS_DIR=$docs_dir" \
+    docs_dir=${site#*:}
+    cid=$(docker run -d --rm -e "BIND_ADDR=0.0.0.0:9000" -e "DOCS_DIR=$docs_dir" \
         "$image:$IMAGE_TAG" "rwire-$name")
     ready=no
     for _ in $(seq 30); do
-        if docker exec "$cid" curl -fsS "http://127.0.0.1:$port/ready" >/dev/null 2>&1; then
+        if docker exec "$cid" curl -fsS "http://127.0.0.1:9000/ready" >/dev/null 2>&1; then
             ready=yes
             break
         fi
