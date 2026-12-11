@@ -8,7 +8,7 @@ Step 1 (empty the PR queue) is done. rwire is feature-frozen: it only takes chan
 
 ## Main
 
-Upstream (GitHub) main is **c9575a3**; CI green on that commit (`rust` and `runtime`
+Upstream (GitHub) main is **feead26**; CI green on that commit (`rust` and `runtime`
 check runs: success). Merged since 107d9cd:
 
 - #49 — this status at 107d9cd, the owner's standing directives.
@@ -23,6 +23,12 @@ check runs: success). Merged since 107d9cd:
 - #84 — sites: skip link, main and nav landmarks (#72).
 - #91 — docs search field labelled, results close on Escape (#73).
 - #102 — llama-modnitor reads its rows through ItemRef (#70).
+- #103 — the text on a primary fill reads at AA in every theme.
+- #104 — code blocks are labelled, keyboard-reachable regions (#75).
+- #105 — `session_id` (per browser) vs `current_connection` (per tab) (#94).
+- #106 — a free-CSS guard over `apps/` and `examples/` (#99).
+- #108 — muted text reads at AA in every theme.
+- #109 — navigation text reads at AA in every theme.
 
 Merged before 107d9cd:
 
@@ -44,26 +50,22 @@ Up to four at a time. Each description carries a "Merge order" line.
 
 | PR | Ticket | Subject | Merge order |
 |---|---|---|---|
-| #103 | — | the text on a primary fill reads at AA in every theme (design) | see its description |
-| #104 | #75 | code blocks are labelled, keyboard-reachable regions | any order; merges cleanly with #103 |
-| #105 | #94 | `session_id` (per browser) vs `current_connection` (per tab) | any order; before #95 |
-| #106 | #99 | a free-CSS guard over `apps/` and `examples/` | any order; a PR that removes free CSS lowers its budget |
+| #110 | #95 | rows read with `item_ref::<T>()`, `item_index()` kept for positional payloads | any order |
+| #111 | #100 | `Router` + `outlet()` recommended, `on_route` the exception (draft: re-check) | any order |
+| #112 | #101 | a size budget for the default capsule | any order; a PR that grows the capsule past it raises it |
 
 ## Queue (branches ready, PR opened as a slot frees)
 
 In this order:
 
-1. #95 — `ItemRef` over `item_index` in the docs and skill (after #105: same table in `model.md`).
-2. #100 — one recommended routing model (`Router` + `outlet()`).
-3. #101 — a capsule size budget test.
-4. #74 — skill drift fixes.
-5. #76 — the API/DX audit doc (its optimisations are tickets #92–#101).
-6. #82 docs copy fixes, one PR each: docs 03 (components pages), docs 04–05 (theming and
+1. This status update.
+2. #74 — skill drift fixes.
+3. #76 — the API/DX audit doc (its optimisations are tickets #92–#101).
+4. #82 docs copy fixes, one PR each: docs 03 (components pages), docs 04–05 (theming and
    advanced), the component pages (`libs/rwire-components/docs`), and the examples gallery.
    Docs 01–02 + docs shell + README, the website and the design-system counts are the design
    teammate's.
 
-This status update itself is a small PR in that queue.
 
 ## Standing directives (the owner, 2026-12-11)
 
