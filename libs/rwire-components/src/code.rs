@@ -17,7 +17,7 @@
 //! ```
 
 use rwire::style_tokens::St;
-use rwire::{el, El, ElementBuilder};
+use rwire::{el, At, Av, El, ElementBuilder};
 use std::borrow::Cow;
 
 /// Code display mode.
@@ -131,9 +131,9 @@ impl Code {
                 };
                 let mut pre = el(El::Pre)
                     .st(Self::compute_block_tokens())
-                    .attr("role", "region")
-                    .attr("tabindex", "0")
-                    .attr("aria-label", &name)
+                    .at_str(At::Role, "region")
+                    .at(At::Tabindex, Av::Zero)
+                    .at_str(At::AriaLabel, &name)
                     .append([code_el]);
 
                 if let Some(ref extra) = self.extra_class {

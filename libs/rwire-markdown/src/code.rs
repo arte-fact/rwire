@@ -14,7 +14,7 @@ use std::borrow::Cow;
 
 use rwire::icons::{icon_sized, Icon};
 use rwire::style_tokens::St;
-use rwire::{el, El, ElementBuilder, Ev, Target};
+use rwire::{el, At, Av, El, ElementBuilder, Ev, Target};
 
 use crate::highlight::{highlight, Token, TokenKind};
 
@@ -104,9 +104,9 @@ pub fn highlight_code_with(code: &str, lang: Option<&str>, labels: &CodeLabels) 
     };
     let pre = el(El::Pre)
         .st([St::OverflowXAuto, St::PMd, St::M0, St::BgCode])
-        .attr("role", "region")
-        .attr("tabindex", "0")
-        .attr("aria-label", &name)
+        .at_str(At::Role, "region")
+        .at(At::Tabindex, Av::Zero)
+        .at_str(At::AriaLabel, &name)
         .append([code_el]);
     // Header strip: the language (uppercase, muted) and the copy button.
     let mut head = el(El::Div).st([
