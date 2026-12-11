@@ -30,6 +30,12 @@ docker compose --env-file .env.production -f docker-compose.production.yml up -d
 docker compose --env-file .env.local -f docker-compose.local.yml up -d
 ```
 
+## Downstream projects
+
+Projects outside this repository depend on rwire; `docs/downstream.md` lists them with
+their pins, and gives the check to run on each change and the "Downstream impact"
+section every PR carries.
+
 ## The JS runtime
 
 The browser runtime is TypeScript at `runtime/` and is embedded into the

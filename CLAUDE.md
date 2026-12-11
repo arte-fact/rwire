@@ -471,7 +471,8 @@ Don't refactor:
   including `apps/llama-modnitor`) and the out-of-tree **`../claw-rwire`** (personal
   assistant app; other agents commit rwire changes from there). Do breaking changes,
   then fix consumers using compiler errors as guidance — and run the claw-rwire
-  smoke-check from "Before Committing" so it doesn't rot silently.
+  smoke-check from "Before Committing" so it doesn't rot silently. The other
+  out-of-tree consumers and the per-change check are in `docs/downstream.md`.
 - Versioning: 0.x semver discipline once published — breaking changes bump the
   minor and get a changelog entry, written as a fragment in `changelog.d/`
   (one file per PR, never `CHANGELOG.md` directly); the wire protocol is explicitly unstable
