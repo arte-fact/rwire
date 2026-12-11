@@ -92,7 +92,7 @@ runtime:
     - node sync.mjs
     - git diff --exit-code -- ../libs/rwire/assets/runtime.min.js src/opcodes.ts
 
-image:
+sites-image:
   stage: build
   image: $DOCKER_CLI_IMAGE
   tags: [raptors]
@@ -125,7 +125,7 @@ sites:
     - changes: !reference [.site_paths, changes]
       when: manual
       allow_failure: true
-  needs: [image]
+  needs: [sites-image]
   variables:
     IMAGE_TAG: $CI_COMMIT_SHA
     ENV_FILE: $RWIRE_SITES_ENV_FILE
